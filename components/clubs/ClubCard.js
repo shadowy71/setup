@@ -27,6 +27,7 @@ export function ClubCard({ club, joined = false, pending = false, viewer = false
   return (
     <Link
       href={href}
+      prefetch={false}
       className="club-card group"
       aria-label={`${club.name}, ${club.member_count} member${club.member_count === 1 ? '' : 's'}${club.admin_assigned ? '' : ', administrator assignment needed'}`}
     >

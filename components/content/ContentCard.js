@@ -102,7 +102,7 @@ export function ContentCard({
         <span className="flex flex-wrap items-center gap-2">
           <span className={skin.title}>
             {titleLink && !(typeof title === 'string' && containsLinkableUrl(title)) ? (
-              <Link href={href} className="hover:underline">
+              <Link href={href} prefetch={false} className="hover:underline">
                 {title}
               </Link>
             ) : typeof title === 'string' ? (
@@ -143,7 +143,7 @@ export function ContentCard({
   }
 
   return (
-    <Link href={href} className={skin.root}>
+    <Link href={href} prefetch={false} className={skin.root}>
       {inner}
     </Link>
   );

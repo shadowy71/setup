@@ -49,6 +49,7 @@ export function HomeRail({ events = [], notices = [], trending = [], marketplace
             {notices.map((notice) => (
               <Link
                 key={notice.id}
+                prefetch={false}
                 href={ROUTES.notice(notice.id)}
                 className="rail-notice__item hover:no-underline"
                 data-importance={notice.importance}
@@ -85,7 +86,7 @@ export function HomeRail({ events = [], notices = [], trending = [], marketplace
                 <li key={post.id}>
                   <div className="rail-activity__row">
                     <span className="rail-activity__rank">{String(index + 1).padStart(2, '0')}</span>
-                    <Link href={ROUTES.post(post.id)} className="rail-activity__text hover:no-underline">
+                    <Link href={ROUTES.post(post.id)} prefetch={false} className="rail-activity__text hover:no-underline">
                       {post.title || post.body?.slice(0, 90) || 'Post'}
                     </Link>
                     {/* The counters, in the words the rest of the product uses. */}
@@ -138,7 +139,7 @@ export function HomeRail({ events = [], notices = [], trending = [], marketplace
                     <span className="rail-event__num">{badge.day}</span>
                   </span>
                   <span className="rail-event__body">
-                    <Link href={ROUTES.event(event.id)} className="hover:no-underline">
+                    <Link href={ROUTES.event(event.id)} prefetch={false} className="hover:no-underline">
                       <span className="rail-event__title">{event.title}</span>
                     </Link>
                     <span className="rail-event__meta">
@@ -178,7 +179,7 @@ export function HomeRail({ events = [], notices = [], trending = [], marketplace
               const price = item.meta?.price != null ? `₹${item.meta.price}` : null;
               return (
                 <li key={`rail-listing-${item.id}`}>
-                  <Link href={ROUTES.listing(item.id)} className="rail-market__item hover:no-underline">
+                  <Link href={ROUTES.listing(item.id)} prefetch={false} className="rail-market__item hover:no-underline">
                     <span className="rail-market__title">{item.title}</span>
                     {free || price ? (
                       <span className="rail-market__price" data-free={free ? 'true' : undefined}>

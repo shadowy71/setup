@@ -98,6 +98,7 @@ export function PostCard({
           {!isOwner ? <ReportDialog targetType="post" targetRef={post.id} label="this post" /> : null}
           {canModerate ? (
             <Link
+              prefetch={false}
               href={`/moderator?target=post&id=${post.id}`}
               className="rounded-full border border-line px-2 py-0.5 text-2xs font-semibold text-muted transition-colors hover:border-line-strong hover:text-ink hover:no-underline"
             >
@@ -110,7 +111,7 @@ export function PostCard({
       <div className="mt-3">
         {post.kind !== 'post' && post.title ? (
           <h2 className={stream ? 'stream-card__title' : 't-card leading-snug'}>
-            {detail ? <LinkifiedText text={post.title} /> : <Link href={ROUTES.post(post.id)}>{post.title}</Link>}
+            {detail ? <LinkifiedText text={post.title} /> : <Link href={ROUTES.post(post.id)} prefetch={false}>{post.title}</Link>}
           </h2>
         ) : null}
 
@@ -126,7 +127,7 @@ export function PostCard({
             {!detail && post.body?.length > 420 ? (
               <>
                 {' '}
-                <Link href={ROUTES.post(post.id)} className="font-medium text-accent-ink underline">
+                <Link href={ROUTES.post(post.id)} prefetch={false} className="font-medium text-accent-ink underline">
                   Read more
                 </Link>
               </>
@@ -149,7 +150,7 @@ export function PostCard({
         {showCommunity && post.community_slug ? (
           <p className="mt-2.5 text-2xs text-muted">
             in{' '}
-            <Link href={ROUTES.community(post.community_slug)} className="font-semibold text-ink-soft underline">
+            <Link href={ROUTES.community(post.community_slug)} prefetch={false} className="font-semibold text-ink-soft underline">
               {post.community_name || `c/${post.community_slug}`}
             </Link>
           </p>
@@ -172,6 +173,7 @@ export function PostCard({
           />
           <Link
             href={ROUTES.post(post.id)}
+            prefetch={false}
             className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1 text-2xs font-semibold text-muted transition-colors hover:border-line-strong hover:text-ink hover:no-underline"
           >
             <Icon name="comment" size={13} />

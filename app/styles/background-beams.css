@@ -30,18 +30,31 @@
   transition: opacity var(--dur-panel, 320ms) var(--ease-out, ease-out);
 }
 
+/* The trails are deliberately NOT animated. The previous infinite
+   stroke-dashoffset loop re-rasterised this whole slice-scaled, masked SVG on
+   every frame of every page (measured ~431 → ~108 RasterTasks and ~250 →
+   ~185 Paints per scroll pass when the loop was stilled — see
+   docs/SCROLL-ZOOM-INVESTIGATION.md). The comets now hold the exact freeze
+   frame they were in at mount: a short glowing segment somewhere along each
+   beam, with the same gradient, dash and mask composition as before. */
 .background-beams__trail {
   stroke-dasharray: 0.18 0.82;
-  stroke-dashoffset: 1.2;
-  animation: background-beam-travel var(--beam-dur, 14s) linear var(--beam-delay, 0s) infinite;
+  stroke-dashoffset: var(--beam-static, 0.6);
+  opacity: var(--beam-trail-opacity, 0.8);
+  /* The only motion left in this layer: a slow per-trail opacity breathe
+     (floor at 55% of the trail's tier). Opacity is composited/painted in
+     place — measured to cost the same as the fully static variant
+     (~108 RasterTasks, ~185 Paints per pass), unlike stroke-dashoffset,
+     which re-rasterised the whole slice-scaled, masked SVG every frame. */
+  animation: background-beam-glimmer var(--beam-glimmer-dur, 9s) ease-in-out var(--beam-glimmer-delay, 0s) infinite alternate;
 }
 
-@keyframes background-beam-travel {
-  0% {
-    stroke-dashoffset: 1.2;
+@keyframes background-beam-glimmer {
+  from {
+    opacity: calc(var(--beam-trail-opacity, 0.8) * 0.55);
   }
-  100% {
-    stroke-dashoffset: -0.2;
+  to {
+    opacity: var(--beam-trail-opacity, 0.8);
   }
 }
 

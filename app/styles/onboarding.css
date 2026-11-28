@@ -1,9 +1,9 @@
 /* Uses the login scene's own palette and exact GhostScene, not a second theme. */
-.onboarding-stage { position: relative; isolation: isolate; min-height: 100dvh; color: var(--login-text); }
+.onboarding-stage { position: relative; isolation: isolate; min-height: 100svh; color: var(--login-text); }
 .onboarding-stage .onboarding-ghost { position: fixed; opacity: .62; }
 .onboarding-stage .login-vignette { position: fixed; }
 .onboarding-stage .login-ghost-fallback { left: 72%; top: 47%; }
-.onboarding-wrap { position: relative; z-index: 2; display: flex; flex-direction: column; min-height: 100dvh; width: min(100%, 1150px); margin: auto; padding: 32px 40px 24px; pointer-events: none; }
+.onboarding-wrap { position: relative; z-index: 2; display: flex; flex-direction: column; min-height: 100svh; width: min(100%, 1150px); margin: auto; padding: 32px 40px 24px; pointer-events: none; }
 .onboarding-header, .onboarding-content, .onboarding-disclaimer { pointer-events: auto; }
 .onboarding-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .onboarding-content { width: min(100%, 590px); margin: auto; padding: 48px 0 54px; }

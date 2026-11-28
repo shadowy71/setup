@@ -30,7 +30,7 @@ export function renderLinkifiedText(text, { mentions = false, linkClassName = 'r
     }
     if (segment.type === 'mention') {
       return (
-        <Link key={key} href={ROUTES.user(segment.username)} className="mention">
+        <Link key={key} href={ROUTES.user(segment.username)} prefetch={false} className="mention">
           {segment.value}
         </Link>
       );

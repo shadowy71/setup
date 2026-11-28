@@ -348,17 +348,36 @@ export function createGhostScene(container, { reducedMotion = false, placement =
   window.addEventListener('touchstart', onTouchMove, { passive: true });
   window.addEventListener('touchmove', onTouchMove, { passive: true });
 
-  // Resize follows the container, which fills the login stage.
+  // Resize follows the container, which fills the login stage. Coalesce the
+  // burst of ResizeObserver callbacks a browser emits while the mobile
+  // address bar expands or collapses into one animation frame, and skip
+  // entirely when the measured box (and pixel ratio) did not change — no
+  // context recreation, no redundant bloom/composer resize, no visual thrash.
+  let resizeFrame = 0;
+  let tornDown = false;
+  let appliedWidth = width;
+  let appliedHeight = height;
+  let appliedPixelRatio = pixelRatio();
   const resize = () => {
-    const next = size();
-    camera.aspect = next.width / next.height;
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(pixelRatio());
-    renderer.setSize(next.width, next.height, false);
-    composer.setPixelRatio(pixelRatio());
-    composer.setSize(next.width, next.height);
-    bloomPass.setSize(next.width, next.height);
-    if (reducedMotion) renderer.render(scene, camera);
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      if (tornDown) return;
+      const next = size();
+      const nextRatio = pixelRatio();
+      if (next.width === appliedWidth && next.height === appliedHeight && nextRatio === appliedPixelRatio) return;
+      appliedWidth = next.width;
+      appliedHeight = next.height;
+      appliedPixelRatio = nextRatio;
+      camera.aspect = next.width / next.height;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(nextRatio);
+      renderer.setSize(next.width, next.height, false);
+      composer.setPixelRatio(nextRatio);
+      composer.setSize(next.width, next.height);
+      bloomPass.setSize(next.width, next.height);
+      if (reducedMotion) renderer.render(scene, camera);
+    });
   };
   const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
   observer?.observe(container);
@@ -485,6 +504,8 @@ export function createGhostScene(container, { reducedMotion = false, placement =
   return function dispose() {
     if (disposed) return;
     disposed = true;
+    tornDown = true;
+    cancelAnimationFrame(resizeFrame);
     stop();
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('pointermove', onPointerMove);

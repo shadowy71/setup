@@ -10,7 +10,7 @@
 
 .cm-page {
   position: relative;
-  min-height: 100dvh;
+  min-height: 100svh;
   background-color: transparent;
   color: var(--color-ink);
   overflow-x: clip;

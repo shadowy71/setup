@@ -7,7 +7,7 @@ export default function IntroPreview() {
 
   return (
     <GalacticIntro>
-      <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', textAlign: 'center', padding: '2rem' }}>
+      <main style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', textAlign: 'center', padding: '2rem' }}>
         <div>
           <h1>Intro complete</h1>
           <p>Refresh this page to replay the animation.</p>
