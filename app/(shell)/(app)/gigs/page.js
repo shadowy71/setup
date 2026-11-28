@@ -210,6 +210,7 @@ export default async function GigsPage({ searchParams }) {
           {skills.items.slice(0, 8).map((entry) => (
             <Link
               key={entry.label}
+              prefetch={false}
               href={hrefWith({ skill: skill === entry.label ? null : entry.label })}
               className="gig-skill gig-skill--link"
               data-active={skill === entry.label}

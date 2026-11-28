@@ -45,7 +45,7 @@ export function IdentityLine({
 
   if (linkToProfile && username) {
     return (
-      <Link href={ROUTES.user(username)} className={cn('flex min-w-0 items-center gap-2.5 hover:no-underline', className)}>
+      <Link href={ROUTES.user(username)} prefetch={false} className={cn('flex min-w-0 items-center gap-2.5 hover:no-underline', className)}>
         {body}
       </Link>
     );

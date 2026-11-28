@@ -6,6 +6,24 @@ const BEAM_PATHS = Array.from({ length: 48 }, (_, index) => {
   return `M${x0} ${y0}C${x0} ${y0} ${x0 + 68} ${y0 + 405} ${x0 + 532} ${y0 + 532}C${x0 + 996} ${y0 + 659} ${x0 + 1064} ${y0 + 1064} ${x0 + 1064} ${y0 + 1064}`;
 });
 
+/**
+ * Each trail keeps the exact glow it had mid-flight when the atmosphere was
+ * animated — the dash freeze-frame position is derived from the delay it used
+ * to run at (a negative delay means the "flight" was already in progress at
+ * mount), and the opacity jitter keeps the travel-look of overlapping beams.
+ * No element in this layer is ever animated, so the browser composes one
+ * static backdrop instead of re-rasterising a slice-scaled, masked SVG at
+ * 60 fps. See docs/SCROLL-ZOOM-INVESTIGATION.md for the measurements.
+ */
+const parseSeconds = (value) => Math.abs(Number.parseFloat(value)) || 0;
+
+const freeze = (dur, delay) => {
+  const flight = Math.min(1, parseSeconds(delay) / Math.max(parseSeconds(dur), 0.001));
+  return Number((1.2 - 1.4 * flight).toFixed(3));
+};
+
+const jitter = (index) => Number((0.6 + ((index * 37) % 35) / 100).toFixed(2));
+
 const ACTIVE_TRAILS = [
   { index: 3, grad: 'a', dur: '13s', delay: '-2s' },
   { index: 6, grad: 'b', dur: '17s', delay: '-9s' },
@@ -113,7 +131,12 @@ export function BackgroundBeams({ className = '' }) {
                 strokeWidth="1.25"
                 strokeLinecap="round"
                 className="background-beams__trail"
-                style={{ '--beam-dur': dur, '--beam-delay': delay }}
+                style={{
+                  '--beam-static': freeze(dur, delay),
+                  '--beam-trail-opacity': jitter(index),
+                  '--beam-glimmer-dur': `${Math.max(6, Math.round(parseSeconds(dur) * 0.7))}s`,
+                  '--beam-glimmer-delay': `${(parseSeconds(delay) * 0.4).toFixed(2)}s`,
+                }}
               />
             ))}
           </g>

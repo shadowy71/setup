@@ -217,7 +217,7 @@ export function SearchResults({ initialQuery = '', initialScope = 'all' }) {
             <ul className="divide-y divide-line">
               {group.items.map((item) => (
                 <li key={`${group.scope}-${item.id}`}>
-                  <Link href={safeHref(item.url)} className="row-link hover:no-underline">
+                  <Link href={safeHref(item.url)} prefetch={false} className="row-link hover:no-underline">
                     {group.scope === 'people' && item.title ? <IdentityMark name={item.subtitle || item.title} username={item.title} size={32} /> : (
                       <span className="mt-0.5 shrink-0 text-muted-soft"><Icon name={iconFor(group.scope)} size={15} /></span>
                     )}

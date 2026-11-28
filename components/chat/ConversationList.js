@@ -150,6 +150,7 @@ export function ConversationList({ initialConversations = [], currentUserId }) {
           return (
             <li key={conversation.id}>
               <Link
+                prefetch={false}
                 href={ROUTES.conversation(conversation.id)}
                 className={cn('flex items-start gap-3 p-3 hover:bg-canvas hover:no-underline', unread.visible && 'bg-canvas/40')}
               >

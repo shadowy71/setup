@@ -145,11 +145,11 @@ export default async function ClubsPage({ searchParams }) {
 
       <section aria-label="Club discovery filters" className="card flex flex-col gap-3 p-3">
         <nav className="flex flex-wrap gap-1.5" aria-label="Club categories">
-          <Link href={hrefWith({ category: null })} className="chip" data-active={!category}>
+          <Link href={hrefWith({ category: null })} prefetch={false} className="chip" data-active={!category}>
             <Icon name="star" size={12} />All clubs<span className="text-muted-soft">{counts.total}</span>
           </Link>
           {CLUB_CATEGORIES.map((entry) => (
-            <Link key={entry.value} href={hrefWith({ category: entry.value })} className="chip" data-active={category === entry.value}>
+            <Link key={entry.value} href={hrefWith({ category: entry.value })} prefetch={false} className="chip" data-active={category === entry.value}>
               <Icon name={entry.icon} size={12} />{entry.label}
               {counts.counts[entry.value] ? <span className="text-muted-soft">{counts.counts[entry.value]}</span> : null}
             </Link>

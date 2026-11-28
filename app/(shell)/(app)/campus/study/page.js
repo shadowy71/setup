@@ -155,7 +155,7 @@ export default async function StudyPage({ searchParams }) {
               ]}
               footer={
                 <span className="mt-2 flex flex-wrap items-center gap-2">
-                  <LinkButton href={ROUTES.studyPost(post.id)} size="sm" variant="ghost">Details</LinkButton>
+                  <LinkButton href={ROUTES.studyPost(post.id)} prefetch={false} size="sm" variant="ghost">Details</LinkButton>
                   {!isOwner && canMessage ? <MessageButton profileId={post.creator_id} label="Message" variant="secondary" size="sm" /> : null}
                   {!isOwner && canReport ? <ReportDialog targetType="user" targetRef={post.creator_id} label={creator ? `@${creator.username}` : 'this student'} /> : null}
                   {isOwner ? <StudyPostManage postId={post.id} closed={Boolean(post.closed_at)} /> : null}
@@ -172,7 +172,7 @@ export default async function StudyPage({ searchParams }) {
           <Card className="divide-y divide-line">
             {mine.items.map((post) => (
               <div key={post.id} className="flex flex-wrap items-center gap-2 p-3">
-                <LinkButton href={ROUTES.studyPost(post.id)} size="sm" variant="ghost">{post.title}</LinkButton>
+                <LinkButton href={ROUTES.studyPost(post.id)} prefetch={false} size="sm" variant="ghost">{post.title}</LinkButton>
                 <Badge tone={isStudyPostActive(post) ? 'success' : 'neutral'}>
                   {isStudyPostActive(post) ? 'Active' : post.closed_at ? 'Closed' : 'Expired'}
                 </Badge>

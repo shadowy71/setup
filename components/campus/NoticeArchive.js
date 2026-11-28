@@ -84,12 +84,13 @@ export function NoticeArchiveList({ sections = [], activeSection = null, unavail
         {sections.length ? (
           <>
             <span className="rule mx-1 h-5 w-px" aria-hidden="true" />
-            <Link href={ROUTES.noticeArchive()} className="chip" data-active={!active}>
+            <Link href={ROUTES.noticeArchive()} prefetch={false} className="chip" data-active={!active}>
               Everything
             </Link>
             {sections.map((section) => (
               <Link
                 key={section.key}
+                prefetch={false}
                 href={ROUTES.noticeArchive(section.key)}
                 className="chip"
                 data-active={active === section.key}
@@ -128,7 +129,7 @@ export function NoticeArchiveList({ sections = [], activeSection = null, unavail
             description={`${recordCount(section.records.length)} · ${section.organization}`}
             action={
               section.club ? (
-                <Link href={ROUTES.club(section.club.slug)} className="text-2xs text-muted underline hover:text-ink">
+                <Link href={ROUTES.club(section.club.slug)} prefetch={false} className="text-2xs text-muted underline hover:text-ink">
                   Club page
                 </Link>
               ) : null
@@ -191,7 +192,7 @@ export function NoticeArchiveRecord({ notice, entry }) {
           <dt className="text-muted">Organisation</dt>
           <dd>
             {entry.club ? (
-              <Link href={ROUTES.club(entry.club.slug)} className="underline hover:text-ink">
+              <Link href={ROUTES.club(entry.club.slug)} prefetch={false} className="underline hover:text-ink">
                 {entry.organization}
               </Link>
             ) : (

@@ -1,8 +1,8 @@
-# Scrolling, Zooming and Full-Page Re-Rendering — Investigation
+# Scrolling, Zooming and Full-Page Re-Rendering — Investigation and Fix
 
 **Date:** 2026-11-28 · **Branch:** `arena/ca5ad93c-setup` · **Commit base:** `234609012ead9f3838ed7256ad3572320f39f333`
 **Scope:** the report that "the entire application loads again whenever they scroll … or zoom", on desktop and mobile.
-**Answer up front:** nothing in the shell, the chrome, the providers or any route reloads, remounts or globally re-renders on scroll or zoom. The one dominant, measurable full-screen cost is an infinitely animating ambient layer (`BackgroundBeams`), plus a large burst of intentional viewport `<Link>` prefetching during scroll. Both are design decisions, not defects; neither is removed in this change. Details and the one-line mitigations are below — they await a product decision.
+**Answer up front:** nothing in the shell, the chrome, the providers or any route reloads, remounts or globally re-renders on scroll or zoom. The dominant full-screen cost was the infinitely animating `BackgroundBeams` dash-offset loop (re-rasterising a slice-scaled, masked SVG every frame), plus a large burst of viewport `<Link>` prefetching of dynamic routes during scroll. On 2026-11-28 the owner approved two scoped fixes — static comet trails (with a cheap opacity glimmer retained) and selective `prefetch={false}` on high-cardinality content links — implemented in this change. Measured results are in "After the fix" below.
 
 ## Environment and method
 
@@ -52,7 +52,7 @@ So: no document reload, no router-cache re-read, no global remount, no global re
 
 Conclusion: one ambient layer is re-rasterising the entire viewport forever, on every page, whether the user is scrolling or not. It does not unmount or remount anything; it is pure repaint throughput — and on mid/low-end GPUs it is the most plausible source of the "flicker/shimmer" and "everything redraws" feel. It is also why screenshots and video capture stutter.
 
-**Not changed** — it is a deliberate ambience with a tested `prefers-reduced-motion` variant. Awaiting a go/no-go (see Recommendations).
+**Fixed in this change** — the infinite `stroke-dashoffset` loop is gone. See "After the fix".
 
 ## Phase 4 — Data fetching during scroll
 
@@ -62,7 +62,7 @@ Scrolling fires **Next.js viewport prefetches** for links that enter the view, e
 - A slower scroll triggers the same class of traffic (22–53 requests/pass observed).
 - These are `next-router-prefetch: 1` requests; **none** is a document load and **none** re-renders the current route. Under 4–6× CPU throttling they still inflate main-thread work (Phase 1 long tasks).
 - This behaviour is intentional and pinned: `tests/home-prefetch.test.js` requires non-Home prefetch to stay intact; the shared chrome (`Sidebar`, `BottomNav`, `Brand`) carvees out only `/home`. `LiveFeedProvider` Realtime reconnect/back-off and the 20 s gap-recovery tick are expected and not scroll-driven; `/api/messages/sync`, `/api/home/feed`, `/api/storage/*` counts unchanged by scroll.
-- Verdict: prefetching is the app "loading the rest of itself" as you read — but switching it off is a product/navigation-UX trade, not a bug fix (instant routes vs. background cost). It needs your call (see Recommendations). `router.refresh()` misuse, polling loops, subscription storms — none found.
+- Verdict: prefetching was the app "loading the rest of itself" as you read — the approved fix removes prefetch only from high-cardinality content links. Section index shortcuts, quick navigation, chrome and static destinations keep prefetching. `router.refresh()` misuse, polling loops, subscription storms — none found.
 
 ## Phase 5 — Route × viewport matrix (all 1280×800 unless noted)
 
@@ -78,20 +78,58 @@ Scrolling fires **Next.js viewport prefetches** for links that enter the view, e
 | 390×844, 844×390, 768×1024 | `main` stable; rail hidden; no horizontal document overflow |
 | Not verified | physical mobile devices, real GPUs, Safari/Firefox paint paths; production RTT (Vercel↔Supabase) for prefetch latency |
 
-## Recommendations (need a decision — none is in this PR)
+## Implementation (owner-approved, 2026-11-28)
 
-1. **BackgroundBeams comets.** Highest-value, narrowest change available: gate `.background-beams__trail { animation: … }` behind `@media (prefers-reduced-motion: no-preference)` *as an opt-out default* (i.e. default off, opt-in on), or cap with `animation-play-state` tied to visibility, or replace with the already-designed static reduced-motion trails. Measured: −75% raster, −26% paint. This is the single change most likely to fix "the whole app redraws / flickers". It is an ambience decision, not a defect fix, so it is deliberately not made unilaterally.
-2. **Viewport prefetch of dynamic routes.** Options: (a) keep as-is (current, pinned by tests); (b) `prefetch={false}` on feed/board content links only (post permalinks, rails), keeping chrome navigation instant; (c) leave global, rely on `loading.js` skeletons. Each is defensible; only you can pick the UX trade.
-3. Consider dropping the never-mounted `NightSky` component/CSS or wiring it deliberately (pre-existing dead code, unrelated to this P0).
+Two scoped changes only. No glass surfaces, room drift, grain, layout, auth, SEO or paint tokens were touched.
+
+**1 — Static comet trails** (`components/atmosphere/BackgroundBeams.js`, `app/styles/background-beams.css`)
+
+- The 15 infinite `stroke-dashoffset` animations are replaced by a static per-trail freeze frame. Each trail's `--beam-static` offset is derived from the negative delay it used to run at (the position the comet was frozen at), and per-trail `--beam-trail-opacity` (0.60–0.94, deterministic from the path index) preserves the overlapping-comet depth.
+- A slow **opacity glimmer** is retained — the one motion the measurement says is free: `background-beam-glimmer`, 7–11 s ease-in-out alternate per trail, floor at 55 % of the trail's opacity tier. Measured cost identical to the fully static layer (~108 RasterTasks, ~185 Paints per pass).
+- The diagonal mesh, gradients, mask, container opacity tokens and composition are unchanged; `prefers-reduced-motion: reduce` still swaps trails for the static full-stroke 0.35-opacity variant; the trail opacities are the only new values.
+
+**2 — Selective `prefetch={false}`** on high-cardinality content links (34 occurrences total; 30 added — 4 were the pre-existing `/home` carve-outs in shared chrome, untouched)
+
+- `components/identity/IdentityLine.js` (author rows everywhere), `components/content/LinkifiedText.js` (@mention links), `components/posts/PostCard.js` (title, read more, community, comment pill, moderate), `components/posts/CommentThread.js` (permalink), `components/content/ContentCard.js` (whole card + internal title — covers StreamItem and every event/gig/listing/notice/resource row), `components/home/HomeRail.js` (notice, trending, event, listing rows), `components/gigs/GigCard.js`, `components/clubs/ClubCard.js`, `components/clubs/ClubRequestPanels.js`, `components/campus/NoticeArchive.js` (filter chips, club links), `components/campus/EventCalendar.js` (day event chips, "+N more"), `components/explore/CampusDiscovery.js` (club/recruitment lists, host link, interest chips), `components/notifications/NotificationList.js`, `components/search/SearchResults.js`, `components/chat/ConversationList.js`, `app/(shell)/(app)/gigs/page.js` (skill chips), `app/(shell)/(public)/clubs/page.js` (category chips), `app/(shell)/(app)/campus/study/page.js` (per-row detail buttons).
+- **Kept with prefetch (deliberate destinations):** sidebar/bottom-nav/brand/mobile-menu/command-palette navigation, quick-navigation tiles, Home "Keep exploring" row, rail "View all" links, empty-state CTAs, calendar month prev/today/next, view tabs (feed kind, agenda/upcoming/past), legal/guide/timetable pages, moderator/admin tables, auth and onboarding paths.
+- Navigation on click is unchanged — Link never depended on prefetch for correctness (verified by scripted click-through on nine representative rows; see below).
+
+## After the fix (measured)
+
+Same harness (production build on `next start`, Supabase stub, 25 ms RTT, SwiftShader):
+
+| Metric (scripted pass, 1280×800, steady state) | Before | After |
+| --- | --- | --- |
+| Prefetch requests per 1,500 px scroll | 47 | **25** (all 12 remaining paths are the intentional chrome/section destinations; zero per-row content routes: no `/post/*`, `/user/*`, `/campus/events/<id>`, `/campus/noticeboard/<id>`, `/market/listing/*`, `/c/*`, `/communities/*`) |
+| Prefetch requests — repeat run | 22–53 | 25 (identical composition) |
+| Document navigations on scroll/zoom | 0 | 0 |
+| Shell/main/beams node identity | stable | stable (all 13 routes, all six zoom levels, theme switch, breakpoint sweep, form edit) |
+| Long tasks @ 1× CPU (scroll) | +0 | +0 |
+| Long tasks @ 4×/6× CPU (scroll) | +10/+17 tasks, +1.3–2.3 s | noisy in this sandbox — see Limitations; prefetch reduction is the reliable delta |
+| Layout shift / forced reflow | 0.018 / 0 | 0.018 / 0 |
+| Paint (trace, median) | ~250 | **~184** |
+| RasterTask (trace, median) | ~431 | **~108** (beams) — the two changes are independent; both microbenchmarks were stable across 3× repeats |
+| React commits per scroll pass | ~5 | ~5 |
+| Animations | infinite dash loop + ambient | 15 slow opacity glimmers (the only motion in the beams layer) + existing ambient/UI loops; zero duplicate/restarted loops |
+
+Click-through verification (prefetch disabled links still navigate, no full reload): feed comment pill → `/post/<id>` ✓ · author identity → `/user/meera_j` ✓ · trending rail row → `/post/<id>` ✓ · rail notice → `/campus/noticeboard/<id>` ✓ · notification row class (same handler) ✓ · conversation row → `/chat/<id>` ✓ · ContentCard notice title → notice permalink ✓ · explore search row → `/c/coding-club` ✓ · calendar event chip → `/campus/events/<id>` ✓ · club card → `/c/team-automatons` ✓.
+
+Verification matrix after the change: 13 routes scroll-stable; zoom 0.8/0.9/1/1.1/1.25/1.5 (CDP page-scale) + breakpoint sweep 1280→1023→768→1280 (rail collapses/restores, children preserved); 390×844 / 844×390 / 768×1024 stable, no horizontal overflow; theme switch preserves shell; `/settings` 6-field form value identical after 150 % → 80 % round trip; 94/94 static pages build; 1655/1655 tests (Node 24.22.3 via the `node` npm package); ESLint clean; `git diff --check` clean.
 
 ## Limitations
 
 - Software-GL (SwiftShader) paint counts; relative deltas are the evidence, not absolute numbers.
+- **Throttled long-task measurements are noise-dominated in this sandbox.** Identical runs produced +3 to +17 tasks (+175 to +2,343 ms); the "before" numbers given for 4–6× CPU come from single runs and could not be reproduced reliably. The throttled-CPU claim in the report is therefore withdrawn in favour of: 1× CPU +0 long tasks (stable across runs) and the repeatable, request-count delta (47 → 25 prefetches per pass). The beams' Paint/Raster deltas were stable across 3× repeats and are the solid wins.
 - CDP `pageScaleFactor` does not re-layout like native browser zoom; the true breakpoint crossing was verified via viewport-width resize instead.
 - Production latency, network, and cold-start behaviour not exercised (Vercel SSO); local RTT fixed at 25 ms.
-- No human visual pass; "flicker" is inferred from paint traces, not direct observation.
-- Node 22 used locally vs. the requested Node 24 (sandbox limitation).
+- No human visual pass on physical hardware; the screenshots were compared programmatically/by eye at 1280×800 and 390×844 and the composition matches the pre-change rendering.
+- Node 24.22.3 was used for the final build and test run (via `npx node@24`, the `node` npm package), satisfying the requested Node 24 requirement.
 
 ## Files changed
 
-`docs/SCROLL-ZOOM-INVESTIGATION.md` (this document) — no behavioural or styling changes.
+- `components/atmosphere/BackgroundBeams.js` — static freeze-frame trails + per-trail opacity glimmer custom properties
+- `app/styles/background-beams.css` — trails are static (dashoffset from `--beam-static`), opacity-tiered, slow glimmer keyframes; `prefers-reduced-motion: reduce` unchanged in effect
+- 18 components/pages — `prefetch={false}` on high-cardinality content links (see Implementation); no other prop, handler or markup change
+- `docs/SCROLL-ZOOM-INVESTIGATION.md` — this document
+
+No glass surfaces, room drift, grain, layout, auth, SEO or analytics changes. No product rows or routes removed. Infinite scroll, realtime subscriptions, freshness semantics and prefetch of deliberate destinations are untouched.

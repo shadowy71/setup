@@ -109,6 +109,7 @@ function CommentItem({ comment, postId, currentUserId, isReply = false }) {
               <ReportDialog targetType="comment" targetRef={comment.id} label="this comment" />
             )}
             <Link
+              prefetch={false}
               href={`${ROUTES.post(postId)}#comment-${comment.id}`}
               className="text-2xs text-muted-soft transition-colors hover:text-ink"
             >

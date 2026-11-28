@@ -74,6 +74,7 @@ export function EventCalendar({ year, month, events = [], today, query = {} }) {
                       {dayEvents.slice(0, 3).map((event) => (
                         <li key={event.id}>
                           <Link
+                            prefetch={false}
                             href={ROUTES.event(event.id)}
                             className="calendar-chip"
                             title={`${event.title} · ${event.location || ''}`}
@@ -85,7 +86,7 @@ export function EventCalendar({ year, month, events = [], today, query = {} }) {
                       ))}
                       {dayEvents.length > 3 ? (
                         <li>
-                          <Link href={hrefFor({ view: 'agenda', day })} className="calendar-more">
+                          <Link href={hrefFor({ view: 'agenda', day })} prefetch={false} className="calendar-more">
                             +{dayEvents.length - 3} more
                           </Link>
                         </li>

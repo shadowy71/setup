@@ -147,7 +147,7 @@ export function NotificationList({ items = [], emptyTitle = 'No notifications ye
           return (
             <li key={item.id} className="flex items-stretch">
               {item.url ? (
-                <Link href={item.url} onClick={() => open(item)} className="min-w-0 flex-1 transition-colors hover:bg-surface-2 hover:no-underline">
+                <Link href={item.url} prefetch={false} onClick={() => open(item)} className="min-w-0 flex-1 transition-colors hover:bg-surface-2 hover:no-underline">
                   {body}
                 </Link>
               ) : (
