@@ -43,13 +43,13 @@ export default async function LoginPage({ searchParams }) {
       : null;
 
   return (
-    <div className="login-stage cinematic-stage min-h-dvh">
+    <div className="login-stage cinematic-stage min-h-svh">
       {/* Retained original sign-in atmosphere: pointer/touch-reactive WebGL,
           static fallback without WebGL, and one still frame for reduced motion. */}
       <GhostScene />
       <div className="login-vignette" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-5 py-10 sm:py-14">
+      <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-lg flex-col justify-center px-5 py-10 sm:py-14">
         {/* The original background scrim preserves foreground contrast over the
             ghost; the form itself uses the new solid Lumen controls. */}
         <span className="login-cta-scrim" aria-hidden="true" />

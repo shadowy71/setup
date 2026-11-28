@@ -92,7 +92,7 @@ export default function RootLayout({ children }) {
         <script id="campusplus-theme">{THEME_PREHYDRATION_SCRIPT}</script>
         <script id="campusplus-install-capture">{HOME_INSTALL_CAPTURE_SCRIPT}</script>
       </head>
-      <body className={`${bodyFont.variable} ${displayFont.variable} ${microFont.variable} min-h-dvh bg-canvas text-ink antialiased`}>
+      <body className={`${bodyFont.variable} ${displayFont.variable} ${microFont.variable} min-h-svh bg-canvas text-ink antialiased`}>
         <ThemeChrome />
         <BackgroundBeams />
         <LandingIntro>{children}</LandingIntro>
