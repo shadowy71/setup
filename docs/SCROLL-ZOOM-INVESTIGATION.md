@@ -133,3 +133,18 @@ Verification matrix after the change: 13 routes scroll-stable; zoom 0.8/0.9/1/1.
 - `docs/SCROLL-ZOOM-INVESTIGATION.md` — this document
 
 No glass surfaces, room drift, grain, layout, auth, SEO or analytics changes. No product rows or routes removed. Infinite scroll, realtime subscriptions, freshness semantics and prefetch of deliberate destinations are untouched.
+
+## Amendment — 2026-11-29 (compositor disappearance bug)
+
+The follow-up report ("components disappear and reappear, all pages, desktop
+only, worse at full-screen geometry and zoom") was traced not to scrolling but
+to desktop GPU layer compositing: `backdrop-filter` surfaces (the whole glass
+stack) were being re-sampled every frame by two fixed, infinitely animating
+backdrops — `body::before` (`glass-room-drift` 42s, `will-change: transform`)
+and the beam-trail opacity glimmer (`background-beam-glimmer`, not compositable
+on SVG in Chrome). Both animations are removed in the follow-up PR; the frozen
+freeze-frame trails stay static, which is why this document's static-comet
+decision remains correct — the "kept, measured free" glimmer assessment above
+was made against scroll painting, not against Chrome's layer eviction at
+full-screen/zoom raster sizes. The room drift and beam glimmer are gone; glass,
+grain, tokens and the rest of the material system are unchanged.

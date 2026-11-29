@@ -61,21 +61,16 @@ body::before {
      rasterise a huge offscreen surface on every frame of the drift, which
      stalls screenshots and janks scroll for no visual gain. */
   opacity: 0.85;
-  animation: glass-room-drift 42s var(--ease-in-out, ease-in-out) infinite alternate;
-  will-change: transform;
+  /* The 42s drift was removed for compositor stability: an infinitely
+     animating fixed backdrop forces every backdrop-filter surface above it
+     to re-sample on every frame, and at desktop full-screen / zoom raster
+     sizes Chrome evicts those layers — whole glass components vanish and
+     reappear (reported 2026-11-29, reproduced on the demo preview at
+     full-screen geometry and on zoom). The room reads identically; it no
+     longer drifts. Revert this rule together with the beam glimmer if the
+     root cause is fixed elsewhere. */
 }
 
-@keyframes glass-room-drift {
-  0% {
-    transform: translate3d(-1.5%, -1%, 0) scale(1.02) rotate(-1.2deg);
-  }
-  50% {
-    transform: translate3d(1.5%, 1.5%, 0) scale(1.06) rotate(0.8deg);
-  }
-  100% {
-    transform: translate3d(-0.5%, 2%, 0) scale(1.03) rotate(1.4deg);
-  }
-}
 
 /* A very fine grain over the room. Without it, large areas of tinted blur read
    as flat plastic; with it, they read as a material with a surface. */
