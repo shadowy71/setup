@@ -32,7 +32,7 @@
 --   that already has the schema is refused by Postgres rather than half-applied.
 --   Take a database backup from the dashboard before the first run.
 --
--- Contents (85 files):
+-- Contents (96 files):
 --   01  20261005000001_001_extensions_and_enums.sql  (117 lines)
 --   02  20261005000002_002_identity_roles.sql  (589 lines)
 --   03  20261005000003_003_blocks.sql  (143 lines)
@@ -118,9 +118,20 @@
 --   83  20261122000004_083_visitor_vs_contributor.sql  (370 lines)
 --   84  20261122000005_084_visitor_home_posts.sql  (58 lines)
 --   85  20261122000006_085_class_reminders.sql  (424 lines)
+--   86  20261129000001_086_event_registration_privacy.sql  (19 lines)
+--   87  20261129000002_087_event_rsvp_access.sql  (74 lines)
+--   88  20261129000003_088_event_scoped_permissions.sql  (204 lines)
+--   89  20261129000004_089_event_permission_picker.sql  (90 lines)
+--   90  20261129000005_090_event_referral_codes.sql  (79 lines)
+--   91  20261129000006_091_ticket_registrations.sql  (154 lines)
+--   92  20261129000007_092_ticket_reservation_expiry.sql  (162 lines)
+--   93  20261129000008_093_event_external_registration.sql  (114 lines)
+--   94  20261129000009_094_event_pass_checkin.sql  (59 lines)
+--   95  20261129000010_095_event_test_payments.sql  (182 lines)
+--   96  20261129000011_096_event_registration_answers.sql  (53 lines)
 
 -- ==========================================================================
--- FILE 01/85  20261005000001_001_extensions_and_enums.sql
+-- FILE 01/96  20261005000001_001_extensions_and_enums.sql
 -- ==========================================================================
 
 -- Campus+ migration 001 — extensions and enums
@@ -241,7 +252,7 @@ comment on function public.touch_updated_at() is
   'BEFORE UPDATE trigger that stamps updated_at. Attached to every mutable table.';
 
 -- ==========================================================================
--- FILE 02/85  20261005000002_002_identity_roles.sql
+-- FILE 02/96  20261005000002_002_identity_roles.sql
 -- ==========================================================================
 
 -- Campus+ migration 002 — identity roles
@@ -833,7 +844,7 @@ create trigger user_roles_no_escalation
 -- very first version of the view.
 
 -- ==========================================================================
--- FILE 03/85  20261005000003_003_blocks.sql
+-- FILE 03/96  20261005000003_003_blocks.sql
 -- ==========================================================================
 
 -- Campus+ migration 003 — blocks
@@ -980,7 +991,7 @@ comment on view public.public_profiles is
   'Public projection of profiles. Institutional email, auth ids and moderation state are structurally absent.';
 
 -- ==========================================================================
--- FILE 04/85  20261005000004_004_communities.sql
+-- FILE 04/96  20261005000004_004_communities.sql
 -- ==========================================================================
 
 -- Campus+ migration 004 — communities
@@ -1387,7 +1398,7 @@ create policy community_join_requests_cancel on public.community_join_requests
   for delete to authenticated using (user_id = public.current_profile_id());
 
 -- ==========================================================================
--- FILE 05/85  20261005000005_005_social.sql
+-- FILE 05/96  20261005000005_005_social.sql
 -- ==========================================================================
 
 -- Campus+ migration 005 — social
@@ -2010,7 +2021,7 @@ comment on function public.record_mentions(text, uuid, text[]) is
   'Records @mentions for a post/comment/message. Blocks and inactive accounts are filtered server-side.';
 
 -- ==========================================================================
--- FILE 06/85  20261005000006_006_moderation_core.sql
+-- FILE 06/96  20261005000006_006_moderation_core.sql
 -- ==========================================================================
 
 -- Campus+ migration 006 — moderation core
@@ -2485,7 +2496,7 @@ create trigger notifications_guard_update
   for each row execute function public.guard_notification_update();
 
 -- ==========================================================================
--- FILE 07/85  20261005000007_007_messaging.sql
+-- FILE 07/96  20261005000007_007_messaging.sql
 -- ==========================================================================
 
 -- Campus+ migration 007 — messaging
@@ -3074,7 +3085,7 @@ create policy message_reads_update_self on public.message_reads
   with check (user_id = public.current_profile_id());
 
 -- ==========================================================================
--- FILE 08/85  20261005000008_008_marketplace.sql
+-- FILE 08/96  20261005000008_008_marketplace.sql
 -- ==========================================================================
 
 -- Campus+ migration 008 — marketplace
@@ -3596,7 +3607,7 @@ create policy ratings_delete_own on public.ratings
   for delete to authenticated using (rater_id = public.current_profile_id());
 
 -- ==========================================================================
--- FILE 09/85  20261005000009_009_campus.sql
+-- FILE 09/96  20261005000009_009_campus.sql
 -- ==========================================================================
 
 -- Campus+ migration 009 — campus
@@ -4630,7 +4641,7 @@ create policy user_achievements_select on public.user_achievements
 -- Awarded rows are written by evaluate_achievements() only.
 
 -- ==========================================================================
--- FILE 10/85  20261005000010_010_random.sql
+-- FILE 10/96  20261005000010_010_random.sql
 -- ==========================================================================
 
 -- Campus+ migration 010 — random
@@ -5282,7 +5293,7 @@ comment on function public.sweep_random_state() is
   'Callable by any authenticated user (it only expires stale rows) and by the scheduled maintenance script.';
 
 -- ==========================================================================
--- FILE 11/85  20261005000011_011_platform.sql
+-- FILE 11/96  20261005000011_011_platform.sql
 -- ==========================================================================
 
 -- Campus+ migration 011 — platform
@@ -6022,7 +6033,7 @@ create policy feature_flags_manage on public.feature_flags
 -- rate_limits: intentionally no policies. Only the definer function touches it.
 
 -- ==========================================================================
--- FILE 12/85  20261005000012_012_auth_hooks.sql
+-- FILE 12/96  20261005000012_012_auth_hooks.sql
 -- ==========================================================================
 
 -- Campus+ migration 012 — auth hooks
@@ -6479,7 +6490,7 @@ create policy reserved_usernames_manage on public.reserved_usernames
   with check (public.has_permission('manage_platform_settings'));
 
 -- ==========================================================================
--- FILE 13/85  20261005000013_013_reference_data.sql
+-- FILE 13/96  20261005000013_013_reference_data.sql
 -- ==========================================================================
 
 -- Campus+ migration 013 — reference data
@@ -6753,7 +6764,7 @@ insert into public.platform_settings (key, value, description, category, is_publ
 on conflict (key) do nothing;
 
 -- ==========================================================================
--- FILE 14/85  20261005000014_014_realtime_and_grants.sql
+-- FILE 14/96  20261005000014_014_realtime_and_grants.sql
 -- ==========================================================================
 
 -- Campus+ migration 014 — realtime and grants
@@ -6966,7 +6977,7 @@ end;
 $$;
 
 -- ==========================================================================
--- FILE 15/85  20261005000015_015_column_privileges.sql
+-- FILE 15/96  20261005000015_015_column_privileges.sql
 -- ==========================================================================
 
 -- Campus+ migration 015 — column privileges
@@ -7194,7 +7205,7 @@ revoke update on public.reserved_usernames from authenticated, anon;
 grant all on all tables in schema public to service_role;
 
 -- ==========================================================================
--- FILE 16/85  20261005000016_016_staff_actions.sql
+-- FILE 16/96  20261005000016_016_staff_actions.sql
 -- ==========================================================================
 
 -- Campus+ migration 016 — staff actions
@@ -7901,7 +7912,7 @@ comment on function public.admin_set_platform_setting(text, jsonb) is
   'Admin/Super Admin entry point for platform configuration. Validates the value per key and writes an audit entry.';
 
 -- ==========================================================================
--- FILE 17/85  20261005000017_017_marketplace_hardening.sql
+-- FILE 17/96  20261005000017_017_marketplace_hardening.sql
 -- ==========================================================================
 
 -- Campus+ migration 017 — marketplace hardening
@@ -8099,7 +8110,7 @@ comment on view public.listing_interests_view is
   'Students who expressed interest in a listing. Visible only to the seller and staff (security_invoker + base-table RLS).';
 
 -- ==========================================================================
--- FILE 18/85  20261005000018_018_function_grants.sql
+-- FILE 18/96  20261005000018_018_function_grants.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -8214,7 +8225,7 @@ grant select on public.random_session_view to authenticated;
 grant select on public.random_messages_view to authenticated;
 
 -- ==========================================================================
--- FILE 19/85  20261005000019_019_staff_visibility.sql
+-- FILE 19/96  20261005000019_019_staff_visibility.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -8290,7 +8301,7 @@ comment on view public.public_profiles is
 grant select on public.public_profiles to authenticated;
 
 -- ==========================================================================
--- FILE 20/85  20261005000020_020_chat_inbox.sql
+-- FILE 20/96  20261005000020_020_chat_inbox.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -8384,7 +8395,7 @@ comment on function public.conversation_inbox(integer) is
   'Inbox read model (RLS-scoped): newest message plus the unread count within the newest 30 messages per visible conversation.';
 
 -- ==========================================================================
--- FILE 21/85  20261005000021_021_marketplace_and_security_fixes.sql
+-- FILE 21/96  20261005000021_021_marketplace_and_security_fixes.sql
 -- ==========================================================================
 
 -- Campus+ migration 021 — marketplace lifecycle fixes + security hardening
@@ -8722,7 +8733,7 @@ alter function public.content_moderation_permission(text) set search_path = publ
 -- correct fix is not to add it.
 
 -- ==========================================================================
--- FILE 22/85  20261005000022_022_random_views_invoker_fix.sql
+-- FILE 22/96  20261005000022_022_random_views_invoker_fix.sql
 -- ==========================================================================
 
 -- Campus+ migration 022 — restore random_session_view / random_messages_view
@@ -8795,7 +8806,7 @@ comment on view public.random_messages_view is
   'policy either.';
 
 -- ==========================================================================
--- FILE 23/85  20261005000023_023_random_chat_flag_retired.sql
+-- FILE 23/96  20261005000023_023_random_chat_flag_retired.sql
 -- ==========================================================================
 
 -- 023: Random Chat removed from the UI — reflect it in the feature flag.
@@ -8825,7 +8836,7 @@ set
 where key = 'random_chat';
 
 -- ==========================================================================
--- FILE 24/85  20261005000024_024_study_partners_and_discovery.sql
+-- FILE 24/96  20261005000024_024_study_partners_and_discovery.sql
 -- ==========================================================================
 
 -- Campus+ migration 024 — study partners and discovery
@@ -9298,7 +9309,7 @@ comment on function public.global_search(text, text, integer, integer) is
   'Conventional PostgreSQL search across public entities. SECURITY INVOKER so RLS enforces blocks, visibility and privacy.';
 
 -- ==========================================================================
--- FILE 25/85  20261005000025_025_gigs_and_clubs.sql
+-- FILE 25/96  20261005000025_025_gigs_and_clubs.sql
 -- ==========================================================================
 
 -- Campus+ migration 025 — dedicated gigs and clubs
@@ -9592,7 +9603,7 @@ grant update (club_category)
   on public.communities to authenticated;
 
 -- ==========================================================================
--- FILE 26/85  20261024000001_026_messaging_live_read_model.sql
+-- FILE 26/96  20261024000001_026_messaging_live_read_model.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -9712,7 +9723,7 @@ revoke all on function public.messaging_unread_counts() from public, anon;
 grant execute on function public.messaging_unread_counts() to authenticated, service_role;
 
 -- ==========================================================================
--- FILE 27/85  20261025000001_027_backup_change_capture.sql
+-- FILE 27/96  20261025000001_027_backup_change_capture.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -10978,7 +10989,7 @@ comment on function public.backup_complete_batch(text, uuid, text, text, bigint,
   'Sole writer of the durable checkpoint; requires a live lease and is called only after a verified Drive download.';
 
 -- ==========================================================================
--- FILE 28/85  20261025000002_028_backup_admin_processing.sql
+-- FILE 28/96  20261025000002_028_backup_admin_processing.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -11305,7 +11316,7 @@ comment on function public.backup_record_run(text, text, jsonb) is
   'Audited, permission-checked, secret-free log of an admin-triggered backup run.';
 
 -- ==========================================================================
--- FILE 29/85  20261026000001_029_feed_realtime_delivery.sql
+-- FILE 29/96  20261026000001_029_feed_realtime_delivery.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -11422,7 +11433,7 @@ begin
 end $$;
 
 -- ==========================================================================
--- FILE 30/85  20261027000001_030_random_channel_authorization.sql
+-- FILE 30/96  20261027000001_030_random_channel_authorization.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -11615,7 +11626,7 @@ comment on function public.can_access_random_session is
   'can_access_own_random_session(uuid) instead.';
 
 -- ==========================================================================
--- FILE 31/85  20261028000001_031_club_governance.sql
+-- FILE 31/96  20261028000001_031_club_governance.sql
 -- ==========================================================================
 
 -- Campus+ migration 031 — club governance, requests and scoped management
@@ -12668,7 +12679,7 @@ grant execute on function public.remove_community_member(uuid, uuid) to authenti
 grant execute on function public.update_club_profile(uuid, jsonb) to authenticated, service_role;
 
 -- ==========================================================================
--- FILE 32/85  20261028000002_032_club_catalogue.sql
+-- FILE 32/96  20261028000002_032_club_catalogue.sql
 -- ==========================================================================
 
 -- Campus+ migration 032 — source-backed club catalogue
@@ -12882,7 +12893,7 @@ end;
 $$;
 
 -- ==========================================================================
--- FILE 33/85  20261029000001_033_unread_count_lookup.sql
+-- FILE 33/96  20261029000001_033_unread_count_lookup.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -12940,7 +12951,7 @@ revoke all on function public.messaging_unread_counts() from public, anon;
 grant execute on function public.messaging_unread_counts() to authenticated, service_role;
 
 -- ==========================================================================
--- FILE 34/85  20261029000002_034_inbox_membership_lookup.sql
+-- FILE 34/96  20261029000002_034_inbox_membership_lookup.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -13032,7 +13043,7 @@ revoke all on function public.conversation_inbox(integer) from public, anon;
 grant execute on function public.conversation_inbox(integer) to authenticated, service_role;
 
 -- ==========================================================================
--- FILE 35/85  20261029000003_035_feed_visibility_reconciliation.sql
+-- FILE 35/96  20261029000003_035_feed_visibility_reconciliation.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -13088,7 +13099,7 @@ revoke all on function public.campus_feed_post_visibility(uuid[]) from public, a
 grant execute on function public.campus_feed_post_visibility(uuid[]) to authenticated, service_role;
 
 -- ==========================================================================
--- FILE 36/85  20261029000004_036_admin_dashboard_counts.sql
+-- FILE 36/96  20261029000004_036_admin_dashboard_counts.sql
 -- ==========================================================================
 
 -- Campus+ 036: one authorized, RLS-scoped Admin count snapshot
@@ -13152,7 +13163,7 @@ revoke all on function public.campus_admin_dashboard_counts() from anon;
 grant execute on function public.campus_admin_dashboard_counts() to authenticated;
 
 -- ==========================================================================
--- FILE 37/85  20261029000005_037_realtime_authorization_grants.sql
+-- FILE 37/96  20261029000005_037_realtime_authorization_grants.sql
 -- ==========================================================================
 
 -- Campus+ migration 037 — reassert least-privilege Realtime function grants
@@ -13188,7 +13199,7 @@ begin
 end $$;
 
 -- ==========================================================================
--- FILE 38/85  20261101000001_038_post_pin_ordering.sql
+-- FILE 38/96  20261101000001_038_post_pin_ordering.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -13506,7 +13517,7 @@ comment on index public.posts_feed_replica_identity_idx is
   'Realtime update identity: old id/pin/status only, so pin transitions are distinguishable from counter-only writes without full-row replica identity.';
 
 -- ==========================================================================
--- FILE 39/85  20261102000001_039_poll_author_may_vote.sql
+-- FILE 39/96  20261102000001_039_poll_author_may_vote.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -13547,7 +13558,7 @@ comment on policy poll_votes_insert_self on public.poll_votes is
   'Any active student may vote once in an open published poll, including the poll author; duplicates remain blocked by the unique (post_id, user_id) constraint.';
 
 -- ==========================================================================
--- FILE 40/85  20261102000002_040_busiest_trending.sql
+-- FILE 40/96  20261102000002_040_busiest_trending.sql
 -- ==========================================================================
 
 -- =============================================================================
@@ -13771,7 +13782,7 @@ comment on function public.trending_posts(integer, integer) is
   'Deterministic recent-engagement trending score. Formula and defaults are published in lib/constants.js#TRENDING_FORMULA; bar normalization lives in lib/social/activity-scale.js. SECURITY INVOKER so RLS still decides visibility.';
 
 -- ==========================================================================
--- FILE 41/85  20261103000001_041_public_discovery.sql
+-- FILE 41/96  20261103000001_041_public_discovery.sql
 -- ==========================================================================
 
 -- Campus+ migration 041 — public discovery: clubs by slug, public events
@@ -14051,7 +14062,7 @@ end $$;
 drop table __anon_exec_before_041;
 
 -- ==========================================================================
--- FILE 42/85  20261105000001_042_ai_ml_branch.sql
+-- FILE 42/96  20261105000001_042_ai_ml_branch.sql
 -- ==========================================================================
 
 -- Rename only complete, structured branch values. Identifiers, divisions,
@@ -14095,7 +14106,7 @@ where regexp_replace(lower(branch), '[^a-z0-9]', '', 'g') in (
 ) and branch <> 'AI & ML';
 
 -- ==========================================================================
--- FILE 43/85  20261110000001_043_profile_storage_foundation.sql
+-- FILE 43/96  20261110000001_043_profile_storage_foundation.sql
 -- ==========================================================================
 
 -- Storage ledger foundation only. No file endpoints are enabled by this migration.
@@ -14231,7 +14242,7 @@ revoke all on function public.storage_account_usage(uuid) from public, anon;
 grant execute on function public.storage_account_usage(uuid) to authenticated;
 
 -- ==========================================================================
--- FILE 44/85  20261110000002_044_storage_admin_summary.sql
+-- FILE 44/96  20261110000002_044_storage_admin_summary.sql
 -- ==========================================================================
 
 -- Read-only operational view of Campus+ ledger rows, never the Drive account.
@@ -14262,7 +14273,7 @@ revoke all on function public.admin_storage_summary() from public, anon;
 grant execute on function public.admin_storage_summary() to authenticated;
 
 -- ==========================================================================
--- FILE 45/85  20261110000003_045_backup_capture_late_tables.sql
+-- FILE 45/96  20261110000003_045_backup_capture_late_tables.sql
 -- ==========================================================================
 
 -- Migration 027 installed capture before the club-request and storage tables
@@ -14271,7 +14282,7 @@ grant execute on function public.admin_storage_summary() to authenticated;
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 46/85  20261110000004_046_profile_photo_lifecycle.sql
+-- FILE 46/96  20261110000004_046_profile_photo_lifecycle.sql
 -- ==========================================================================
 
 -- Profile photos use the existing ledger as the association. There is at most
@@ -14364,7 +14375,7 @@ revoke all on function public.storage_complete_profile_delete(uuid,uuid) from pu
 grant execute on function public.storage_complete_profile_delete(uuid,uuid) to service_role;
 
 -- ==========================================================================
--- FILE 47/85  20261112000001_047_profile_storage_v3.sql
+-- FILE 47/96  20261112000001_047_profile_storage_v3.sql
 -- ==========================================================================
 
 -- V3 keys are immutable and separate from legacy V2 keys. Existing rows stay V2.
@@ -14429,7 +14440,7 @@ revoke all on function public.storage_reserve_profile_picture_v3(uuid,uuid,text,
 grant execute on function public.storage_reserve_profile_picture_v3(uuid,uuid,text,text,bigint,text) to service_role;
 
 -- ==========================================================================
--- FILE 48/85  20261112000002_048_post_attachments.sql
+-- FILE 48/96  20261112000002_048_post_attachments.sql
 -- ==========================================================================
 
 -- The existing storage ledger remains the single quota and operation ledger.
@@ -14553,7 +14564,7 @@ revoke all on function public.can_view_post_attachment(uuid) from public,anon;
 grant execute on function public.can_view_post_attachment(uuid) to authenticated;
 
 -- ==========================================================================
--- FILE 49/85  20261112000003_049_post_attachment_order.sql
+-- FILE 49/96  20261112000003_049_post_attachment_order.sql
 -- ==========================================================================
 
 -- Reorder only an exact snapshot of this owner's current ready attachments.
@@ -14585,7 +14596,7 @@ revoke all on function public.storage_reorder_post_attachments(uuid,uuid,uuid[])
 grant execute on function public.storage_reorder_post_attachments(uuid,uuid,uuid[]) to service_role;
 
 -- ==========================================================================
--- FILE 50/85  20261112000004_050_post_attachment_drafts.sql
+-- FILE 50/96  20261112000004_050_post_attachment_drafts.sql
 -- ==========================================================================
 
 -- Private, expiring upload drafts. Nothing is visible as a post until the
@@ -14759,7 +14770,7 @@ grant execute on function public.publish_post_with_draft(uuid,uuid,public.post_k
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 51/85  20261112000005_051_marketplace_attachments.sql
+-- FILE 51/96  20261112000005_051_marketplace_attachments.sql
 -- ==========================================================================
 
 insert into public.feature_flags(key,label,description,group_name,enabled) values ('marketplace_images','Marketplace images','Allow entitled users to attach images to marketplace listings.','marketplace',false) on conflict (key) do nothing;
@@ -14909,7 +14920,7 @@ grant execute on function public.can_view_marketplace_images(uuid) to authentica
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 52/85  20261112000006_052_team_request_integrity.sql
+-- FILE 52/96  20261112000006_052_team_request_integrity.sql
 -- ==========================================================================
 
 -- Team requests are private to the applicant and the team-post owner. Prevent
@@ -14938,7 +14949,7 @@ create trigger guard_team_post_request before insert or update on public.team_po
 for each row execute function public.guard_team_post_request();
 
 -- ==========================================================================
--- FILE 53/85  20261112000007_053_profile_achievements.sql
+-- FILE 53/96  20261112000007_053_profile_achievements.sql
 -- ==========================================================================
 
 -- Student-submitted profile achievements are distinct from system-awarded,
@@ -14995,7 +15006,7 @@ create trigger guard_profile_achievement_status before update on public.profile_
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 54/85  20261112000008_054_ride_kinds.sql
+-- FILE 54/96  20261112000008_054_ride_kinds.sql
 -- ==========================================================================
 
 -- Existing posts remain unclassified rather than being guessed as offers.
@@ -15004,7 +15015,7 @@ grant update (ride_kind) on public.ride_posts to authenticated;
 create index ride_posts_kind_date_idx on public.ride_posts (ride_kind, ride_date) where status = 'published';
 
 -- ==========================================================================
--- FILE 55/85  20261112000009_055_notice_delete.sql
+-- FILE 55/96  20261112000009_055_notice_delete.sql
 -- ==========================================================================
 
 -- Delete and audit as one operation; do not grant notice permissions to new roles.
@@ -15025,7 +15036,7 @@ revoke all on function public.delete_official_notice(uuid) from public,anon;
 grant execute on function public.delete_official_notice(uuid) to authenticated;
 
 -- ==========================================================================
--- FILE 56/85  20261112000010_056_event_rsvp_guard.sql
+-- FILE 56/96  20261112000010_056_event_rsvp_guard.sql
 -- ==========================================================================
 
 -- A previously saved RSVP cannot be changed after an event stops accepting
@@ -15037,7 +15048,7 @@ alter policy event_registrations_update_own on public.event_registrations
               and exists (select 1 from public.events e where e.id = event_id and e.status = 'published'));
 
 -- ==========================================================================
--- FILE 57/85  20261112000011_057_team_invitations.sql
+-- FILE 57/96  20261112000011_057_team_invitations.sql
 -- ==========================================================================
 
 -- Invitations are private, and all mutations run through narrowly scoped RPCs.
@@ -15119,7 +15130,7 @@ grant execute on function public.remove_team_member(uuid) to authenticated;
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 58/85  20261112000012_058_team_project_link.sql
+-- FILE 58/96  20261112000012_058_team_project_link.sql
 -- ==========================================================================
 
 -- An optional association: existing team requests stay unchanged.
@@ -15140,7 +15151,7 @@ create trigger team_project_link_guard before insert or update of project_id on 
 for each row execute function public.guard_team_project_link();
 
 -- ==========================================================================
--- FILE 59/85  20261112000013_059_board_staff_visibility.sql
+-- FILE 59/96  20261112000013_059_board_staff_visibility.sql
 -- ==========================================================================
 
 -- Moderators can inspect hidden board reports without granting student access.
@@ -15148,7 +15159,7 @@ create policy housing_select_staff on public.housing_posts for select to authent
 create policy rides_select_staff on public.ride_posts for select to authenticated using (public.has_permission('moderate_all'));
 
 -- ==========================================================================
--- FILE 60/85  20261112000014_060_event_rsvp_capacity.sql
+-- FILE 60/96  20261112000014_060_event_rsvp_capacity.sql
 -- ==========================================================================
 
 -- Keep capacity accounting private even when attendee visibility is disabled.
@@ -15191,7 +15202,7 @@ for each row execute function public.sync_event_rsvp_capacity();
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 61/85  20261112000015_061_remove_storage_quota.sql
+-- FILE 61/96  20261112000015_061_remove_storage_quota.sql
 -- ==========================================================================
 
 -- Remove aggregate per-user storage limits while retaining operation reservations,
@@ -15334,7 +15345,7 @@ end $$;
 -- it no longer controls any upload path.
 
 -- ==========================================================================
--- FILE 62/85  20261112000016_062_lost_found_attachments.sql
+-- FILE 62/96  20261112000016_062_lost_found_attachments.sql
 -- ==========================================================================
 
 -- Private image links for lost-and-found reports; uploads use existing V3 drafts.
@@ -15425,7 +15436,7 @@ grant execute on function public.storage_complete_lost_found_image_delete(uuid) 
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 63/85  20261112000017_063_housing_attachments.sql
+-- FILE 63/96  20261112000017_063_housing_attachments.sql
 -- ==========================================================================
 
 -- Private attachment links for housing posts; uploads use existing V3 drafts.
@@ -15516,7 +15527,7 @@ grant execute on function public.storage_complete_housing_attachment_delete(uuid
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 64/85  20261112000018_064_ride_attachments.sql
+-- FILE 64/96  20261112000018_064_ride_attachments.sql
 -- ==========================================================================
 
 -- Private attachment links for ride posts; uploads use existing V3 drafts.
@@ -15607,7 +15618,7 @@ grant execute on function public.storage_complete_ride_attachment_delete(uuid) t
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 65/85  20261112000019_065_team_attachments.sql
+-- FILE 65/96  20261112000019_065_team_attachments.sql
 -- ==========================================================================
 
 -- Private attachment links for team posts; uploads use existing V3 drafts.
@@ -15698,7 +15709,7 @@ grant execute on function public.storage_complete_team_attachment_delete(uuid) t
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 66/85  20261112000020_066_project_attachments.sql
+-- FILE 66/96  20261112000020_066_project_attachments.sql
 -- ==========================================================================
 
 -- Private attachment links for project posts; uploads use existing V3 drafts.
@@ -15789,7 +15800,7 @@ grant execute on function public.storage_complete_project_attachment_delete(uuid
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 67/85  20261112000021_067_gig_attachments.sql
+-- FILE 67/96  20261112000021_067_gig_attachments.sql
 -- ==========================================================================
 
 -- Private attachment links for gig posts; uploads use existing V3 drafts.
@@ -15890,7 +15901,7 @@ create trigger gig_retire_soft_deleted after update of status on public.gigs for
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 68/85  20261112000022_068_achievement_attachments.sql
+-- FILE 68/96  20261112000022_068_achievement_attachments.sql
 -- ==========================================================================
 
 -- Private attachment links for achievement posts; uploads use existing V3 drafts.
@@ -15983,7 +15994,7 @@ grant execute on function public.storage_complete_achievement_attachment_delete(
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 69/85  20261112000023_069_notice_attachments.sql
+-- FILE 69/96  20261112000023_069_notice_attachments.sql
 -- ==========================================================================
 
 -- Private attachment links for notice posts; uploads use existing V3 drafts.
@@ -16076,7 +16087,7 @@ grant execute on function public.storage_complete_notice_attachment_delete(uuid)
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 70/85  20261112000024_070_event_attachments.sql
+-- FILE 70/96  20261112000024_070_event_attachments.sql
 -- ==========================================================================
 
 -- Private attachment links for event posts; uploads use existing V3 drafts.
@@ -16169,7 +16180,7 @@ grant execute on function public.storage_complete_event_attachment_delete(uuid) 
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 71/85  20261112000025_071_space_attachments.sql
+-- FILE 71/96  20261112000025_071_space_attachments.sql
 -- ==========================================================================
 
 -- Private attachment links for space posts; uploads use existing V3 drafts.
@@ -16283,7 +16294,7 @@ grant execute on function public.storage_complete_space_attachment_delete(uuid) 
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 72/85  20261112000026_072_notice_archive.sql
+-- FILE 72/96  20261112000026_072_notice_archive.sql
 -- ==========================================================================
 
 -- Campus+ migration 072 — noticeboard archive
@@ -16401,7 +16412,7 @@ grant all on public.notice_archive_entries to service_role;
 select public.backup_sync_triggers();
 
 -- ==========================================================================
--- FILE 73/85  20261112000027_073_pccoe_noticeboard_archive.sql
+-- FILE 73/96  20261112000027_073_pccoe_noticeboard_archive.sql
 -- ==========================================================================
 
 -- Campus+ migration 073 — PCCOE noticeboard archive (batch pccoe-noticeboard-2026-11)
@@ -16756,7 +16767,7 @@ end
 $import$;
 
 -- ==========================================================================
--- FILE 74/85  20261112000028_074_upload_access_default.sql
+-- FILE 74/96  20261112000028_074_upload_access_default.sql
 -- ==========================================================================
 
 -- Give current active profiles upload access and enable it for new accounts.
@@ -16795,7 +16806,7 @@ begin
 end $$;
 
 -- ==========================================================================
--- FILE 75/85  20261112000029_075_return_pccoe_noticeboard_to_archive.sql
+-- FILE 75/96  20261112000029_075_return_pccoe_noticeboard_to_archive.sql
 -- ==========================================================================
 
 -- Campus+ migration 075 — return the PCCOE noticeboard batch to the archive
@@ -16840,7 +16851,7 @@ end
 $archive$;
 
 -- ==========================================================================
--- FILE 76/85  20261112000030_076_notice_archive_dates.sql
+-- FILE 76/96  20261112000030_076_notice_archive_dates.sql
 -- ==========================================================================
 
 -- Campus+ migration 076 — dates for noticeboard archive records
@@ -16903,7 +16914,7 @@ comment on column public.notice_archive_entries.date_note is
   'Where the date comes from, when that needs saying.';
 
 -- ==========================================================================
--- FILE 77/85  20261112000031_077_pccoe_noticeboard_dates.sql
+-- FILE 77/96  20261112000031_077_pccoe_noticeboard_dates.sql
 -- ==========================================================================
 
 -- Campus+ migration 077 — dates of the PCCOE noticeboard batch
@@ -17049,7 +17060,7 @@ end
 $dates$;
 
 -- ==========================================================================
--- FILE 78/85  20261112000032_078_klipy_gif_references.sql
+-- FILE 78/96  20261112000032_078_klipy_gif_references.sql
 -- ==========================================================================
 
 -- Add KLIPY GIF references without modifying existing rows, RLS or grants.
@@ -17135,7 +17146,7 @@ end
 $migration$;
 
 -- ==========================================================================
--- FILE 79/85  20261112000033_079_user_follows.sql
+-- FILE 79/96  20261112000033_079_user_follows.sql
 -- ==========================================================================
 
 -- Private, directional follow relationships between existing Campus+ profiles.
@@ -17200,7 +17211,7 @@ revoke all on function public.following_feed(integer, integer) from public, anon
 grant execute on function public.following_feed(integer, integer) to authenticated, service_role;
 
 -- ==========================================================================
--- FILE 80/85  20261122000001_080_external_accounts.sql
+-- FILE 80/96  20261122000001_080_external_accounts.sql
 -- ==========================================================================
 
 -- Campus+ migration 080 — external accounts and the Visitor role
@@ -17947,7 +17958,7 @@ grant execute on function public.complete_profile(text, text, text, text, text, 
 revoke execute on function public.complete_profile(text, text, text, text, text, text, boolean) from anon;
 
 -- ==========================================================================
--- FILE 81/85  20261122000002_081_visitor_permission_grants.sql
+-- FILE 81/96  20261122000002_081_visitor_permission_grants.sql
 -- ==========================================================================
 
 -- Campus+ migration 081 — per-account publishing grants for external users
@@ -18533,7 +18544,7 @@ comment on policy posts_update_author on public.posts is
   'Own posts only, re-checked against the same capability and scope rules as insert (migration 081).';
 
 -- ==========================================================================
--- FILE 82/85  20261122000003_082_visitor_year_and_college.sql
+-- FILE 82/96  20261122000003_082_visitor_year_and_college.sql
 -- ==========================================================================
 
 -- ============================================================================
@@ -19071,7 +19082,7 @@ begin
 end $$;
 
 -- ==========================================================================
--- FILE 83/85  20261122000004_083_visitor_vs_contributor.sql
+-- FILE 83/96  20261122000004_083_visitor_vs_contributor.sql
 -- ==========================================================================
 
 -- ============================================================================
@@ -19445,7 +19456,7 @@ comment on view public.public_profiles is
 grant select on public.public_profiles to authenticated;
 
 -- ==========================================================================
--- FILE 84/85  20261122000005_084_visitor_home_posts.sql
+-- FILE 84/96  20261122000005_084_visitor_home_posts.sql
 -- ==========================================================================
 
 -- Campus+ 084 — signed-in visitors may read published Home posts.
@@ -19507,7 +19518,7 @@ comment on policy comments_select_visible on public.comments is
   'Published comments follow their readable parent post, including standalone campus posts visible to signed-in visitors (084).';
 
 -- ==========================================================================
--- FILE 85/85  20261122000006_085_class_reminders.sql
+-- FILE 85/96  20261122000006_085_class_reminders.sql
 -- ==========================================================================
 
 -- Campus+ migration 085 — personalized class reminders
@@ -19933,6 +19944,1240 @@ create trigger profile_private_reminder_guard
 revoke all on function public.on_profile_division_changed() from public, anon, authenticated;
 revoke all on function public.on_profile_private_reminder_guard() from public, anon, authenticated;
 select public.backup_sync_triggers();
+
+-- ==========================================================================
+-- FILE 86/96  20261129000001_086_event_registration_privacy.sql
+-- ==========================================================================
+
+-- RSVP rows can contain notes and participant identities. The old attendee
+-- policy exposed complete rows to all signed-in users when show_attendees was
+-- enabled, and the staff policy granted every event manager platform-wide
+-- access. Retain the rows and own-RSVP policies, but restrict cross-user reads.
+-- show_attendees is retained for backward compatibility; it no longer grants
+-- access to individual registrations.
+drop policy event_registrations_select_attendees on public.event_registrations;
+drop policy event_registrations_select_staff on public.event_registrations;
+
+create policy event_registrations_select_owner on public.event_registrations
+  for select to authenticated
+  using (
+    public.has_role('super_admin')
+    or exists (
+      select 1 from public.events e
+      where e.id = event_id and e.created_by = public.current_profile_id()
+    )
+  );
+
+-- ==========================================================================
+-- FILE 87/96  20261129000002_087_event_rsvp_access.sql
+-- ==========================================================================
+
+-- Explicit, event-scoped access to legacy RSVP rows. This grant does not grant
+-- editing, exporting, payment, referral, or check-in permissions.
+create table public.event_rsvp_access (
+  event_id uuid not null references public.events(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  granted_by uuid references public.profiles(id) on delete set null,
+  granted_at timestamptz not null default now(),
+  primary key (event_id, user_id)
+);
+alter table public.event_rsvp_access enable row level security;
+revoke all on public.event_rsvp_access from public, anon, authenticated;
+grant select on public.event_rsvp_access to authenticated;
+grant all on public.event_rsvp_access to service_role;
+
+-- Security definer avoids recursive RLS and only answers for the caller.
+create function public.can_view_event_rsvps(p_event uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce(public.is_active_user() and (
+    public.has_role('super_admin') or
+    exists (select 1 from public.events e where e.id = p_event and e.created_by = public.current_profile_id()) or
+    exists (select 1 from public.event_rsvp_access a where a.event_id = p_event and a.user_id = public.current_profile_id())
+  ), false);
+$$;
+revoke all on function public.can_view_event_rsvps(uuid) from public, anon;
+grant execute on function public.can_view_event_rsvps(uuid) to authenticated;
+
+create policy event_rsvp_access_select on public.event_rsvp_access
+  for select to authenticated using (
+    public.is_active_user() and (
+      user_id = public.current_profile_id() or public.has_role('super_admin') or
+      exists (select 1 from public.events e where e.id = event_id and e.created_by = public.current_profile_id())
+    )
+  );
+
+-- An assigned viewer must also be able to open the event dashboard for a
+-- draft event; this does not permit editing the event.
+create policy events_select_rsvp_viewer on public.events
+  for select to authenticated using (public.can_view_event_rsvps(id));
+
+drop policy event_registrations_select_owner on public.event_registrations;
+create policy event_registrations_select_assigned on public.event_registrations
+  for select to authenticated using (public.can_view_event_rsvps(event_id));
+
+-- Only the owner or super admin can change access. Username is resolved on the
+-- server; it never changes the recipient's Campus+ roles or account type.
+create function public.set_event_rsvp_access(p_event uuid, p_username text, p_grant boolean)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare actor uuid := public.current_profile_id(); recipient uuid; changed integer;
+begin
+  if actor is null or not public.is_active_user() or not (
+    public.has_role('super_admin') or exists(select 1 from public.events where id = p_event and created_by = actor)
+  ) then raise exception 'Not permitted' using errcode = '42501'; end if;
+  if p_grant is null or p_username is null or length(p_username) > 40 then
+    raise exception 'Invalid request' using errcode = '22023';
+  end if;
+  select id into recipient from public.profiles where username = lower(btrim(p_username));
+  if recipient is null then raise exception 'User not found' using errcode = '22023'; end if;
+  if p_grant then
+    insert into public.event_rsvp_access(event_id, user_id, granted_by)
+      values(p_event, recipient, actor) on conflict do nothing;
+  else
+    delete from public.event_rsvp_access where event_id = p_event and user_id = recipient;
+  end if;
+  get diagnostics changed = row_count;
+  if changed > 0 then
+    insert into public.audit_logs(actor_user_id, action, target_type, target_id, metadata)
+    values(actor, case when p_grant then 'event_rsvp_access_granted' else 'event_rsvp_access_revoked' end,
+      'event', p_event, jsonb_build_object('user_id', recipient, 'permission', 'view_rsvps'));
+  end if;
+end $$;
+revoke all on function public.set_event_rsvp_access(uuid, text, boolean) from public, anon;
+grant execute on function public.set_event_rsvp_access(uuid, text, boolean) to authenticated;
+select public.backup_sync_triggers();
+
+-- ==========================================================================
+-- FILE 88/96  20261129000003_088_event_scoped_permissions.sql
+-- ==========================================================================
+
+-- Generalize the existing event RSVP grant table in place. Existing rows are
+-- backfilled as view_rsvps by the non-null default; existing audit rows remain.
+alter table public.event_rsvp_access add column permission text not null default 'view_rsvps'
+  check (permission in ('view_dashboard','edit_event','view_rsvps','manage_rsvps',
+    'manage_referrals','view_payments','manage_payments','manage_checkin',
+    'export_registrations','manage_event_access'));
+alter table public.event_rsvp_access drop constraint event_rsvp_access_pkey;
+alter table public.event_rsvp_access add primary key(event_id, user_id, permission);
+
+-- Answers for the current caller only. The keys are independent; assigning
+-- manage_event_access does not delegate the owner-only power to grant access.
+create function public.has_event_permission(p_event uuid, p_permission text) returns boolean
+language sql stable security definer set search_path=public,pg_temp as $$
+  select coalesce(public.is_active_user() and p_permission in (
+    'view_dashboard','edit_event','view_rsvps','manage_rsvps','manage_referrals',
+    'view_payments','manage_payments','manage_checkin','export_registrations','manage_event_access'
+  ) and exists (select 1 from public.events e where e.id = p_event and (
+    e.created_by = public.current_profile_id() or public.has_role('super_admin') or
+    exists(select 1 from public.event_rsvp_access a where a.event_id=e.id
+      and a.user_id=public.current_profile_id() and a.permission=p_permission)
+  )), false);
+$$;
+revoke all on function public.has_event_permission(uuid,text) from public,anon;
+grant execute on function public.has_event_permission(uuid,text) to authenticated;
+
+create or replace function public.can_view_event_rsvps(p_event uuid) returns boolean
+language sql stable security definer set search_path=public,pg_temp as $$
+  select public.has_event_permission(p_event,'view_rsvps');
+$$;
+
+-- Event access is never delegable. A profile ID is stored rather than a name.
+create function public.set_event_permission(p_event uuid,p_username text,p_permission text,p_grant boolean)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid := public.current_profile_id(); recipient uuid; changed integer;
+begin
+  if actor is null or not public.is_active_user() or not exists (
+    select 1 from public.events e where e.id=p_event and (e.created_by=actor or public.has_role('super_admin'))
+  ) then raise exception 'Not permitted' using errcode='42501'; end if;
+  if p_grant is null or p_username is null or length(p_username)>40 or p_permission is null or p_permission not in (
+    'view_dashboard','edit_event','view_rsvps','manage_rsvps','manage_referrals',
+    'view_payments','manage_payments','manage_checkin','export_registrations','manage_event_access'
+  ) then raise exception 'Invalid request' using errcode='22023'; end if;
+  select id into recipient from public.profiles where username=lower(btrim(p_username));
+  if recipient is null then raise exception 'User not found' using errcode='22023'; end if;
+  if recipient=actor then raise exception 'Cannot change your own event grants' using errcode='42501'; end if;
+  if p_grant then
+    insert into public.event_rsvp_access(event_id,user_id,permission,granted_by)
+    values(p_event,recipient,p_permission,actor) on conflict do nothing;
+  else
+    delete from public.event_rsvp_access where event_id=p_event and user_id=recipient and permission=p_permission;
+  end if;
+  get diagnostics changed = row_count;
+  if changed>0 then
+    insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+    values(actor,case when p_grant then 'event_permission_granted' else 'event_permission_revoked' end,
+      'event',p_event,jsonb_build_object('user_id',recipient,'permission',p_permission));
+  end if;
+end $$;
+revoke all on function public.set_event_permission(uuid,text,text,boolean) from public,anon;
+grant execute on function public.set_event_permission(uuid,text,text,boolean) to authenticated;
+
+-- Backward-compatible RPC for existing clients. It cannot touch other grants.
+create or replace function public.set_event_rsvp_access(p_event uuid,p_username text,p_grant boolean)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  perform public.set_event_permission(p_event,p_username,'view_rsvps',p_grant);
+end $$;
+
+create function public.event_permission_history(p_event uuid)
+returns table(created_at timestamptz, action text, actor_user_id uuid, metadata jsonb)
+language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_active_user() or not exists(select 1 from public.events e
+     where e.id=p_event and (e.created_by=public.current_profile_id() or public.has_role('super_admin'))) then
+    raise exception 'Not permitted' using errcode='42501';
+  end if;
+  return query select a.created_at,a.action,a.actor_user_id,a.metadata from public.audit_logs a
+    where a.target_type='event' and a.target_id=p_event and a.action in
+      ('event_permission_granted','event_permission_revoked','event_rsvp_access_granted','event_rsvp_access_revoked')
+    order by a.created_at desc limit 200;
+end $$;
+revoke all on function public.event_permission_history(uuid) from public,anon;
+grant execute on function public.event_permission_history(uuid) to authenticated;
+
+-- RLS prevents direct update by ordinary staff. Assigned editors may update
+-- only a small field allowlist, enforced by a trigger even for direct API calls.
+drop policy events_update_staff on public.events;
+create policy events_update_scoped on public.events for update to authenticated
+  using (public.has_event_permission(id,'edit_event'))
+  with check (public.has_event_permission(id,'edit_event'));
+drop policy events_delete_staff on public.events;
+create policy events_delete_owner on public.events for delete to authenticated
+  using (public.is_active_user() and (created_by=public.current_profile_id() or public.has_role('super_admin')));
+
+-- Assigned staff can read a draft they are explicitly editing or administering.
+drop policy events_select_rsvp_viewer on public.events;
+create function public.is_event_team_member(p_event uuid) returns boolean
+language sql stable security definer set search_path=public,pg_temp as $$
+  select coalesce(public.is_active_user() and exists(select 1 from public.events e where e.id=p_event and (
+    e.created_by=public.current_profile_id() or public.has_role('super_admin') or
+    exists(select 1 from public.event_rsvp_access a where a.event_id=e.id and a.user_id=public.current_profile_id())
+  )),false);
+$$;
+revoke all on function public.is_event_team_member(uuid) from public,anon;
+grant execute on function public.is_event_team_member(uuid) to authenticated;
+create policy events_select_event_team on public.events for select to authenticated
+  using (public.is_event_team_member(id));
+
+create function public.guard_event_editor_fields() returns trigger
+language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if public.is_trusted_writer() or public.has_role('super_admin') then return new; end if;
+  -- Student submissions must continue through review, not self-publish.
+  if old.created_by=public.current_profile_id() then
+    if not old.is_official and old.status <> 'published' and new.status='published' then
+      raise exception 'Student submissions require review' using errcode='42501';
+    end if;
+    return new;
+  end if;
+  if (to_jsonb(new) - array['title','description','starts_on','ends_on','start_time','end_time','location','organizer','registration_info','registration_url','category','updated_at','updated_by','search_vector'])
+     is distinct from
+     (to_jsonb(old) - array['title','description','starts_on','ends_on','start_time','end_time','location','organizer','registration_info','registration_url','category','updated_at','updated_by','search_vector'])
+     or (new.updated_by is distinct from old.updated_by and new.updated_by is distinct from public.current_profile_id()) then
+    raise exception 'This event field requires owner access' using errcode='42501';
+  end if;
+  return new;
+end $$;
+revoke all on function public.guard_event_editor_fields() from public,anon,authenticated;
+create trigger event_editor_fields_guard before update on public.events
+  for each row execute function public.guard_event_editor_fields();
+
+-- Updating an event without changing its club link must not require the editor
+-- to also be a club manager. New or changed links retain the original guard.
+create or replace function public.guard_club_linked_content()
+returns trigger language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if public.is_trusted_writer() or new.club_id is null then return new; end if;
+  if tg_table_name='events' and tg_op='UPDATE' and new.club_id is not distinct from old.club_id
+     and public.has_event_permission(new.id,'edit_event') then return new; end if;
+  if not exists (select 1 from public.communities c where c.id=new.club_id and c.kind='club') then
+    raise exception 'Content can only be linked to a club.' using errcode='22023';
+  end if;
+  if tg_table_name='events' and (public.has_permission('manage_events') or public.has_permission('moderate_all')) then return new; end if;
+  if tg_table_name='opportunities' and (public.has_permission('manage_official_content') or public.has_permission('moderate_all')) then return new; end if;
+  if not public.can_manage_club(new.club_id) then
+    raise exception 'Only this club''s managers can link content to it.' using errcode='42501';
+  end if;
+  return new;
+end $$;
+
+-- A management grant allows a blind status change by registration ID. It does
+-- not grant SELECT on RSVP rows; callers need view_rsvps separately to list them.
+create function public.manage_event_rsvp(p_event uuid, p_registration uuid, p_status public.rsvp_status)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare affected integer;
+begin
+  if not public.has_event_permission(p_event,'manage_rsvps') then
+    raise exception 'Not permitted' using errcode='42501';
+  end if;
+  if p_status is null then raise exception 'Invalid status' using errcode='22023'; end if;
+  perform 1 from public.events where id=p_event and status='published' for share;
+  if not found then raise exception 'Event is not accepting RSVPs' using errcode='22023'; end if;
+  update public.event_registrations set status=p_status where id=p_registration and event_id=p_event and status is distinct from p_status;
+  get diagnostics affected = row_count;
+  if affected=1 then
+    insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+    values(public.current_profile_id(),'event_rsvp_status_changed','event',p_event,
+      jsonb_build_object('registration_id',p_registration,'status',p_status));
+  end if;
+end $$;
+revoke all on function public.manage_event_rsvp(uuid,uuid,public.rsvp_status) from public,anon;
+grant execute on function public.manage_event_rsvp(uuid,uuid,public.rsvp_status) to authenticated;
+
+-- Attachment mutation endpoints and their security-definer RPCs follow the
+-- same event edit permission; global staff or club membership is not sufficient.
+create or replace function public.event_claim_draft(p_draft uuid,p_post uuid,p_files uuid[]) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); d public.post_upload_drafts%rowtype; r public.events%rowtype; n integer; existing integer;
+begin
+  if not public.feature_enabled('event_attachments') or actor is null or not public.is_active_user() or p_files is null or cardinality(p_files) not between 1 and 8 then raise exception 'Not permitted' using errcode='42501'; end if;
+  if not public.has_event_permission(p_post,'edit_event') then raise exception 'Not permitted' using errcode='42501'; end if;
+  perform 1 from public.storage_accounts where profile_id=actor and upload_enabled for update;
+  if not found then raise exception 'Uploads disabled' using errcode='42501'; end if;
+  if exists(select 1 from public.event_attachment_receipts where draft_id=p_draft and owner_id=actor and post_id=p_post) then return; end if;
+  select * into d from public.post_upload_drafts where id=p_draft and owner_id=actor for update;
+  if not found or d.state<>'open' or d.expires_at<=now() then raise exception 'Draft unavailable' using errcode='42501'; end if;
+  select * into r from public.events where id=p_post for update;
+  if not found or not public.has_event_permission(p_post,'edit_event') then raise exception 'Post unavailable' using errcode='42501'; end if;
+  select count(*) into existing from public.event_attachment_links l join public.storage_files f on f.id=l.file_id where l.post_id=p_post and f.status in ('ready','reserved');
+  select count(*) into n from public.storage_files f join public.post_upload_draft_files l on l.file_id=f.id where l.draft_id=p_draft and f.owner_id=actor and f.resource_type='post_attachment' and f.resource_id=p_draft and f.status in ('ready','reserved');
+  if existing+n>8 or n<>cardinality(p_files) or (select count(distinct x) from unnest(p_files) x)<>n or exists(select 1 from unnest(p_files) x where not exists(select 1 from public.storage_files f join public.post_upload_draft_files l on l.file_id=f.id where f.id=x and l.draft_id=p_draft and f.owner_id=actor and f.resource_type='post_attachment' and f.resource_id=p_draft and f.status='ready' and f.mime_type in ('image/jpeg','image/png','image/webp','application/pdf'))) then raise exception 'Invalid attachments' using errcode='23505'; end if;
+  update public.storage_files set resource_type='event_attachment',resource_id=p_post where id=any(p_files);
+  insert into public.event_attachment_links(file_id,post_id,position) select x,p_post,existing+ordinality-1 from unnest(p_files) with ordinality files(x,ordinality);
+  insert into public.event_attachment_receipts(draft_id,post_id,owner_id) values(p_draft,p_post,actor);
+  update public.post_upload_drafts set state='abandoned' where id=p_draft;
+end $$;
+create or replace function public.event_retire_attachment(p_post uuid,p_file uuid) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if not public.is_active_user() or not public.feature_enabled('event_attachments') then raise exception 'Not permitted' using errcode='42501'; end if;
+  perform 1 from public.events where id=p_post and public.has_event_permission(p_post,'edit_event') for update;
+  if not found then raise exception 'Not permitted' using errcode='42501'; end if;
+  update public.storage_files f set status='delete_pending' from public.event_attachment_links l where l.post_id=p_post and l.file_id=p_file and f.id=l.file_id and f.resource_type='event_attachment' and f.status='ready';
+  if not found then raise exception 'Attachment unavailable' using errcode='42501'; end if;
+end $$;
+
+-- ==========================================================================
+-- FILE 89/96  20261129000004_089_event_permission_picker.sql
+-- ==========================================================================
+
+-- The picker is available only to the owner or a Super Admin of the event.
+-- Prefix-only, minimum three characters, bounded results, public identity only.
+create function public.search_event_permission_users(p_event uuid, p_query text)
+returns table(id uuid, username text, display_name text)
+language plpgsql stable security definer set search_path=public,pg_temp as $$
+declare q text := lower(btrim(p_query));
+begin
+  if not public.is_active_user() or not exists(select 1 from public.events e
+    where e.id=p_event and (e.created_by=public.current_profile_id() or public.has_role('super_admin'))) then
+    raise exception 'Not permitted' using errcode='42501';
+  end if;
+  if q is null or q !~ '^[a-z0-9_]{3,40}$' then
+    raise exception 'Enter at least three username characters' using errcode='22023';
+  end if;
+  return query select p.id,p.username,p.display_name from public.profiles p
+    where p.username like replace(q,'_','!_') || '%' escape '!'
+    order by p.username limit 10;
+end $$;
+revoke all on function public.search_event_permission_users(uuid,text) from public,anon;
+grant execute on function public.search_event_permission_users(uuid,text) to authenticated;
+
+-- All writes use immutable profile IDs, including the backwards-compatible
+-- username-based RPC. Primary key makes repeated grants idempotent.
+create function public.set_event_permission_by_id(p_event uuid,p_user uuid,p_permission text,p_grant boolean)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid := public.current_profile_id(); changed integer;
+begin
+  if actor is null or not public.is_active_user() or not exists(select 1 from public.events e
+    where e.id=p_event and (e.created_by=actor or public.has_role('super_admin'))) then
+    raise exception 'Not permitted' using errcode='42501';
+  end if;
+  if p_user is null or p_grant is null or p_permission is null or p_permission not in (
+    'view_dashboard','edit_event','view_rsvps','manage_rsvps','manage_referrals',
+    'view_payments','manage_payments','manage_checkin','export_registrations','manage_event_access'
+  ) then raise exception 'Invalid request' using errcode='22023'; end if;
+  if p_user=actor then raise exception 'Cannot change your own event grants' using errcode='42501'; end if;
+  if not exists(select 1 from public.profiles where id=p_user) then
+    raise exception 'User not found' using errcode='22023';
+  end if;
+  if p_grant then
+    insert into public.event_rsvp_access(event_id,user_id,permission,granted_by)
+      values(p_event,p_user,p_permission,actor) on conflict do nothing;
+  else
+    delete from public.event_rsvp_access where event_id=p_event and user_id=p_user and permission=p_permission;
+  end if;
+  get diagnostics changed = row_count;
+  if changed > 0 then
+    insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+    values(actor,case when p_grant then 'event_permission_granted' else 'event_permission_revoked' end,
+      'event',p_event,jsonb_build_object('user_id',p_user,'permission',p_permission));
+  end if;
+end $$;
+revoke all on function public.set_event_permission_by_id(uuid,uuid,text,boolean) from public,anon;
+grant execute on function public.set_event_permission_by_id(uuid,uuid,text,boolean) to authenticated;
+
+create or replace function public.set_event_permission(p_event uuid,p_username text,p_permission text,p_grant boolean)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare recipient uuid;
+begin
+  if not public.is_active_user() or not exists(select 1 from public.events e where e.id=p_event
+    and (e.created_by=public.current_profile_id() or public.has_role('super_admin'))) then
+    raise exception 'Not permitted' using errcode='42501';
+  end if;
+  if p_username is null or length(p_username)>40 then raise exception 'Invalid request' using errcode='22023'; end if;
+  select id into recipient from public.profiles where username=lower(btrim(p_username));
+  if recipient is null then raise exception 'User not found' using errcode='22023'; end if;
+  perform public.set_event_permission_by_id(p_event,recipient,p_permission,p_grant);
+end $$;
+
+-- A community draft cannot be made visible as completed to bypass review.
+-- Preserve the rest of the 088 field-allowlist exactly.
+create or replace function public.guard_event_editor_fields() returns trigger
+language plpgsql security definer set search_path=public,pg_temp as $$
+begin
+  if public.is_trusted_writer() or public.has_role('super_admin') then return new; end if;
+  if old.created_by=public.current_profile_id() then
+    if not old.is_official and old.status not in ('published','completed') and new.status in ('published','completed') then
+      raise exception 'Student submissions require review' using errcode='42501';
+    end if;
+    return new;
+  end if;
+  if (to_jsonb(new) - array['title','description','starts_on','ends_on','start_time','end_time','location','organizer','registration_info','registration_url','category','updated_at','updated_by','search_vector'])
+     is distinct from
+     (to_jsonb(old) - array['title','description','starts_on','ends_on','start_time','end_time','location','organizer','registration_info','registration_url','category','updated_at','updated_by','search_vector'])
+     or (new.updated_by is distinct from old.updated_by and new.updated_by is distinct from public.current_profile_id()) then
+    raise exception 'This event field requires owner access' using errcode='42501';
+  end if;
+  return new;
+end $$;
+
+-- ==========================================================================
+-- FILE 90/96  20261129000005_090_event_referral_codes.sql
+-- ==========================================================================
+
+-- Event-specific referral configuration only. Legacy RSVPs remain unchanged.
+-- Redemption and registration are deliberately unavailable until the atomic
+-- ticket-registration lifecycle exists; no public user can read these rows.
+create table public.event_referral_codes (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events(id) on delete cascade,
+  code text not null check (code ~ '^[A-Z0-9][A-Z0-9_-]{2,31}$'),
+  discount_type text not null check (discount_type in ('none','fixed','percentage')),
+  -- Fixed values are integer paise; percentage values are whole percentages.
+  discount_value integer not null default 0 check (discount_value >= 0),
+  minimum_amount_paise integer not null default 0 check (minimum_amount_paise between 0 and 100000000),
+  max_redemptions integer check (max_redemptions between 1 and 1000000),
+  per_participant_limit integer not null default 1 check (per_participant_limit between 1 and 1000),
+  eligible_participants text not null default 'both' check (eligible_participants in ('pccoe','external','both')),
+  valid_from timestamptz,
+  valid_until timestamptz,
+  active boolean not null default true,
+  created_by uuid not null references public.profiles(id) on delete restrict,
+  updated_by uuid references public.profiles(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique(event_id,code),
+  check (valid_from is null or valid_until is null or valid_until > valid_from),
+  check ((discount_type='none' and discount_value=0) or
+         (discount_type='percentage' and discount_value between 1 and 100) or
+         (discount_type='fixed' and discount_value between 1 and 100000000))
+);
+create index event_referral_codes_event_idx on public.event_referral_codes(event_id,created_at desc);
+create trigger event_referral_codes_touch before update on public.event_referral_codes
+  for each row execute function public.touch_updated_at();
+alter table public.event_referral_codes enable row level security;
+revoke all on public.event_referral_codes from public,anon,authenticated;
+grant select on public.event_referral_codes to authenticated;
+grant all on public.event_referral_codes to service_role;
+create policy event_referral_codes_select_manager on public.event_referral_codes
+  for select to authenticated using (public.has_event_permission(event_id,'manage_referrals'));
+
+-- All writes pass through this function: event scope is rechecked for every
+-- call, direct writes are revoked, and edits cannot move a code between events.
+create function public.save_event_referral_code(
+  p_event uuid, p_id uuid, p_code text, p_discount_type text,
+  p_discount_value integer, p_minimum_amount_paise integer,
+  p_max_redemptions integer, p_per_participant_limit integer,
+  p_eligible_participants text, p_valid_from timestamptz,
+  p_valid_until timestamptz, p_active boolean
+) returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid := public.current_profile_id(); result uuid; normalized text := upper(btrim(p_code));
+begin
+  if actor is null or not public.has_event_permission(p_event,'manage_referrals') then
+    raise exception 'Not permitted' using errcode='42501';
+  end if;
+  if normalized is null or normalized !~ '^[A-Z0-9][A-Z0-9_-]{2,31}$'
+    or p_discount_type is null or p_discount_type not in ('none','fixed','percentage')
+    or p_discount_value is null or p_minimum_amount_paise is null or p_per_participant_limit is null
+    or p_eligible_participants is null or p_eligible_participants not in ('pccoe','external','both')
+    or p_active is null then raise exception 'Invalid referral configuration' using errcode='22023'; end if;
+  if p_id is null then
+    insert into public.event_referral_codes(event_id,code,discount_type,discount_value,minimum_amount_paise,
+      max_redemptions,per_participant_limit,eligible_participants,valid_from,valid_until,active,created_by,updated_by)
+    values(p_event,normalized,p_discount_type,p_discount_value,p_minimum_amount_paise,
+      p_max_redemptions,p_per_participant_limit,p_eligible_participants,p_valid_from,p_valid_until,p_active,actor,actor)
+    returning id into result;
+  else
+    update public.event_referral_codes set code=normalized,discount_type=p_discount_type,discount_value=p_discount_value,
+      minimum_amount_paise=p_minimum_amount_paise,max_redemptions=p_max_redemptions,
+      per_participant_limit=p_per_participant_limit,eligible_participants=p_eligible_participants,
+      valid_from=p_valid_from,valid_until=p_valid_until,active=p_active,updated_by=actor
+    where id=p_id and event_id=p_event returning id into result;
+    if result is null then raise exception 'Referral code not found' using errcode='22023'; end if;
+  end if;
+  insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+  values(actor,case when p_id is null then 'event_referral_created' else 'event_referral_updated' end,
+    'event',p_event,jsonb_build_object('referral_id',result));
+  return result;
+end $$;
+revoke all on function public.save_event_referral_code(uuid,uuid,text,text,integer,integer,integer,integer,text,timestamptz,timestamptz,boolean) from public,anon;
+grant execute on function public.save_event_referral_code(uuid,uuid,text,text,integer,integer,integer,integer,text,timestamptz,timestamptz,boolean) to authenticated;
+select public.backup_sync_triggers();
+
+-- ==========================================================================
+-- FILE 91/96  20261129000006_091_ticket_registrations.sql
+-- ==========================================================================
+
+-- Separate ticket lifecycle. No external identity or payment confirmation is
+-- accepted here; legacy event_registrations and its capacity trigger are untouched.
+create table public.event_ticket_settings (
+  event_id uuid primary key references public.events(id) on delete cascade,
+  registration_open boolean not null default false,
+  deadline timestamptz,
+  capacity integer check (capacity between 1 and 100000),
+  price_paise integer not null default 0 check (price_paise between 0 and 100000000),
+  updated_at timestamptz not null default now()
+);
+alter table public.event_ticket_settings enable row level security;
+revoke all on public.event_ticket_settings from public,anon,authenticated;
+grant select on public.event_ticket_settings to authenticated;
+grant all on public.event_ticket_settings to service_role;
+create policy event_ticket_settings_read on public.event_ticket_settings for select to authenticated
+using (exists(select 1 from public.events e where e.id=event_id and e.status='published') or public.is_event_team_member(event_id));
+
+create table public.ticket_registrations (
+  id uuid primary key default gen_random_uuid(),
+  event_id uuid not null references public.events(id) on delete cascade,
+  user_id uuid not null references public.profiles(id) on delete restrict,
+  status text not null check(status in ('confirmed','pending_payment','cancelled')),
+  original_price_paise integer not null check(original_price_paise>=0),
+  discount_paise integer not null check(discount_paise>=0 and discount_paise<=original_price_paise),
+  final_price_paise integer not null check(final_price_paise=original_price_paise-discount_paise),
+  referral_id uuid references public.event_referral_codes(id) on delete restrict,
+  referral_snapshot jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  cancelled_at timestamptz,
+  check ((referral_id is null and referral_snapshot is null and discount_paise=0) or
+         (referral_id is not null and referral_snapshot is not null)),
+  check ((status='confirmed' and final_price_paise=0 and cancelled_at is null) or
+         (status='pending_payment' and final_price_paise>0 and cancelled_at is null) or
+         (status='cancelled' and cancelled_at is not null))
+);
+create unique index ticket_registrations_one_active on public.ticket_registrations(event_id,user_id) where status in ('confirmed','pending_payment');
+create index ticket_registrations_event_status_idx on public.ticket_registrations(event_id,status);
+create index ticket_registrations_referral_idx on public.ticket_registrations(referral_id,status);
+create trigger ticket_registrations_touch before update on public.ticket_registrations for each row execute function public.touch_updated_at();
+alter table public.ticket_registrations enable row level security;
+revoke all on public.ticket_registrations from public,anon,authenticated;
+grant select on public.ticket_registrations to authenticated;
+grant all on public.ticket_registrations to service_role;
+create policy ticket_registrations_own on public.ticket_registrations for select to authenticated
+using (user_id=public.current_profile_id() and public.is_active_user());
+
+-- Owner and Super Admin alone can modify price/capacity; editors cannot use
+-- their ordinary content edit permission to change financial configuration.
+create function public.save_event_ticket_settings(p_event uuid,p_open boolean,p_deadline timestamptz,p_capacity integer,p_price integer)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); existing integer;
+begin
+  if actor is null or not public.is_active_user() or not exists(select 1 from public.events where id=p_event and (created_by=actor or public.has_role('super_admin'))) then
+    raise exception 'Not permitted' using errcode='42501';
+  end if;
+  if p_open is null or p_price is null or p_price<0 or p_price>100000000 or (p_capacity is not null and (p_capacity<1 or p_capacity>100000)) then
+    raise exception 'Invalid ticket settings' using errcode='22023';
+  end if;
+  insert into public.event_ticket_settings(event_id) values(p_event) on conflict do nothing;
+  perform 1 from public.event_ticket_settings where event_id=p_event for update;
+  select count(*) into existing from public.ticket_registrations where event_id=p_event and status in ('confirmed','pending_payment');
+  if p_capacity is not null and p_capacity<existing then raise exception 'Capacity is below current reservations' using errcode='22023'; end if;
+  update public.event_ticket_settings set registration_open=p_open,deadline=p_deadline,capacity=p_capacity,price_paise=p_price,updated_at=now() where event_id=p_event;
+  insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+  values(actor,'event_ticket_settings_updated','event',p_event,jsonb_build_object('open',p_open,'capacity',p_capacity,'price_paise',p_price,'deadline',p_deadline));
+end $$;
+revoke all on function public.save_event_ticket_settings(uuid,boolean,timestamptz,integer,integer) from public,anon;
+grant execute on function public.save_event_ticket_settings(uuid,boolean,timestamptz,integer,integer) to authenticated;
+
+create function public.register_event_ticket(p_event uuid,p_referral text default null)
+returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); config public.event_ticket_settings%rowtype;
+  ref public.event_referral_codes%rowtype; previous uuid; reservation_count integer; uses integer; participant_uses integer;
+  discount integer:=0; final_price integer; snap jsonb; result uuid; normalized text:=nullif(upper(btrim(p_referral)),'');
+begin
+  if actor is null or not public.is_active_user() or not exists(
+    select 1 from public.profile_private pp join public.colleges c on c.id=pp.college_id
+      where pp.profile_id=actor and pp.account_type='student' and pp.profile_completed and c.slug='pccoe' and c.is_active
+  ) then raise exception 'Only eligible PCCOE accounts can register' using errcode='42501'; end if;
+  -- One row lock serializes admission, cancellation, settings and referral uses
+  -- for this event. The referral row also locks against concurrent edits.
+  select * into config from public.event_ticket_settings where event_id=p_event for update;
+  if not found then raise exception 'Ticket registration unavailable' using errcode='22023'; end if;
+  select id into previous from public.ticket_registrations where event_id=p_event and user_id=actor and status in ('confirmed','pending_payment');
+  if previous is not null then return previous; end if;
+  perform 1 from public.events where id=p_event and status='published' for share;
+  if not found or not config.registration_open or (config.deadline is not null and config.deadline<=now()) then
+    raise exception 'Ticket registration is closed' using errcode='22023';
+  end if;
+  select count(*) into reservation_count from public.ticket_registrations where event_id=p_event and status in ('confirmed','pending_payment');
+  if config.capacity is not null and reservation_count>=config.capacity then raise exception 'Ticket capacity is full' using errcode='22023'; end if;
+  if normalized is not null then
+    if normalized !~ '^[A-Z0-9][A-Z0-9_-]{2,31}$' then raise exception 'Invalid referral code' using errcode='22023'; end if;
+    select * into ref from public.event_referral_codes where event_id=p_event and code=normalized for update;
+    if not found or not ref.active or (ref.valid_from is not null and ref.valid_from>now()) or (ref.valid_until is not null and ref.valid_until<=now()) or
+       ref.eligible_participants not in ('pccoe','both') or config.price_paise<ref.minimum_amount_paise then
+      raise exception 'Referral code is invalid or unavailable' using errcode='22023';
+    end if;
+    select count(*),count(*) filter (where user_id=actor) into uses,participant_uses from public.ticket_registrations
+      where referral_id=ref.id and status in ('confirmed','pending_payment');
+    if (ref.max_redemptions is not null and uses>=ref.max_redemptions) or participant_uses>=ref.per_participant_limit then
+      raise exception 'Referral redemption limit reached' using errcode='22023';
+    end if;
+    discount:=case ref.discount_type when 'fixed' then least(config.price_paise,ref.discount_value)
+      when 'percentage' then floor(config.price_paise::numeric*ref.discount_value/100)::integer else 0 end;
+    snap:=jsonb_build_object('code',ref.code,'discount_type',ref.discount_type,'discount_value',ref.discount_value,
+      'minimum_amount_paise',ref.minimum_amount_paise,'eligible_participants',ref.eligible_participants,
+      'max_redemptions',ref.max_redemptions,'per_participant_limit',ref.per_participant_limit,
+      'valid_from',ref.valid_from,'valid_until',ref.valid_until);
+  end if;
+  final_price:=config.price_paise-discount;
+  insert into public.ticket_registrations(event_id,user_id,status,original_price_paise,discount_paise,final_price_paise,referral_id,referral_snapshot)
+  values(p_event,actor,case when final_price=0 then 'confirmed' else 'pending_payment' end,config.price_paise,discount,final_price,ref.id,snap)
+  returning id into result;
+  return result;
+end $$;
+revoke all on function public.register_event_ticket(uuid,text) from public,anon;
+grant execute on function public.register_event_ticket(uuid,text) to authenticated;
+
+create function public.cancel_event_ticket(p_ticket uuid) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); target uuid;
+begin
+  if actor is null or not public.is_active_user() then raise exception 'Not permitted' using errcode='42501'; end if;
+  select event_id into target from public.ticket_registrations where id=p_ticket and user_id=actor;
+  if target is null then raise exception 'Registration not found' using errcode='22023'; end if;
+  perform 1 from public.event_ticket_settings where event_id=target for update;
+  update public.ticket_registrations set status='cancelled',cancelled_at=now() where id=p_ticket and user_id=actor and status in ('confirmed','pending_payment');
+end $$;
+revoke all on function public.cancel_event_ticket(uuid) from public,anon;
+grant execute on function public.cancel_event_ticket(uuid) to authenticated;
+
+-- Aggregate-only views: no registrant identities, payment IDs or individual prices.
+create function public.event_ticket_summary(p_event uuid)
+returns table(status text,total bigint) language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.has_event_permission(p_event,'view_dashboard') then raise exception 'Not permitted' using errcode='42501'; end if;
+  return query select t.status,count(*) from public.ticket_registrations t where t.event_id=p_event group by t.status;
+end $$;
+revoke all on function public.event_ticket_summary(uuid) from public,anon;
+grant execute on function public.event_ticket_summary(uuid) to authenticated;
+
+create function public.event_referral_stats(p_event uuid)
+returns table(referral_id uuid,active_uses bigint,cancelled_uses bigint) language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.has_event_permission(p_event,'manage_referrals') then raise exception 'Not permitted' using errcode='42501'; end if;
+  return query select t.referral_id,count(*) filter(where t.status in ('confirmed','pending_payment')),
+    count(*) filter(where t.status='cancelled') from public.ticket_registrations t
+    where t.event_id=p_event and t.referral_id is not null group by t.referral_id;
+end $$;
+revoke all on function public.event_referral_stats(uuid) from public,anon;
+grant execute on function public.event_referral_stats(uuid) to authenticated;
+select public.backup_sync_triggers();
+
+-- ==========================================================================
+-- FILE 92/96  20261129000007_092_ticket_reservation_expiry.sql
+-- ==========================================================================
+
+-- 15-minute database-clock reservations; no payment confirmation is introduced.
+alter table public.ticket_registrations add column expires_at timestamptz;
+alter table public.ticket_registrations add column expired_at timestamptz;
+-- Existing pending reservations receive the same duration from their original creation.
+update public.ticket_registrations set expires_at=created_at+interval '15 minutes' where status='pending_payment';
+do $$ declare c record; begin
+  for c in select conname from pg_constraint where conrelid='public.ticket_registrations'::regclass and contype='c'
+    and pg_get_constraintdef(oid) like '%status%' loop
+    execute format('alter table public.ticket_registrations drop constraint %I', c.conname);
+  end loop;
+end $$;
+alter table public.ticket_registrations add constraint ticket_registration_lifecycle check (
+ (status='confirmed' and final_price_paise=0 and cancelled_at is null and expires_at is null and expired_at is null) or
+ (status='pending_payment' and final_price_paise>0 and cancelled_at is null and expires_at is not null and expired_at is null) or
+ (status='cancelled' and cancelled_at is not null and expired_at is null) or
+ (status='expired' and final_price_paise>0 and cancelled_at is null and expires_at is not null and expired_at is not null)
+);
+create index ticket_reservations_expiry_idx on public.ticket_registrations(expires_at,event_id) where status='pending_payment';
+
+-- No caller chooses an expiry: the clock starts at insertion, after the event lock.
+create function public.ticket_reservation_set_expiry() returns trigger language plpgsql set search_path=public,pg_temp as $$
+begin
+  if new.status='pending_payment' then new.expires_at:=clock_timestamp()+interval '15 minutes';
+  else new.expires_at:=null; end if;
+  return new;
+end $$;
+create trigger ticket_reservation_expiry_on_insert before insert on public.ticket_registrations for each row execute function public.ticket_reservation_set_expiry();
+revoke all on function public.ticket_reservation_set_expiry() from public,anon,authenticated;
+
+-- Caller must hold this event's settings row lock. Internal only.
+create function public.expire_event_ticket_reservations_locked(p_event uuid) returns integer
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare n integer; at_time timestamptz:=clock_timestamp();
+begin
+  update public.ticket_registrations set status='expired',expired_at=at_time
+    where event_id=p_event and status='pending_payment' and expires_at<=at_time;
+  get diagnostics n=row_count;
+  if n>0 then insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+    values(null,'ticket_reservations_expired','event',p_event,jsonb_build_object('count',n,'source','transaction','processed_at',at_time)); end if;
+  return n;
+end $$;
+revoke all on function public.expire_event_ticket_reservations_locked(uuid) from public,anon,authenticated,service_role;
+
+-- One event per invocation; bounded ticket updates, settings lock before tickets.
+-- SKIP LOCKED permits parallel workers without waiting on a busy event.
+create function public.expire_ticket_reservations_batch(p_limit integer default 100) returns integer
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare target uuid; n integer; at_time timestamptz:=clock_timestamp();
+begin
+  if p_limit is null or p_limit<1 or p_limit>500 then raise exception 'Invalid batch size' using errcode='22023'; end if;
+  select s.event_id into target from public.event_ticket_settings s
+   where exists(select 1 from public.ticket_registrations t where t.event_id=s.event_id and t.status='pending_payment' and t.expires_at<=at_time)
+   order by s.event_id for update of s skip locked limit 1;
+  if target is null then return 0; end if;
+  with candidates as (select id from public.ticket_registrations where event_id=target and status='pending_payment' and expires_at<=at_time order by expires_at,id limit p_limit),
+  changed as (update public.ticket_registrations t set status='expired',expired_at=at_time from candidates c where t.id=c.id and t.status='pending_payment' returning t.id)
+  select count(*) into n from changed;
+  if n>0 then insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+    values(null,'ticket_reservations_expired','event',target,jsonb_build_object('count',n,'source','batch','processed_at',at_time)); end if;
+  return n;
+end $$;
+revoke all on function public.expire_ticket_reservations_batch(integer) from public,anon,authenticated;
+grant execute on function public.expire_ticket_reservations_batch(integer) to service_role;
+
+create or replace function public.save_event_ticket_settings(p_event uuid,p_open boolean,p_deadline timestamptz,p_capacity integer,p_price integer)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); existing integer;
+begin
+  if actor is null or not public.is_active_user() or not exists(select 1 from public.events where id=p_event and (created_by=actor or public.has_role('super_admin'))) then
+    raise exception 'Not permitted' using errcode='42501';
+  end if;
+  if p_open is null or p_price is null or p_price<0 or p_price>100000000 or (p_capacity is not null and (p_capacity<1 or p_capacity>100000)) then
+    raise exception 'Invalid ticket settings' using errcode='22023';
+  end if;
+  insert into public.event_ticket_settings(event_id) values(p_event) on conflict do nothing;
+  perform 1 from public.event_ticket_settings where event_id=p_event for update;
+  perform public.expire_event_ticket_reservations_locked(p_event);
+  select count(*) into existing from public.ticket_registrations where event_id=p_event and status in ('confirmed','pending_payment');
+  if p_capacity is not null and p_capacity<existing then raise exception 'Capacity is below current reservations' using errcode='22023'; end if;
+  update public.event_ticket_settings set registration_open=p_open,deadline=p_deadline,capacity=p_capacity,price_paise=p_price,updated_at=now() where event_id=p_event;
+  insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+  values(actor,'event_ticket_settings_updated','event',p_event,jsonb_build_object('open',p_open,'capacity',p_capacity,'price_paise',p_price,'deadline',p_deadline));
+end $$;
+
+create or replace function public.register_event_ticket(p_event uuid,p_referral text default null)
+returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); config public.event_ticket_settings%rowtype;
+  ref public.event_referral_codes%rowtype; previous uuid; reservation_count integer; uses integer; participant_uses integer;
+  discount integer:=0; final_price integer; snap jsonb; result uuid; normalized text:=nullif(upper(btrim(p_referral)),'');
+begin
+  if actor is null or not public.is_active_user() or not exists(
+    select 1 from public.profile_private pp join public.colleges c on c.id=pp.college_id
+      where pp.profile_id=actor and pp.account_type='student' and pp.profile_completed and c.slug='pccoe' and c.is_active
+  ) then raise exception 'Only eligible PCCOE accounts can register' using errcode='42501'; end if;
+  -- One row lock serializes admission, cancellation, settings and referral uses
+  -- for this event. The referral row also locks against concurrent edits.
+  select * into config from public.event_ticket_settings where event_id=p_event for update;
+  if not found then raise exception 'Ticket registration unavailable' using errcode='22023'; end if;
+  perform public.expire_event_ticket_reservations_locked(p_event);
+  select id into previous from public.ticket_registrations where event_id=p_event and user_id=actor and status in ('confirmed','pending_payment');
+  if previous is not null then return previous; end if;
+  perform 1 from public.events where id=p_event and status='published' for share;
+  if not found or not config.registration_open or (config.deadline is not null and config.deadline<=clock_timestamp()) then
+    raise exception 'Ticket registration is closed' using errcode='22023';
+  end if;
+  select count(*) into reservation_count from public.ticket_registrations where event_id=p_event and status in ('confirmed','pending_payment');
+  if config.capacity is not null and reservation_count>=config.capacity then raise exception 'Ticket capacity is full' using errcode='22023'; end if;
+  if normalized is not null then
+    if normalized !~ '^[A-Z0-9][A-Z0-9_-]{2,31}$' then raise exception 'Invalid referral code' using errcode='22023'; end if;
+    select * into ref from public.event_referral_codes where event_id=p_event and code=normalized for update;
+    if not found or not ref.active or (ref.valid_from is not null and ref.valid_from>clock_timestamp()) or (ref.valid_until is not null and ref.valid_until<=clock_timestamp()) or
+       ref.eligible_participants not in ('pccoe','both') or config.price_paise<ref.minimum_amount_paise then
+      raise exception 'Referral code is invalid or unavailable' using errcode='22023';
+    end if;
+    select count(*),count(*) filter (where user_id=actor) into uses,participant_uses from public.ticket_registrations
+      where referral_id=ref.id and status in ('confirmed','pending_payment');
+    if (ref.max_redemptions is not null and uses>=ref.max_redemptions) or participant_uses>=ref.per_participant_limit then
+      raise exception 'Referral redemption limit reached' using errcode='22023';
+    end if;
+    discount:=case ref.discount_type when 'fixed' then least(config.price_paise,ref.discount_value)
+      when 'percentage' then floor(config.price_paise::numeric*ref.discount_value/100)::integer else 0 end;
+    snap:=jsonb_build_object('code',ref.code,'discount_type',ref.discount_type,'discount_value',ref.discount_value,
+      'minimum_amount_paise',ref.minimum_amount_paise,'eligible_participants',ref.eligible_participants,
+      'max_redemptions',ref.max_redemptions,'per_participant_limit',ref.per_participant_limit,
+      'valid_from',ref.valid_from,'valid_until',ref.valid_until);
+  end if;
+  final_price:=config.price_paise-discount;
+  insert into public.ticket_registrations(event_id,user_id,status,original_price_paise,discount_paise,final_price_paise,referral_id,referral_snapshot)
+  values(p_event,actor,case when final_price=0 then 'confirmed' else 'pending_payment' end,config.price_paise,discount,final_price,ref.id,snap)
+  returning id into result;
+  return result;
+end $$;
+
+create or replace function public.cancel_event_ticket(p_ticket uuid) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); target uuid;
+begin
+  if actor is null or not public.is_active_user() then raise exception 'Not permitted' using errcode='42501'; end if;
+  select event_id into target from public.ticket_registrations where id=p_ticket and user_id=actor;
+  if target is null then raise exception 'Registration not found' using errcode='22023'; end if;
+  perform 1 from public.event_ticket_settings where event_id=target for update;
+  perform public.expire_event_ticket_reservations_locked(target);
+  update public.ticket_registrations set status='cancelled',cancelled_at=now() where id=p_ticket and user_id=actor and status in ('confirmed','pending_payment');
+end $$;
+
+create or replace function public.event_ticket_summary(p_event uuid)
+returns table(status text,total bigint) language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.has_event_permission(p_event,'view_dashboard') then raise exception 'Not permitted' using errcode='42501'; end if;
+  return query select case when t.status='pending_payment' and t.expires_at<=statement_timestamp() then 'expired' else t.status end,count(*) from public.ticket_registrations t where t.event_id=p_event group by 1;
+end $$;
+
+create or replace function public.event_referral_stats(p_event uuid)
+returns table(referral_id uuid,active_uses bigint,cancelled_uses bigint) language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.has_event_permission(p_event,'manage_referrals') then raise exception 'Not permitted' using errcode='42501'; end if;
+  return query select t.referral_id,count(*) filter(where (t.status='confirmed' or (t.status='pending_payment' and t.expires_at>statement_timestamp()))),
+    count(*) filter(where t.status='cancelled') from public.ticket_registrations t
+    where t.event_id=p_event and t.referral_id is not null group by t.referral_id;
+end $$;
+
+select public.backup_sync_triggers();
+
+-- ==========================================================================
+-- FILE 93/96  20261129000008_093_event_external_registration.sql
+-- ==========================================================================
+
+-- External participation uses the existing visitor account; no student roles are granted.
+alter table public.event_ticket_settings add column allow_external boolean not null default false;
+
+create function public.set_event_external_registration(p_event uuid,p_allowed boolean)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id();
+begin
+  if actor is null or not public.is_active_user() or not exists(select 1 from public.events where id=p_event and (created_by=actor or public.has_role('super_admin'))) then
+    raise exception 'Not permitted' using errcode='42501'; end if;
+  if p_allowed is null then raise exception 'Invalid setting' using errcode='22023'; end if;
+  insert into public.event_ticket_settings(event_id) values(p_event) on conflict do nothing;
+  perform 1 from public.event_ticket_settings where event_id=p_event for update;
+  update public.event_ticket_settings set allow_external=p_allowed,updated_at=clock_timestamp() where event_id=p_event;
+  insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+    values(actor,'event_external_registration_updated','event',p_event,jsonb_build_object('allowed',p_allowed));
+end $$;
+revoke all on function public.set_event_external_registration(uuid,boolean) from public,anon;
+grant execute on function public.set_event_external_registration(uuid,boolean) to authenticated;
+
+create or replace function public.register_event_ticket(p_event uuid,p_referral text default null)
+returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); config public.event_ticket_settings%rowtype;
+  ref public.event_referral_codes%rowtype; previous uuid; reservation_count integer; uses integer; participant_uses integer;
+  participant_kind text; discount integer:=0; final_price integer; snap jsonb; result uuid; normalized text:=nullif(upper(btrim(p_referral)),'');
+begin
+  if actor is null or not public.is_active_user() then raise exception 'Not permitted' using errcode='42501'; end if;
+  select case when pp.account_type='student' and c.slug='pccoe' and c.is_active then 'pccoe'
+              when pp.account_type='visitor' and u.email_confirmed_at is not null then 'external' end
+    into participant_kind from public.profile_private pp
+    join auth.users u on u.id=pp.auth_user_id
+    left join public.colleges c on c.id=pp.college_id
+    where pp.profile_id=actor and pp.profile_completed;
+  if participant_kind is null then raise exception 'An eligible PCCOE or verified visitor account is required' using errcode='42501'; end if;
+  -- One row lock serializes admission, cancellation, settings and referral uses
+  -- for this event. The referral row also locks against concurrent edits.
+  select * into config from public.event_ticket_settings where event_id=p_event for update;
+  if not found then raise exception 'Ticket registration unavailable' using errcode='22023'; end if;
+  if participant_kind='external' and not config.allow_external then raise exception 'External registration is disabled' using errcode='42501'; end if;
+  perform public.expire_event_ticket_reservations_locked(p_event);
+  select id into previous from public.ticket_registrations where event_id=p_event and user_id=actor and status in ('confirmed','pending_payment');
+  if previous is not null then return previous; end if;
+  perform 1 from public.events where id=p_event and status='published' for share;
+  if not found or not config.registration_open or (config.deadline is not null and config.deadline<=clock_timestamp()) then
+    raise exception 'Ticket registration is closed' using errcode='22023';
+  end if;
+  select count(*) into reservation_count from public.ticket_registrations where event_id=p_event and status in ('confirmed','pending_payment');
+  if config.capacity is not null and reservation_count>=config.capacity then raise exception 'Ticket capacity is full' using errcode='22023'; end if;
+  if normalized is not null then
+    if normalized !~ '^[A-Z0-9][A-Z0-9_-]{2,31}$' then raise exception 'Invalid referral code' using errcode='22023'; end if;
+    select * into ref from public.event_referral_codes where event_id=p_event and code=normalized for update;
+    if not found or not ref.active or (ref.valid_from is not null and ref.valid_from>clock_timestamp()) or (ref.valid_until is not null and ref.valid_until<=clock_timestamp()) or
+       ref.eligible_participants not in (participant_kind,'both') or config.price_paise<ref.minimum_amount_paise then
+      raise exception 'Referral code is invalid or unavailable' using errcode='22023';
+    end if;
+    select count(*),count(*) filter (where user_id=actor) into uses,participant_uses from public.ticket_registrations
+      where referral_id=ref.id and status in ('confirmed','pending_payment');
+    if (ref.max_redemptions is not null and uses>=ref.max_redemptions) or participant_uses>=ref.per_participant_limit then
+      raise exception 'Referral redemption limit reached' using errcode='22023';
+    end if;
+    discount:=case ref.discount_type when 'fixed' then least(config.price_paise,ref.discount_value)
+      when 'percentage' then floor(config.price_paise::numeric*ref.discount_value/100)::integer else 0 end;
+    snap:=jsonb_build_object('code',ref.code,'discount_type',ref.discount_type,'discount_value',ref.discount_value,
+      'minimum_amount_paise',ref.minimum_amount_paise,'eligible_participants',ref.eligible_participants,
+      'max_redemptions',ref.max_redemptions,'per_participant_limit',ref.per_participant_limit,
+      'valid_from',ref.valid_from,'valid_until',ref.valid_until);
+  end if;
+  final_price:=config.price_paise-discount;
+  insert into public.ticket_registrations(event_id,user_id,status,original_price_paise,discount_paise,final_price_paise,referral_id,referral_snapshot)
+  values(p_event,actor,case when final_price=0 then 'confirmed' else 'pending_payment' end,config.price_paise,discount,final_price,ref.id,snap)
+  returning id into result;
+  return result;
+end $$;
+
+
+select public.backup_sync_triggers();
+
+-- Advisory only: no locks, allocations, writes, or promises about later registration.
+create function public.preview_event_ticket_price(p_event uuid,p_referral text default null)
+returns table(original_price_paise integer,discount_paise integer,final_price_paise integer,discount_type text)
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); participant_kind text; config public.event_ticket_settings%rowtype;
+  ref public.event_referral_codes%rowtype; discount integer:=0; uses integer; participant_uses integer;
+  normalized text:=nullif(upper(btrim(p_referral)),'');
+begin
+  if actor is null or not public.is_active_user() then raise exception 'Not permitted' using errcode='42501'; end if;
+  select case when pp.account_type='student' and c.slug='pccoe' and c.is_active then 'pccoe'
+              when pp.account_type='visitor' and u.email_confirmed_at is not null then 'external' end
+    into participant_kind from public.profile_private pp join auth.users u on u.id=pp.auth_user_id
+    left join public.colleges c on c.id=pp.college_id where pp.profile_id=actor and pp.profile_completed;
+  select * into config from public.event_ticket_settings where event_id=p_event;
+  if participant_kind is null or (participant_kind='external' and not coalesce(config.allow_external,false)) then
+    raise exception 'Not permitted' using errcode='42501'; end if;
+  if config.event_id is null or not config.registration_open or (config.deadline is not null and config.deadline<=clock_timestamp())
+    or not exists(select 1 from public.events where id=p_event and status='published') then
+    raise exception 'Ticket registration is closed' using errcode='22023'; end if;
+  if normalized is not null then
+    if normalized !~ '^[A-Z0-9][A-Z0-9_-]{2,31}$' then raise exception 'Invalid referral code' using errcode='22023'; end if;
+    select * into ref from public.event_referral_codes where event_id=p_event and code=normalized;
+    if not found or not ref.active or (ref.valid_from is not null and ref.valid_from>clock_timestamp()) or
+       (ref.valid_until is not null and ref.valid_until<=clock_timestamp()) or
+       ref.eligible_participants not in (participant_kind,'both') or config.price_paise<ref.minimum_amount_paise then
+       raise exception 'Referral code is invalid or unavailable' using errcode='22023'; end if;
+    select count(*),count(*) filter(where user_id=actor) into uses,participant_uses from public.ticket_registrations
+      where referral_id=ref.id and (status='confirmed' or (status='pending_payment' and expires_at>clock_timestamp()));
+    if (ref.max_redemptions is not null and uses>=ref.max_redemptions) or participant_uses>=ref.per_participant_limit then
+      raise exception 'Referral redemption limit reached' using errcode='22023'; end if;
+    discount:=case ref.discount_type when 'fixed' then least(config.price_paise,ref.discount_value)
+      when 'percentage' then floor(config.price_paise::numeric*ref.discount_value/100)::integer else 0 end;
+  end if;
+  return query select config.price_paise,discount,config.price_paise-discount,coalesce(ref.discount_type,'none');
+end $$;
+revoke all on function public.preview_event_ticket_price(uuid,text) from public,anon;
+grant execute on function public.preview_event_ticket_price(uuid,text) to authenticated;
+
+-- ==========================================================================
+-- FILE 94/96  20261129000009_094_event_pass_checkin.sql
+-- ==========================================================================
+
+-- Confirmed-ticket credentials, distinct from the legacy RSVP system.
+-- Only security-definer functions may read bearer credentials.
+create table public.event_ticket_passes (
+  ticket_id uuid primary key references public.ticket_registrations(id) on delete cascade,
+  credential text not null unique,
+  issued_at timestamptz not null default clock_timestamp(),
+  checked_in_at timestamptz,
+  checked_in_by uuid references public.profiles(id) on delete set null,
+  check ((checked_in_at is null) = (checked_in_by is null))
+);
+alter table public.event_ticket_passes enable row level security;
+revoke all on public.event_ticket_passes from public,anon,authenticated;
+grant all on public.event_ticket_passes to service_role;
+
+-- Lazy issuance covers both old and new confirmed registrations without ever
+-- issuing a credential for a pending payment. The event lock orders issuance
+-- against cancellation and check-in.
+create function public.get_own_event_pass(p_event uuid,p_ticket uuid)
+returns table(credential text,checked_in_at timestamptz)
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); target public.ticket_registrations%rowtype;
+begin
+  if actor is null or not public.is_active_user() then raise exception 'Not permitted' using errcode='42501'; end if;
+  perform 1 from public.event_ticket_settings where event_id=p_event for update;
+  select * into target from public.ticket_registrations where id=p_ticket and event_id=p_event and user_id=actor for update;
+  if not found or target.status <> 'confirmed' then return; end if;
+  insert into public.event_ticket_passes(ticket_id,credential)
+  values(target.id,'cp1_'||replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-',''))
+  on conflict(ticket_id) do nothing;
+  return query select p.credential,p.checked_in_at from public.event_ticket_passes p where p.ticket_id=target.id;
+end $$;
+revoke all on function public.get_own_event_pass(uuid,uuid) from public,anon;
+grant execute on function public.get_own_event_pass(uuid,uuid) to authenticated;
+
+create function public.check_in_event_ticket(p_event uuid,p_credential text)
+returns table(result text,participant text,checked_at timestamptz)
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); t public.ticket_registrations%rowtype; pass public.event_ticket_passes%rowtype; timestamp_now timestamptz;
+begin
+  if not public.has_event_permission(p_event,'manage_checkin') then raise exception 'Not permitted' using errcode='42501'; end if;
+  if p_credential is null or p_credential !~ '^cp1_[0-9a-f]{64}$' then return query select 'invalid'::text,null::text,null::timestamptz; return; end if;
+  perform 1 from public.event_ticket_settings where event_id=p_event for update;
+  select tr.* into t from public.ticket_registrations tr join public.event_ticket_passes ep on ep.ticket_id=tr.id
+    where ep.credential=p_credential and tr.event_id=p_event for update of tr;
+  if not found then return query select 'invalid'::text,null::text,null::timestamptz; return; end if;
+  select * into pass from public.event_ticket_passes where ticket_id=t.id for update;
+  if t.status <> 'confirmed' then return query select t.status,null::text,null::timestamptz; return; end if;
+  if pass.checked_in_at is not null then return query select 'already_checked_in'::text,null::text,pass.checked_in_at; return; end if;
+  timestamp_now:=clock_timestamp();
+  update public.event_ticket_passes set checked_in_at=timestamp_now,checked_in_by=actor where ticket_id=t.id;
+  insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+    values(actor,'event_ticket_checked_in','event',p_event,jsonb_build_object('ticket_id',t.id,'checked_in_at',timestamp_now));
+  return query select 'checked_in'::text,(select display_name from public.profiles where id=t.user_id),timestamp_now;
+end $$;
+revoke all on function public.check_in_event_ticket(uuid,text) from public,anon;
+grant execute on function public.check_in_event_ticket(uuid,text) to authenticated;
+-- Include check-in state in the existing encrypted backup capture. Credentials are bearer secrets.
+select public.backup_sync_triggers();
+
+-- ==========================================================================
+-- FILE 95/96  20261129000010_095_event_test_payments.sql
+-- ==========================================================================
+
+-- Test-mode payment boundary. Only service-role RPCs can write provider facts.
+create table public.event_payment_attempts (
+  id uuid primary key default gen_random_uuid(),
+  ticket_id uuid not null unique references public.ticket_registrations(id) on delete restrict,
+  event_id uuid not null references public.events(id) on delete restrict,
+  receipt text not null unique,
+  order_id text unique,
+  amount_paise integer not null check(amount_paise>0),
+  state text not null default 'creating' check(state in ('creating','ready','captured','refund_required')),
+  created_at timestamptz not null default clock_timestamp(),
+  updated_at timestamptz not null default clock_timestamp()
+);
+create table public.event_payment_records (
+  payment_id text primary key,
+  attempt_id uuid not null references public.event_payment_attempts(id) on delete restrict,
+  order_id text not null,
+  amount_paise integer not null check(amount_paise>0),
+  currency text not null,
+  provider_status text not null,
+  outcome text not null check(outcome in ('pending','failed','confirmed','refund_required')),
+  reason text,
+  reconciliation_status text not null default 'open' check(reconciliation_status in ('open','reviewed')),
+  registration_status text not null,
+  updated_at timestamptz not null default clock_timestamp()
+);
+create table public.event_payment_webhooks (
+  event_id text primary key,
+  event_type text not null,
+  order_id text not null,
+  payment_id text not null,
+  received_at timestamptz not null default clock_timestamp()
+);
+alter table public.event_payment_attempts enable row level security;
+alter table public.event_payment_records enable row level security;
+alter table public.event_payment_webhooks enable row level security;
+revoke all on public.event_payment_attempts,public.event_payment_records,public.event_payment_webhooks from public,anon,authenticated;
+grant all on public.event_payment_attempts,public.event_payment_records,public.event_payment_webhooks to service_role;
+
+alter table public.ticket_registrations add column verified_payment_id text unique references public.event_payment_records(payment_id) on delete restrict;
+alter table public.ticket_registrations drop constraint ticket_registration_lifecycle;
+alter table public.ticket_registrations add constraint ticket_registration_lifecycle check (
+ (status='confirmed' and cancelled_at is null and expired_at is null and
+   ((final_price_paise=0 and expires_at is null and verified_payment_id is null) or
+    (final_price_paise>0 and expires_at is not null and verified_payment_id is not null))) or
+ (status='pending_payment' and final_price_paise>0 and cancelled_at is null and expires_at is not null and expired_at is null and verified_payment_id is null) or
+ (status='cancelled' and cancelled_at is not null and expired_at is null) or
+ (status='expired' and final_price_paise>0 and cancelled_at is null and expires_at is not null and expired_at is not null and verified_payment_id is null)
+);
+
+-- Return creator=true only to the transaction that reserved the unique attempt.
+-- A lost create response remains 'creating' for operator reconciliation: never
+-- blindly create a second order or reuse an ambiguous idempotency receipt.
+create function public.prepare_event_payment(p_ticket uuid,p_actor uuid)
+returns table(attempt_id uuid,receipt text,amount_paise integer,order_id text,creator boolean)
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare t public.ticket_registrations%rowtype; a public.event_payment_attempts%rowtype; target uuid;
+begin
+  select event_id into target from public.ticket_registrations where id=p_ticket and user_id=p_actor;
+  if target is null then raise exception 'Registration unavailable' using errcode='22023'; end if;
+  perform 1 from public.event_ticket_settings where event_id=target for update;
+  perform public.expire_event_ticket_reservations_locked(target);
+  select * into t from public.ticket_registrations where id=p_ticket and user_id=p_actor for update;
+  if t.status<>'pending_payment' or t.expires_at<=clock_timestamp() then raise exception 'Reservation is not payable' using errcode='22023'; end if;
+  select * into a from public.event_payment_attempts where ticket_id=p_ticket;
+  if found then
+    if a.state in ('captured','refund_required') then raise exception 'Payment requires organizer review' using errcode='22023'; end if;
+    return query select a.id,a.receipt,a.amount_paise,a.order_id,false; return;
+  end if;
+  insert into public.event_payment_attempts(ticket_id,event_id,receipt,amount_paise)
+    values(t.id,t.event_id,'cp_'||replace(t.id::text,'-',''),t.final_price_paise) returning * into a;
+  return query select a.id,a.receipt,a.amount_paise,a.order_id,true;
+end $$;
+revoke all on function public.prepare_event_payment(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.prepare_event_payment(uuid,uuid) to service_role;
+
+create function public.bind_event_payment_order(p_attempt uuid,p_order text,p_amount integer,p_receipt text)
+returns boolean language plpgsql security definer set search_path=public,pg_temp as $$
+declare a public.event_payment_attempts%rowtype; t public.ticket_registrations%rowtype; target uuid;
+begin
+  select event_id into target from public.event_payment_attempts where id=p_attempt;
+  if target is null then raise exception 'Attempt unavailable' using errcode='22023'; end if;
+  perform 1 from public.event_ticket_settings where event_id=target for update;
+  select * into a from public.event_payment_attempts where id=p_attempt for update;
+  if p_order !~ '^order_[A-Za-z0-9]+$' or a.amount_paise<>p_amount or a.receipt<>p_receipt or (a.order_id is not null and a.order_id<>p_order) then
+    raise exception 'Order mismatch' using errcode='22023'; end if;
+  update public.event_payment_attempts set order_id=p_order,state=case when state='creating' then 'ready' else state end,updated_at=clock_timestamp() where id=a.id;
+  select * into t from public.ticket_registrations where id=a.ticket_id;
+  return t.status='pending_payment' and t.expires_at>clock_timestamp();
+end $$;
+revoke all on function public.bind_event_payment_order(uuid,text,integer,text) from public,anon,authenticated;
+grant execute on function public.bind_event_payment_order(uuid,text,integer,text) to service_role;
+
+-- Provider API evidence must be checked by the service before invoking this RPC.
+-- Event-first locking serializes this with expiry, cancellation and admission.
+create function public.record_verified_event_payment(p_order text,p_payment text,p_amount integer,p_currency text,p_status text,p_webhook_id text default null,p_event_type text default null)
+returns text language plpgsql security definer set search_path=public,pg_temp as $$
+declare a public.event_payment_attempts%rowtype; t public.ticket_registrations%rowtype; prior public.event_payment_records%rowtype;
+  target uuid; outcome text; reason text;
+begin
+  if p_order !~ '^order_[A-Za-z0-9]+$' or p_payment !~ '^pay_[A-Za-z0-9]+$' or p_status not in ('created','authorized','captured','failed') or p_amount is null or p_amount<=0 or p_currency is null then
+    raise exception 'Invalid payment evidence' using errcode='22023'; end if;
+  select event_id into target from public.event_payment_attempts where order_id=p_order;
+  if target is null then raise exception 'Unknown order' using errcode='22023'; end if;
+  perform 1 from public.event_ticket_settings where event_id=target for update;
+  select * into a from public.event_payment_attempts where order_id=p_order for update;
+  perform public.expire_event_ticket_reservations_locked(target);
+  select * into t from public.ticket_registrations where id=a.ticket_id for update;
+  if p_webhook_id is not null then
+    if length(p_webhook_id)>200 or p_webhook_id='' or p_event_type is null or length(p_event_type)>100 then raise exception 'Invalid event' using errcode='22023'; end if;
+    insert into public.event_payment_webhooks(event_id,event_type,order_id,payment_id) values(p_webhook_id,p_event_type,p_order,p_payment) on conflict do nothing;
+    if not found then
+      if not exists(select 1 from public.event_payment_webhooks where event_id=p_webhook_id and event_type=p_event_type and order_id=p_order and payment_id=p_payment) then raise exception 'Conflicting webhook event' using errcode='22023'; end if;
+      return 'duplicate';
+    end if;
+  end if;
+  select * into prior from public.event_payment_records where payment_id=p_payment for update;
+  if found and (prior.attempt_id<>a.id or prior.order_id<>p_order) then raise exception 'Payment belongs to another order' using errcode='22023'; end if;
+  if found and prior.outcome in ('confirmed','refund_required') then return prior.outcome; end if;
+  if p_status='captured' then
+    if p_currency<>'INR' or p_amount<>a.amount_paise or p_amount<>t.final_price_paise then outcome:='refund_required'; reason:='amount_or_currency_mismatch';
+    elsif t.status='confirmed' and t.verified_payment_id=p_payment then outcome:='confirmed';
+    elsif t.status<>'pending_payment' or t.expires_at<=clock_timestamp() then outcome:='refund_required'; reason:='reservation_'||t.status;
+    elsif a.state='captured' then outcome:='refund_required'; reason:='another_payment_confirmed';
+    else outcome:='confirmed'; end if;
+  elsif p_status='failed' then outcome:='failed'; else outcome:='pending'; end if;
+  insert into public.event_payment_records(payment_id,attempt_id,order_id,amount_paise,currency,provider_status,outcome,reason,registration_status)
+  values(p_payment,a.id,p_order,p_amount,p_currency,p_status,outcome,reason,t.status)
+  on conflict(payment_id) do update set provider_status=excluded.provider_status,outcome=excluded.outcome,reason=excluded.reason,registration_status=excluded.registration_status,updated_at=clock_timestamp();
+  if outcome='confirmed' and t.status='pending_payment' then
+    update public.ticket_registrations set status='confirmed',verified_payment_id=p_payment where id=t.id;
+    update public.event_payment_attempts set state='captured',updated_at=clock_timestamp() where id=a.id;
+  elsif outcome='refund_required' then
+    update public.event_payment_attempts set state=case when state='captured' then state else 'refund_required' end,updated_at=clock_timestamp() where id=a.id;
+  end if;
+  if outcome in ('confirmed','refund_required') then
+    insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+      values(null,'event_payment_'||outcome,'event',target,jsonb_build_object('ticket_id',t.id,'payment_id',p_payment,'order_id',p_order,'reason',reason));
+  end if;
+  return outcome;
+end $$;
+revoke all on function public.record_verified_event_payment(text,text,integer,text,text,text,text) from public,anon,authenticated;
+grant execute on function public.record_verified_event_payment(text,text,integer,text,text,text,text) to service_role;
+
+-- Avoid silently cancelling a captured paid ticket without a refund workflow.
+create or replace function public.cancel_event_ticket(p_ticket uuid) returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id(); target uuid; t public.ticket_registrations%rowtype;
+begin
+  if actor is null or not public.is_active_user() then raise exception 'Not permitted' using errcode='42501'; end if;
+  select event_id into target from public.ticket_registrations where id=p_ticket and user_id=actor;
+  if target is null then raise exception 'Registration not found' using errcode='22023'; end if;
+  perform 1 from public.event_ticket_settings where event_id=target for update;
+  perform public.expire_event_ticket_reservations_locked(target);
+  select * into t from public.ticket_registrations where id=p_ticket and user_id=actor for update;
+  if t.status='confirmed' and t.verified_payment_id is not null then raise exception 'Contact the event organizer about paid ticket cancellation' using errcode='22023'; end if;
+  update public.ticket_registrations set status='cancelled',cancelled_at=now() where id=p_ticket and user_id=actor and status in ('confirmed','pending_payment');
+end $$;
+
+create function public.event_payment_admin_list(p_event uuid)
+returns table(ticket_id uuid,order_id text,payment_id text,amount_paise integer,currency text,provider_status text,outcome text,reason text,registration_status text,reconciliation_status text,updated_at timestamptz)
+language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.has_event_permission(p_event,'view_payments') then raise exception 'Not permitted' using errcode='42501'; end if;
+  return query select a.ticket_id,a.order_id,r.payment_id,coalesce(r.amount_paise,a.amount_paise),coalesce(r.currency,'INR'),coalesce(r.provider_status,a.state),coalesce(r.outcome,'pending'),r.reason,r.registration_status,r.reconciliation_status,coalesce(r.updated_at,a.updated_at)
+   from public.event_payment_attempts a left join public.event_payment_records r on r.attempt_id=a.id where a.event_id=p_event order by coalesce(r.updated_at,a.updated_at) desc limit 500;
+end $$;
+revoke all on function public.event_payment_admin_list(uuid) from public,anon;
+grant execute on function public.event_payment_admin_list(uuid) to authenticated;
+create function public.mark_event_payment_reviewed(p_event uuid,p_payment text) returns void
+language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id();
+begin
+  if not public.has_event_permission(p_event,'manage_payments') then raise exception 'Not permitted' using errcode='42501'; end if;
+  perform 1 from public.event_ticket_settings where event_id=p_event for update;
+  update public.event_payment_records r set reconciliation_status='reviewed',updated_at=clock_timestamp()
+    from public.event_payment_attempts a where r.attempt_id=a.id and a.event_id=p_event and r.payment_id=p_payment and r.outcome='refund_required' and r.reconciliation_status='open';
+  if found then insert into public.audit_logs(actor_user_id,action,target_type,target_id,metadata)
+    values(actor,'event_payment_exception_reviewed','event',p_event,jsonb_build_object('payment_id',p_payment)); end if;
+end $$;
+revoke all on function public.mark_event_payment_reviewed(uuid,text) from public,anon;
+grant execute on function public.mark_event_payment_reviewed(uuid,text) to authenticated;
+select public.backup_sync_triggers();
+
+-- ==========================================================================
+-- FILE 96/96  20261129000011_096_event_registration_answers.sql
+-- ==========================================================================
+
+-- Event-specific answers are separate from the account profile and remain private.
+alter table public.ticket_registrations add column registration_answers jsonb;
+alter table public.ticket_registrations add constraint ticket_registration_answers_shape check (
+  registration_answers is null or (
+    jsonb_typeof(registration_answers)='object' and
+    registration_answers - array['name','college','note'] = '{}'::jsonb and
+    jsonb_typeof(registration_answers->'name')='string' and length(btrim(registration_answers->>'name')) between 1 and 100 and
+    jsonb_typeof(registration_answers->'college')='string' and length(btrim(registration_answers->>'college')) between 1 and 120 and
+    jsonb_typeof(registration_answers->'note')='string' and length(registration_answers->>'note') <= 500
+  ) is true
+);
+
+-- Registration and the initial answers commit together. The existing RPC owns
+-- eligibility, event locks, pricing, capacity and referral calculations.
+create function public.register_event_ticket_with_answers(p_event uuid,p_referral text,p_name text,p_college text,p_note text)
+returns uuid language plpgsql security definer set search_path=public,pg_temp as $$
+declare result uuid; answers jsonb;
+begin
+  if p_name is null or length(btrim(p_name)) not between 1 and 100 or p_college is null or length(btrim(p_college)) not between 1 and 120 or length(coalesce(p_note,''))>500 then
+    raise exception 'Please check your registration answers' using errcode='22023'; end if;
+  answers:=jsonb_build_object('name',btrim(p_name),'college',btrim(p_college),'note',btrim(coalesce(p_note,'')));
+  result:=public.register_event_ticket(p_event,p_referral);
+  update public.ticket_registrations set registration_answers=answers where id=result and user_id=public.current_profile_id() and registration_answers is null;
+  return result;
+end $$;
+revoke all on function public.register_event_ticket_with_answers(uuid,text,text,text,text) from public,anon;
+grant execute on function public.register_event_ticket_with_answers(uuid,text,text,text,text) to authenticated;
+
+create function public.update_event_ticket_answers(p_ticket uuid,p_name text,p_college text,p_note text)
+returns void language plpgsql security definer set search_path=public,pg_temp as $$
+declare actor uuid:=public.current_profile_id();
+begin
+  if actor is null or not public.is_active_user() then raise exception 'Not permitted' using errcode='42501'; end if;
+  if p_name is null or length(btrim(p_name)) not between 1 and 100 or p_college is null or length(btrim(p_college)) not between 1 and 120 or length(coalesce(p_note,''))>500 then raise exception 'Please check your registration answers' using errcode='22023'; end if;
+  update public.ticket_registrations set registration_answers=jsonb_build_object('name',btrim(p_name),'college',btrim(p_college),'note',btrim(coalesce(p_note,'')))
+    where id=p_ticket and user_id=actor and (status='confirmed' or (status='pending_payment' and expires_at>clock_timestamp()));
+  if not found then raise exception 'Registration unavailable' using errcode='42501'; end if;
+end $$;
+revoke all on function public.update_event_ticket_answers(uuid,text,text,text) from public,anon;
+grant execute on function public.update_event_ticket_answers(uuid,text,text,text) to authenticated;
+
+-- RSVP viewers are already explicitly authorized for participant identities;
+-- check-in and payment permissions alone do not disclose answers.
+create function public.event_ticket_answers(p_event uuid)
+returns table(ticket_id uuid,user_id uuid,status text,registration_answers jsonb,created_at timestamptz)
+language plpgsql stable security definer set search_path=public,pg_temp as $$
+begin
+  if not public.has_event_permission(p_event,'view_rsvps') then raise exception 'Not permitted' using errcode='42501'; end if;
+  return query select t.id,t.user_id,t.status,t.registration_answers,t.created_at from public.ticket_registrations t where t.event_id=p_event and t.status in ('confirmed','pending_payment') order by t.created_at desc limit 200;
+end $$;
+revoke all on function public.event_ticket_answers(uuid) from public,anon;
+grant execute on function public.event_ticket_answers(uuid) to authenticated;
 
 -- ==========================================================================
 -- VERIFICATION — reports whether the install is complete (no changes made)

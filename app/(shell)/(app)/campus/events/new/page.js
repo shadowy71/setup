@@ -39,7 +39,7 @@ export default async function NewEventPage({ searchParams }) {
     <div className="flex flex-col gap-4">
       <PageHeader
         title="Submit an event"
-        description="Tell us what is happening. Staff review every submission before it appears on the calendar. Only clubs you manage can be linked."
+        description="Tell us what is happening. Super Admins review every submission before it appears on the calendar. Only clubs you manage can be linked."
         back={requestedClub ? { href: ROUTES.clubManage(requestedClub, 'events'), label: 'Club events' } : { href: '/campus/events', label: 'Events' }}
       />
       <Card className="p-4 text-[0.8125rem] leading-relaxed text-muted">
@@ -50,7 +50,7 @@ export default async function NewEventPage({ searchParams }) {
         action={submitEvent}
         eventAttachments={user.profile.username}
         submitLabel="Submit for review"
-        successMessage="Submitted. Staff will review it before it appears on the calendar."
+        successMessage="Submitted. A Super Admin will review it before it appears on the calendar."
         redirectTo={requestedClub ? ROUTES.clubManage(requestedClub, 'events') : '/campus/events'}
         resetOnSuccess={false}
         cancelHref={requestedClub ? ROUTES.clubManage(requestedClub, 'events') : '/campus/events'}

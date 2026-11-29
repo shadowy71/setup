@@ -6,7 +6,7 @@ vi.mock('@/lib/supabase/server',()=>({getServerClient:m.client}));
 import { saveEvent,saveNotice } from '@/lib/actions/campus';
 const id='bd1a8667-0af5-4a9d-9f34-f8f4d2815cd4'; let writes;
 function form(values) { const f=new FormData(); for(const [key,value] of Object.entries(values)) f.set(key,value); return f; }
-function db() { return {from(table) {return {select(){return this;},eq(){return this;},update(row){writes.push([table,row]);return this;},insert(row){writes.push([table,row]);return this;},async maybeSingle(){return {data:{published_at:'2025-01-01T00:00:00Z'},error:null};},async single(){return {data:{id},error:null};}};}}; }
+function db() { return {rpc: async () => ({ data: true, error: null }),from(table) {return {select(){return this;},eq(){return this;},update(row){writes.push([table,row]);return this;},insert(row){writes.push([table,row]);return this;},async maybeSingle(){return {data:{published_at:'2025-01-01T00:00:00Z'},error:null};},async single(){return {data:{id},error:null};}};}}; }
 beforeEach(()=>{ vi.clearAllMocks(); writes=[];m.user.mockResolvedValue({profile:{id,username:'staff'},permissions:['manage_events','manage_notices']});m.client.mockResolvedValue(db()); });
 describe('official content edits',()=>{
   it('edits past events without changing original publication time or provenance',async()=>{

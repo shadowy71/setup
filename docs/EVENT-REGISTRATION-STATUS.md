@@ -1,0 +1,133 @@
+# Ticket registration and reservation expiry
+
+Tickets are separate from legacy `event_registrations` RSVPs and the RSVP
+capacity trigger. Migration 091 introduced opt-in ticket registration for
+onboarded PCCOE student accounts. Migration 092 adds expiry; migration 093 adds opt-in verified visitor participation and an advisory price preview; these migrations do not change
+legacy RSVP records. External registration defaults off. Owners and Super
+Admins configure tickets; `view_dashboard` and `manage_referrals` expose only
+aggregates, not ticket-holder identities. Ticket records remain private to the
+participant. A zero-payable registration is confirmed; a positive amount remains `pending_payment` until a captured test payment is verified server-side.
+
+## Reservation policy
+
+A paid reservation lasts **15 minutes**, fixed by migration 092. Database
+`clock_timestamp()` starts the clock on insertion, after admission has acquired
+the event settings lock. The caller cannot supply or change the expiry. For
+existing pending rows, the migration backfills `created_at + 15 minutes`;
+those already overdue are treated as expired immediately. Confirmed free
+registrations have no expiry. At `expires_at`, a pending reservation no
+longer holds a ticket place or referral use. Its historical price and referral
+snapshot remain intact; a later registration revalidates the then-current
+price and referral terms. A retry before expiry returns the same active
+registration without resetting its clock. A cancelled or expired registration
+cannot be reactivated; a new registration requires available capacity and
+referral use. The UI countdown uses browser time and is informational only.
+
+Registration, cancellation and capacity/settings updates acquire the event's
+settings row before updating its overdue pending rows; referral configuration
+is locked only after the event lock in registration. This serializes admission,
+expiry, cancellation and the referral-use count for each event. There is no
+counter to decrement: capacity and referral uses are counts of active rows.
+Conditional status transitions are idempotent. If a registration attempt fails,
+its cleanup rolls back too; a later valid attempt will reprocess overdue rows
+under the lock. Dashboard and referral aggregates treat overdue pending rows
+as expired even before their status has been materialized. Audit entries record
+event, number expired, processing time and whether expiry was on-demand or by
+batch, without participant details. On-demand expiry may process all overdue
+rows for one event in one transaction; very large events may require tuning.
+
+`expire_ticket_reservations_batch(limit)` is service-role-only, validates a
+limit of 1–500, locks at most one event per call with `SKIP LOCKED`, and
+updates at most that many overdue rows. It cannot accept ticket IDs or arbitrary
+statuses. A zero return can mean no work **or a busy event skipped by another
+worker**; retry later. No scheduler or HTTP endpoint is configured in this
+phase. Untouched historical rows can stay physically pending until a relevant
+transaction or authorized batch runs, although they do not block admission or
+count in aggregates. Operators must provision, authenticate, monitor and test a
+worker before claiming background cleanup is operational. The existing
+`vercel.json` has daily backup/storage jobs. Vercel Hobby cron is limited to
+once daily with up to 59 minutes scheduling imprecision; a frequent schedule
+would fail deployment: https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing
+
+## Razorpay test-mode payments (migration 095)
+
+Configure server-only `RAZORPAY_TEST_KEY_ID` (must start `rzp_test_`),
+`RAZORPAY_TEST_KEY_SECRET`, `RAZORPAY_TEST_WEBHOOK_SECRET`, and the existing
+`SUPABASE_SECRET_KEY` for the service-only payment RPCs. The test key ID is
+sent to Checkout; neither secret is sent to the browser. Configure a **Test
+mode** webhook at `/api/payments/razorpay/webhook` for `payment.authorized`,
+`payment.captured`, `payment.failed` and `order.paid`, and enable automatic
+capture in Razorpay Test mode. A public HTTPS endpoint is required for actual
+webhook delivery. Live keys are rejected. Never use this setup for live money.
+
+An authenticated owner starts payment for their own unexpired pending ticket.
+The server reserves one attempt per registration, derives INR amount from the
+stored ticket, and creates one Razorpay order with a unique receipt. If order
+creation or binding has an ambiguous timeout, retries **do not create another
+order**: the attempt stays `creating` and the organizer must reconcile the
+receipt/order in the test dashboard and database through an authorized operator.
+This is fail-closed; there is no automated repair UI. Checkout callback
+verification uses the stored order ID and API secret for HMAC, then fetches the
+payment from Razorpay. Webhooks are HMAC-verified against raw bytes, and the
+server fetches authoritative provider payment data before invoking the same
+service-only database RPC. Event IDs are deduplicated transactionally. Captured
+amount, currency and order must match; authorization alone cannot confirm.
+
+Confirmation, expiry and cancellation serialize under the event settings lock.
+A captured payment arriving after cancellation/expiry, or with an amount or
+currency mismatch, becomes `refund_required` with a reason and registration
+status. It never reopens capacity or issues a pass. Payment viewers see the
+exceptions; payment managers who also have view access can mark a case reviewed,
+which **does not refund it**. No automatic refund exists. Paid confirmed
+registrations cannot be self-cancelled; contact the organizer for reconciliation.
+The application stores provider identifiers but not full webhook payloads or
+payment-method details. Treat its encrypted backups as sensitive.
+
+A timeout when fetching the provider API or persisting a webhook returns a
+non-success response so Razorpay retries. Existing captures are idempotent and
+later failed/authorized deliveries do not regress a confirmed outcome. Configure
+and test webhook-secret rotation explicitly; this implementation accepts one
+secret at a time, so old retries need the prior secret restored or a reviewed
+rotation procedure. Records are retained; the dashboard lists up to 500.
+
+No real Razorpay test transaction has been run from this workspace: credentials,
+provider reachability and a staging HTTPS webhook must be configured and verified
+before claiming end-to-end operation. Inspect for duplicate orders, verify real
+test captures and callback/webhook retries, and rehearse late-capture handling.
+The feature does not add live payments, automatic refunds, a scheduler or worker.
+
+Official reference: https://razorpay.com/docs/api/orders/create/?preferred-country=IN
+and https://razorpay.com/docs/webhooks/validate-test/.
+
+The price preview is advisory: it uses the current server-side configuration and referral rules, reserves nothing, and registration revalidates everything under the event lock. It does not guarantee availability or price.
+
+External registration uses the existing visitor account and requires Supabase Auth `email_confirmed_at`, completed onboarding and an event owner opt-in; a visitor is not granted a student role. Campus+ uses Google OAuth and does not send verification email itself. Before enabling external registration, verify that the deployment’s Supabase/Google provider actually verifies and confirms addresses, and review rate limits, account recovery and retention. No production services or credentials were configured here. Do not blindly run `supabase db
+push`: previously identified remote migration-history mismatches must first be
+reconciled against the actual remote schema and ledger. No remote migration or
+deployment has been performed.
+
+## Pass and check-in
+
+Pass credentials are created lazily only for confirmed registrations and are
+private bearer secrets. The QR contains only the random credential; authorized
+event staff may scan it or enter the same credential manually. Event settings
+are locked before registration and pass rows, so simultaneous scans are
+serialized and only the first succeeds. Check-in requires `manage_checkin`,
+which is independent of dashboard and RSVP permissions, and successful entries
+are audited. Cancelled passes are rejected. Browser camera scanning uses the
+native BarcodeDetector API; browsers without it must use the manual code.
+
+The pass credential is stored in a private RLS-protected database table (not a
+hash) so the owner can retrieve it again, and is included in the existing
+encrypted backups. Access to database and backup operators can expose valid
+bearer credentials; protect backups and plan rotation before operational use.
+A screenshot of a pass can be used by anyone holding it, and staff should
+compare the displayed attendee name with their entry policy. Printing and
+viewing the pass before cancellation cannot prevent copying, but the server
+always checks its current state.
+
+### Event-specific registration questionnaire (migration 096)
+
+Ticket registration asks for a name, college/organization and optional note, with a review step. These answers are stored on the ticket registration, not written back to the account profile or used to establish eligibility. Participants can edit their own active ticket's answers; the event owner, Super Admins and event-scoped `view_rsvps` grantees can read them in the registrations page. Check-in or payment permission alone does not reveal them. Existing registrations and clients using the original registration RPC can have no answers; the UI offers an edit for existing active tickets. Do not collect sensitive information in the free-text note. The current questions are fixed, not organizer-configurable.
+
+Migration 096 is local only. It must be included in the production reconciliation/compatibility plan, not blindly pushed; the replacement UI depends on its column and RPCs.

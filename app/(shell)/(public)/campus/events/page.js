@@ -103,7 +103,7 @@ export default async function EventsPage({ searchParams }) {
   const today = new Date().toISOString().slice(0, 10);
 
   const canSubmit = viewer ? can(actor, 'submit_events') : false;
-  const canReview = viewer ? can(actor, 'manage_events') || can(actor, 'moderate_all') : false;
+  const canReview = Boolean(viewer?.roles?.includes('super_admin'));
   const current = { view, month: params?.month || '', when: past ? 'past' : 'upcoming', club, category, source };
 
   // Club filter options: signed-in students keep their full visible set; guests
@@ -212,7 +212,7 @@ export default async function EventsPage({ searchParams }) {
       {viewer && canReview && submissions.items.length ? (
         <section aria-label="Events awaiting review" className="flex flex-col gap-2">
           <h2 className="text-sm font-semibold">Awaiting review <Badge>{submissions.items.length}</Badge></h2>
-          <p className="text-2xs text-muted">Student submissions. Publishing keeps them labelled student-organized — never official.</p>
+          <p className="text-2xs text-muted">Only Super Admins can review student submissions. Publishing keeps them labelled student-organized — never official.</p>
           {submissions.items.map((event) => (
             <ContentCard
               key={event.id}

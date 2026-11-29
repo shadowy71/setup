@@ -269,7 +269,7 @@ export default async function ClubManagePage({ params, searchParams }) {
                 action={can(actor, 'submit_events') ? <LinkButton href={ROUTES.eventNew(club.id)} size="sm" tone="accent" icon="plus">Submit event</LinkButton> : null}
               />
               {workspace.unavailable.events ? <Notice tone="warning">Events could not be loaded.</Notice> : null}
-              {!workspace.unavailable.events && !workspace.events.length ? <EmptyState icon="calendar" title="No club events" description="Submit an event for review. Community submissions remain non-official drafts until staff publish them." /> : null}
+              {!workspace.unavailable.events && !workspace.events.length ? <EmptyState icon="calendar" title="No club events" description="Submit an event for review. Community submissions remain non-official drafts until a Super Admin publishes them." /> : null}
               {workspace.events.map((event) => (
                 <ContentCard key={event.id} href={ROUTES.event(event.id)} title={event.title} description={event.description} icon="calendar" official={event.is_official} badges={[{ label: event.status, tone: event.status === 'published' ? 'success' : 'warning' }, { label: formatDate(event.starts_on), tone: 'neutral' }]} meta={[event.location, event.organizer]} />
               ))}

@@ -3,7 +3,7 @@
 /**
  * Review controls for student event submissions.
  *
- * Staff publish (provenance stays community) or decline; the submitter can
+ * Super Admins publish (provenance stays community) or decline; the submitter can
  * withdraw their own draft. Every path re-checks server-side through RLS.
  */
 

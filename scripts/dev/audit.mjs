@@ -107,7 +107,7 @@ async function auditRls(client) {
 
   // Internal bookkeeping tables are intentionally deny-all for clients: they are
   // reached only through SECURITY DEFINER functions.
-  const denyAllByDesign = new Set(['rate_limits', 'storage_accounts', 'storage_files', 'event_rsvp_capacity', 'class_reminder_queue']);
+  const denyAllByDesign = new Set(['rate_limits', 'storage_accounts', 'storage_files', 'event_rsvp_capacity', 'class_reminder_queue', 'event_ticket_passes', 'event_payment_attempts', 'event_payment_records', 'event_payment_webhooks']);
   const noPolicies = tables.filter((t) => !byTable.has(t.name) && !denyAllByDesign.has(t.name));
   const unexpectedDenyAll = tables.filter((t) => !byTable.has(t.name) && denyAllByDesign.has(t.name));
   if (noPolicies.length) {
@@ -129,6 +129,28 @@ async function auditRls(client) {
   `)).rows;
   if (ledgerAccess.length) fail('RLS', 'Storage ledger is private', ledgerAccess.map((t) => t.name).join(', '), 'Revoke client privileges and policies.');
   else pass('RLS', 'Storage ledger is private', 'No client table grants or policies');
+
+  // Pass credentials are bearer secrets: RPC-only, never table-readable by API roles.
+  const passAccess = (await client.query(`
+    select c.relname as name from pg_class c join pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='public' and c.relname='event_ticket_passes'
+      and (not c.relrowsecurity or exists (select 1 from pg_policies p where p.schemaname='public' and p.tablename=c.relname)
+        or has_table_privilege('anon',c.oid,'select,insert,update,delete')
+        or has_table_privilege('authenticated',c.oid,'select,insert,update,delete'))
+  `)).rows;
+  if (passAccess.length) fail('RLS', 'Ticket pass secrets are private', passAccess.map((t) => t.name).join(', '), 'Revoke client privileges and policies.');
+  else pass('RLS', 'Ticket pass secrets are private', 'No client table grants or policies');
+
+  // Provider references and reconciliation records are available only through scoped RPCs.
+  const paymentAccess = (await client.query(`
+    select c.relname as name from pg_class c join pg_namespace n on n.oid=c.relnamespace
+    where n.nspname='public' and c.relname in ('event_payment_attempts','event_payment_records','event_payment_webhooks')
+      and (not c.relrowsecurity or exists (select 1 from pg_policies p where p.schemaname='public' and p.tablename=c.relname)
+        or has_table_privilege('anon',c.oid,'select,insert,update,delete')
+        or has_table_privilege('authenticated',c.oid,'select,insert,update,delete'))
+  `)).rows;
+  if (paymentAccess.length) fail('RLS', 'Payment records are private', paymentAccess.map((t) => t.name).join(', '), 'Revoke client privileges and policies.');
+  else pass('RLS', 'Payment records are private', 'No client table grants or policies');
 
   // RSVP counters must remain private even when an event hides attendees.
   const counterAccess = (await client.query(`
