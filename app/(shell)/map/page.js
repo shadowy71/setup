@@ -10,7 +10,7 @@ import { CampusMapDashboard } from '@/components/map/CampusMapDashboard';
  */
 export default function CampusMapPage() {
   return (
-    <main className="cm-main">
+    <main className="cm-main campus-experience campus-experience--map">
       <header className="cm-head">
         <h1 className="cm-head__title">
           <span className="cm-head__pin" aria-hidden="true">

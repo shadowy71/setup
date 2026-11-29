@@ -118,7 +118,7 @@ export default async function DivisionTimetablePage({ params, searchParams }) {
   const batch = describeBatch(timetable.division);
 
   return (
-    <main className="mt-10">
+    <main className="mt-10 campus-experience campus-experience--timetable-detail">
       <nav aria-label="Breadcrumb" className="text-[0.8125rem]">
         <a href={ROUTES.timetable} className="inline-flex items-center gap-1.5 font-medium text-muted hover:text-ink">
           <Icon name="chevronLeft" size={14} aria-hidden="true" />
