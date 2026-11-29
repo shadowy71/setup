@@ -16,13 +16,15 @@ export default async function EventRegistrations({ params }) {
   const db = await getServerClient();
   const { data: allowed, error: accessError } = await db.rpc('can_view_event_rsvps', { p_event: id });
   if (accessError || !allowed) notFound();
+  const { data: canExport } = await db.rpc('has_event_permission', { p_event: id, p_permission: 'export_registrations' });
+  const { data: tickets, error: ticketsError } = await db.rpc('event_ticket_answers', { p_event: id });
   const { data: canManage } = await db.rpc('has_event_permission', { p_event: id, p_permission: 'manage_rsvps' });
   const { data: event } = await db.from('events').select('id,title,created_by').eq('id', id).maybeSingle();
   if (!event) notFound();
   const isOwner = event.created_by === user.profile.id || user.roles.some((role) => role === 'super_admin' || role?.key === 'super_admin');
   const { data: rows, error } = await db.from('event_registrations')
     .select('id,user_id,status,note,created_at').eq('event_id', id).order('created_at', { ascending: false }).limit(200);
-  const ids = [...new Set((rows || []).map((row) => row.user_id))];
+  const ids = [...new Set([...(rows || []), ...(tickets || [])].map((row) => row.user_id))];
   const { data: profiles, error: profileError } = ids.length
     ? await db.from('public_profiles').select('id,username,display_name').in('id', ids)
     : { data: [], error: null };
@@ -42,6 +44,7 @@ export default async function EventRegistrations({ params }) {
         ]} /> : null}
       </li>)}</ul> : <p className="text-sm text-muted">No RSVPs yet.</p>}
     </Card>}
+    {canExport ? <form method="post" action={`/api/events/${id}/participants/export`}><button type="submit" className="btn btn-secondary">Download participants CSV</button><p className="text-2xs text-muted">Includes ticket registrations and legacy RSVPs as separate rows, including cancelled and expired entries. Contains private answers; handle securely. Maximum 10,000 rows.</p></form> : null}
     <Card className="p-4">
       <h2 className="font-semibold">Ticket registrations</h2>
       <p className="text-2xs text-muted">Questionnaire answers are private to authorized RSVP viewers. Showing up to 200 active tickets.</p>
