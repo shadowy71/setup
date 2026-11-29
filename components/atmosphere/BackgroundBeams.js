@@ -134,8 +134,6 @@ export function BackgroundBeams({ className = '' }) {
                 style={{
                   '--beam-static': freeze(dur, delay),
                   '--beam-trail-opacity': jitter(index),
-                  '--beam-glimmer-dur': `${Math.max(6, Math.round(parseSeconds(dur) * 0.7))}s`,
-                  '--beam-glimmer-delay': `${(parseSeconds(delay) * 0.4).toFixed(2)}s`,
                 }}
               />
             ))}

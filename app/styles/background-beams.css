@@ -41,22 +41,13 @@
   stroke-dasharray: 0.18 0.82;
   stroke-dashoffset: var(--beam-static, 0.6);
   opacity: var(--beam-trail-opacity, 0.8);
-  /* The only motion left in this layer: a slow per-trail opacity breathe
-     (floor at 55% of the trail's tier). Opacity is composited/painted in
-     place — measured to cost the same as the fully static variant
-     (~108 RasterTasks, ~185 Paints per pass), unlike stroke-dashoffset,
-     which re-rasterised the whole slice-scaled, masked SVG every frame. */
-  animation: background-beam-glimmer var(--beam-glimmer-dur, 9s) ease-in-out var(--beam-glimmer-delay, 0s) infinite alternate;
+  /* The opacity glimmer was removed for compositor stability: opacity is
+     not compositable on SVG elements in Chrome, so this re-rasterised the
+     whole slice-scaled, masked SVG every frame — directly under every
+     backdrop-filter glass surface on the page. Same bug report as the
+     room-drift freeze in liquid-glass.css. */
 }
 
-@keyframes background-beam-glimmer {
-  from {
-    opacity: calc(var(--beam-trail-opacity, 0.8) * 0.55);
-  }
-  to {
-    opacity: var(--beam-trail-opacity, 0.8);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .background-beams {

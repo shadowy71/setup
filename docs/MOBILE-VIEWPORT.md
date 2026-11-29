@@ -45,7 +45,7 @@ The native address bar toggles the *visual viewport* on vertical scroll. Three v
 
 - No application-level search bar, no fake browser chrome, no `visualViewport`-based geometry hacks.
 - `viewport` export unchanged (`width=device-width`, `initialScale: 1`, `maximumScale: 5`); the timetable route keeps its deliberate `viewport-fit: cover`.
-- Glass, grain, room drift, beams (static + glimmer), layout widths, dock design, `position: fixed/sticky` contracts, auth, and analytics — untouched.
+- Glass, grain, layout widths, dock design, `position: fixed/sticky` contracts, auth, and analytics — untouched. (Room drift and beam glimmer were later removed in the compositor-stability fix; see the Amendment in docs/SCROLL-ZOOM-INVESTIGATION.md.)
 
 ## Verification
 
