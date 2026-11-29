@@ -135,7 +135,7 @@ export default async function ClubsPage({ searchParams }) {
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="campus-experience campus-experience--clubs flex flex-col gap-4">
       <PageHeader
         title="Clubs"
         eyebrow="Campus life"

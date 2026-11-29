@@ -26,9 +26,10 @@
 @import './styles/attachment.css';
 @import './styles/shell-frame.css';
 @import './styles/background-beams.css';
-/* The Liquid Glass material is the final authority: it must win over the older
-   near-opaque surfaces defined by lumen/aurora, so it is imported last. */
+/* Liquid Glass defines the shared material; the final experience layer then
+   composes that material into route-specific discovery and directory layouts. */
 @import './styles/liquid-glass.css';
+@import './styles/experience-pages.css';
 
 /* ==========================================================================
    Campus+ semantic compatibility roles → Hallmark Lumen

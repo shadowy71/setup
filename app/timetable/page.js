@@ -19,7 +19,7 @@ export default function TimetableIndexPage() {
   const divisions = getDivisionSummaries();
 
   return (
-    <main className="mt-10">
+    <main className="mt-10 campus-experience campus-experience--timetable">
       <header className="max-w-3xl">
         <p className="t-label">First year · {TIMETABLE_SOURCE.semester}</p>
         <h1 className="t-display mt-2">Class timetables</h1>

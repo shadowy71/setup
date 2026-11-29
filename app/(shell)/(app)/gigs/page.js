@@ -87,7 +87,7 @@ export default async function GigsPage({ searchParams }) {
   const newestLabel = view === 'mine' ? 'Your gigs' : 'Latest gigs';
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="campus-experience campus-experience--gigs flex flex-col gap-4">
       <PageHeader
         title="Gigs"
         eyebrow="Student work board"

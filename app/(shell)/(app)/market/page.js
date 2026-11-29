@@ -69,7 +69,7 @@ export default async function MarketPage({ searchParams }) {
   })();
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="campus-experience campus-experience--market flex flex-col gap-4">
       <PageHeader
         title="Market"
         description="Find something useful, give it a new home, and connect with students on campus."
