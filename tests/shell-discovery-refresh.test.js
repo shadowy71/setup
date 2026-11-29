@@ -7,9 +7,10 @@ import { MarketPlaceholder } from '@/components/marketplace/MarketPlaceholder';
 const read = (path) => readFileSync(path, 'utf8');
 
 describe('campus discovery refresh', () => {
-  it('puts browsing before compact club cards without changing club data access', () => {
+  it('renders compact club cards directly in discovery without the duplicate browse directory', () => {
     const page = read('app/(shell)/(app)/explore/page.js');
-    expect(page.indexOf('aria-label="Browse campus"')).toBeLessThan(page.indexOf('<CampusDiscovery clubs='));
+    expect(page).not.toContain('aria-label="Browse campus"');
+    expect(page).toContain('<CampusDiscovery clubs=');
     expect(page).toContain('await requireUser()');
     expect(page).toContain('listPublicClubs');
     expect(read('app/styles/sections.css')).toContain('.explore-clubs-grid .club-card');
