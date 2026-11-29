@@ -23,6 +23,7 @@ export function ActionForm({
   fields = [],
   hidden = {},
   submitLabel = 'Save',
+  compact = false,
   pendingLabel = 'Saving…',
   successMessage = 'Saved.',
   cancelHref = null,
@@ -205,7 +206,7 @@ export function ActionForm({
   };
 
   return (
-    <form ref={formRef} action={submit} className="card flex flex-col gap-4 p-4 sm:p-5">
+    <form ref={formRef} action={submit} className={compact ? 'flex flex-col items-start gap-2' : 'card flex flex-col gap-4 p-4 sm:p-5'}>
       {encTypeNote ? <p className="text-2xs text-muted">{encTypeNote}</p> : null}
       {intro ? <div className="text-[0.8125rem] leading-relaxed text-muted">{intro}</div> : null}
       {fields.map(renderField)}
@@ -229,8 +230,8 @@ export function ActionForm({
         <DraftAttachments scope={attachmentScope} imagesOnly={!housingAttachments && !rideAttachments && !teamAttachments && !projectAttachments && !gigAttachments && !achievementAttachments && !noticeAttachments && !eventAttachments && (!spaceAttachments || spaceImagesOnly)} items={images} setItems={setImages} disabled={pending || Boolean(draftId) || Boolean(recovery) || checking} busy={uploading} postId={draftId} submit={<Button type="submit" tone="accent" loading={pending || uploading} disabled={Boolean(recovery) || checking}>{uploading ? 'Uploading…' : pending ? pendingLabel : submitLabel}</Button>}>
           {cancelHref ? <LinkButton href={cancelHref} variant="ghost" size="md">{cancelLabel}</LinkButton> : null}
         </DraftAttachments>
-      </> : <div className="flex flex-wrap items-center gap-2 border-t border-line pt-4">
-        <Button type="submit" tone="accent" loading={pending}>{pending ? pendingLabel : submitLabel}</Button>
+      </> : <div className={compact ? 'flex flex-wrap items-center gap-2' : 'flex flex-wrap items-center gap-2 border-t border-line pt-4'}>
+        <Button type="submit" tone="accent" size={compact ? 'sm' : 'md'} variant={compact ? 'secondary' : 'primary'} loading={pending}>{pending ? pendingLabel : submitLabel}</Button>
         {cancelHref ? <LinkButton href={cancelHref} variant="ghost" size="md">{cancelLabel}</LinkButton> : null}
       </div>}
     </form>

@@ -11,7 +11,7 @@ beforeEach(()=>{vi.clearAllMocks();m.user.mockResolvedValue({profile:{id:event}}
 describe('ticket actions',()=>{
   it('only forwards event and normalized code, never client price or status',async()=>{
     expect((await registerEventTicket(form({event_id:event,referral:' Save15 ',name:' Demo ',college:' PCCOE ',note:' hello ',price:'0',status:'confirmed'}))).ok).toBe(true);
-    expect(rpc).toHaveBeenCalledWith('register_event_ticket_with_answers',{p_event:event,p_referral:'SAVE15',p_name:'Demo',p_college:'PCCOE',p_note:'hello'});
+    expect(rpc).toHaveBeenCalledWith('register_event_ticket_questionnaire',{p_event:event,p_referral:'SAVE15',p_name:'Demo',p_college:'PCCOE',p_note:'hello',p_answers:{}});
   });
   it('refuses invalid code and propagates denied registration',async()=>{
     expect((await registerEventTicket(form({event_id:event,referral:'bad!'}))).ok).toBe(false);expect(rpc).not.toHaveBeenCalled();
@@ -19,7 +19,7 @@ describe('ticket actions',()=>{
   });
   it('validates and updates only event-specific answers',async()=>{
     expect((await updateTicketAnswers(form({event_id:event,ticket_id:ticket,name:'Jane',college:'PCCOE',note:'Hi'}))).ok).toBe(true);
-    expect(rpc).toHaveBeenCalledWith('update_event_ticket_answers',{p_ticket:ticket,p_name:'Jane',p_college:'PCCOE',p_note:'Hi'});
+    expect(rpc).toHaveBeenCalledWith('update_event_questionnaire',{p_ticket:ticket,p_name:'Jane',p_college:'PCCOE',p_note:'Hi',p_answers:{}});
     rpc.mockClear(); expect((await updateTicketAnswers(form({event_id:event,ticket_id:ticket,name:' ',college:'PCCOE'}))).ok).toBe(false); expect(rpc).not.toHaveBeenCalled();
   });
   it('uses only the ticket identifier for the authorized cancellation RPC',async()=>{
@@ -29,6 +29,17 @@ describe('ticket actions',()=>{
   it('requires explicit timezone and whole-number price for settings',async()=>{
     expect((await saveTicketSettings(form({event_id:event,price_paise:'10.5'}))).ok).toBe(false);
     expect((await saveTicketSettings(form({event_id:event,price_paise:'0',deadline:'2028-01-01T10:00'}))).ok).toBe(false);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe('custom questionnaire forwarding', () => {
+  it('validates JSON and sends answers to the database for authoritative validation', async () => {
+    const answers = { q_12345678: 'Computer' };
+    expect((await registerEventTicket(form({ event_id: event, name: 'Demo', college: 'PCCOE', custom_answers: JSON.stringify(answers) }))).ok).toBe(true);
+    expect(rpc).toHaveBeenCalledWith('register_event_ticket_questionnaire', expect.objectContaining({ p_answers: answers }));
+    rpc.mockClear();
+    expect((await registerEventTicket(form({ event_id: event, name: 'Demo', college: 'PCCOE', custom_answers: '[]' }))).ok).toBe(false);
     expect(rpc).not.toHaveBeenCalled();
   });
 });

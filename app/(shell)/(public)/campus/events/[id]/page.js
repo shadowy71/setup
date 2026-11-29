@@ -117,8 +117,8 @@ export default async function EventPage({ params, searchParams }) {
   if (viewer && supabase) {
     const [ownRsvp, settingsResult, ticketResult] = await Promise.all([
       getEventRsvp(supabase, event.id, viewer.profile.id),
-      supabase.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,allow_external').eq('event_id', event.id).maybeSingle(),
-      supabase.from('ticket_registrations').select('id,status,expires_at,original_price_paise,discount_paise,final_price_paise,registration_answers').eq('event_id', event.id).eq('user_id', viewer.profile.id).in('status', ['confirmed', 'pending_payment', 'expired']).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+      supabase.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,allow_external,custom_questions').eq('event_id', event.id).maybeSingle(),
+      supabase.from('ticket_registrations').select('id,status,expires_at,original_price_paise,discount_paise,final_price_paise,registration_answers,custom_answers').eq('event_id', event.id).eq('user_id', viewer.profile.id).in('status', ['confirmed', 'pending_payment', 'expired']).order('created_at', { ascending: false }).limit(1).maybeSingle(),
     ]);
     rsvp = ownRsvp; ticketSettings = settingsResult.data; ticket = ticketResult.data;
     ticketUnavailable = Boolean(settingsResult.error || ticketResult.error);
@@ -212,7 +212,7 @@ export default async function EventPage({ params, searchParams }) {
       </Card>
 
       {canManageReferrals ? <Link href={`/campus/events/${id}/referrals`} className="text-sm font-semibold underline">Manage referral codes</Link> : null}
-      {canCheckIn ? <Link href={`/campus/events/${id}/check-in`} className="text-sm font-semibold underline">Check in tickets</Link> : null}
+      {canCheckIn ? <a href={`/campus/events/${id}/check-in`} className="text-sm font-semibold underline">Check in tickets</a> : null}
       {canViewPayments ? <Link href={`/campus/events/${id}/payments`} className="text-sm font-semibold underline">View payments</Link> : null}
       {canViewDashboard ? <Link href={`/campus/events/${id}/dashboard`} className="text-sm font-semibold underline">Event dashboard</Link> : null}
       {canEditEvent ? <Link href={`/campus/events/${id}/edit`} className="text-sm font-semibold underline">Edit event / team access</Link> : null}

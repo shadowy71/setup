@@ -45,6 +45,10 @@ const nextConfig = {
     }
     return [
       { source: '/:path*', headers },
+      // The event check-in scanner needs the camera in the top-level app only.
+      // Other routes keep the default camera denial; microphone and location
+      // remain disabled everywhere. Authorization is enforced by the page/RPC.
+      { source: '/campus/events/:id/check-in', headers: [{ key: 'Permissions-Policy', value: 'camera=(self), microphone=(), geolocation=()' }] },
       // Reinforce the private dashboard's noindex even on its guest redirect.
       { source: '/home', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       // A service worker may only control paths at or above its own directory

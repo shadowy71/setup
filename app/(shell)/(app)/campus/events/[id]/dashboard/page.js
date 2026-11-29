@@ -39,7 +39,7 @@ export default async function EventDashboard({ params, searchParams }) {
     </Card>
     <Card className="flex flex-col gap-2 p-4">
       {payments.data && !payments.error ? <Link className="underline" href={`/campus/events/${id}/payments`}>View payments</Link> : null}
-      {checkin.data && !checkin.error ? <Link className="underline" href={`/campus/events/${id}/check-in`}>Check in tickets</Link> : null}
+      {checkin.data && !checkin.error ? <a className="underline" href={`/campus/events/${id}/check-in`}>Check in tickets</a> : null}
       {edit.data && !edit.error ? <Link className="underline" href={`/campus/events/${id}/edit`}>Edit event</Link> : null}
       {rsvps.data && !rsvps.error ? <Link className="underline" href={`/campus/events/${id}/registrations`}>View RSVPs and participants</Link> : null}
       {referrals.data && !referrals.error ? <Link className="underline" href={`/campus/events/${id}/referrals`}>Manage referral codes</Link> : null}

@@ -152,3 +152,21 @@ CSV fields are escaped and spreadsheet formula prefixes neutralized; downloaded
 files remain sensitive and must be handled accordingly. The application change
 requires migration 097; reconcile migration history and verify recoverable
 backups before planning a production rollout. Do not blindly replay migrations.
+
+## Event-specific custom questions (migration 098)
+
+Event owners and Super Admins may add up to 20 questions alongside the existing
+name, college and note: short text, paragraph, single choice, multiple choice or
+dropdown. Presets are editable; questions can be required, and text answers have
+configurable length limits. Forms lock permanently after the first ticket
+registration, including cancelled and expired registrations. Changing the form
+and registration serialize on the ticket-settings row. A deferred database guard
+prevents older registration RPCs from bypassing required questions; the new
+wrapper saves the ticket and answers in one transaction. Participants can edit
+answers for their own active tickets. Authorized RSVP viewers can see answers;
+exports require both RSVP viewing and export grants and include question labels.
+Avoid collecting sensitive information.
+
+Migration 098 must be applied before this application version: the UI queries
+its columns and calls its RPCs. The production migration history remains
+unreconciled and backups unverified; do not blindly push or replay migrations.

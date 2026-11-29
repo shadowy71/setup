@@ -210,7 +210,7 @@ reject when the header is absent.
 
 `next.config.mjs:35-45` sends `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: strict-origin-when-cross-origin`,
-`Permissions-Policy: camera=(), microphone=(), geolocation=()`, and
+`Permissions-Policy: camera=(), microphone=(), geolocation=()` (except the event check-in page, which allows `camera=(self)`), and
 `X-Frame-Options: DENY` in production only. There is **no** `Content-Security-Policy`.
 
 Exploitability is low: there is no `dangerouslySetInnerHTML` anywhere, React

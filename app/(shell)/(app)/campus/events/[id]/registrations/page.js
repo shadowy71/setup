@@ -17,7 +17,12 @@ export default async function EventRegistrations({ params }) {
   const { data: allowed, error: accessError } = await db.rpc('can_view_event_rsvps', { p_event: id });
   if (accessError || !allowed) notFound();
   const { data: canExport } = await db.rpc('has_event_permission', { p_event: id, p_permission: 'export_registrations' });
-  const { data: tickets, error: ticketsError } = await db.rpc('event_ticket_answers', { p_event: id });
+  const [{ data: tickets, error: ticketsError }, { data: extraAnswers, error: extraError }, { data: questionSettings, error: questionError }] = await Promise.all([
+    db.rpc('event_ticket_answers', { p_event: id }),
+    db.rpc('event_ticket_custom_answers', { p_event: id }),
+    db.from('event_ticket_settings').select('custom_questions').eq('event_id', id).maybeSingle(),
+  ]);
+  const extras = new Map((extraAnswers || []).map((row) => [row.ticket_id, row.custom_answers]));
   const { data: canManage } = await db.rpc('has_event_permission', { p_event: id, p_permission: 'manage_rsvps' });
   const { data: event } = await db.from('events').select('id,title,created_by').eq('id', id).maybeSingle();
   if (!event) notFound();
@@ -48,7 +53,7 @@ export default async function EventRegistrations({ params }) {
     <Card className="p-4">
       <h2 className="font-semibold">Ticket registrations</h2>
       <p className="text-2xs text-muted">Questionnaire answers are private to authorized RSVP viewers. Showing up to 200 active tickets.</p>
-      {ticketsError ? <Notice tone="warning">Ticket registrations could not be loaded.</Notice> : tickets?.length ? <ul className="mt-3 flex flex-col gap-3">{tickets.map((ticket) => <li key={ticket.ticket_id} className="text-sm"><strong>{ticket.registration_answers?.name || names.get(ticket.user_id)?.display_name || names.get(ticket.user_id)?.username || 'Unavailable profile'}</strong> · {ticket.status.replaceAll('_', ' ')}<p className="text-muted">Campus+ account: @{names.get(ticket.user_id)?.username || 'unavailable'}</p>{ticket.registration_answers ? <><p>{ticket.registration_answers.college}</p>{ticket.registration_answers.note ? <p className="whitespace-pre-wrap">{ticket.registration_answers.note}</p> : null}</> : <p className="text-muted">No questionnaire answers provided.</p>}<p className="text-2xs text-muted">{new Date(ticket.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</p></li>)}</ul> : <p className="text-sm text-muted">No active ticket registrations yet.</p>}
+      {ticketsError || extraError || questionError ? <Notice tone="warning">Ticket registrations could not be loaded.</Notice> : tickets?.length ? <ul className="mt-3 flex flex-col gap-3">{tickets.map((ticket) => <li key={ticket.ticket_id} className="text-sm"><strong>{ticket.registration_answers?.name || names.get(ticket.user_id)?.display_name || names.get(ticket.user_id)?.username || 'Unavailable profile'}</strong> · {ticket.status.replaceAll('_', ' ')}<p className="text-muted">Campus+ account: @{names.get(ticket.user_id)?.username || 'unavailable'}</p>{ticket.registration_answers ? <><p>{ticket.registration_answers.college}</p>{ticket.registration_answers.note ? <p className="whitespace-pre-wrap">{ticket.registration_answers.note}</p> : null}</> : <p className="text-muted">No questionnaire answers provided.</p>}{(questionSettings?.custom_questions || []).map((q) => <p key={q.id} className="whitespace-pre-wrap"><strong>{q.label}: </strong>{Array.isArray(extras.get(ticket.ticket_id)?.[q.id]) ? extras.get(ticket.ticket_id)[q.id].join(', ') || 'Not answered' : extras.get(ticket.ticket_id)?.[q.id] || 'Not answered'}</p>)}<p className="text-2xs text-muted">{new Date(ticket.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</p></li>)}</ul> : <p className="text-sm text-muted">No active ticket registrations yet.</p>}
     </Card>
     {isOwner ? <Link href={`/campus/events/${id}/edit`} className="text-sm underline">Manage event access</Link> : null}
     <Link href={`/campus/events/${id}`} className="text-sm underline">Back to event</Link>

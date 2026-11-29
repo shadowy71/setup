@@ -7,6 +7,7 @@ import { PageHeader, Notice } from '@/components/ui';
 import { ActionForm } from '@/components/forms/ActionForm';
 import { saveEvent, saveEventDetails } from '@/lib/actions/campus';
 import { EventAccess } from '@/components/events/EventAccess';
+import { EventQuestionsEditor } from '@/components/events/EventQuestionsEditor';
 import { saveTicketSettings, saveExternalTicketEligibility } from '@/lib/actions/event-tickets';
 import { Card } from '@/components/ui';
 export const metadata = { title: 'Edit event' };
@@ -19,7 +20,8 @@ export default async function EditEvent({ params }) {
   const { data: event, error } = await db.from('events').select('id,title,description,starts_on,ends_on,start_time,end_time,location,organizer,registration_info,registration_url,club_id,capacity,category,show_attendees,status,is_official,created_by').eq('id', id).maybeSingle();
   if (error || !event) notFound();
   const isOwner = event.created_by === user.profile.id || user.roles.includes('super_admin');
-  const { data: ticketSettings, error: ticketSettingsError } = isOwner ? await db.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,allow_external').eq('event_id', id).maybeSingle() : { data: null, error: null };
+  const { data: ticketSettings, error: ticketSettingsError } = isOwner ? await db.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,allow_external,custom_questions').eq('event_id', id).maybeSingle() : { data: null, error: null };
+  const questionLock = isOwner && ticketSettings ? await db.rpc('event_questions_locked', { p_event: id }) : { data: null, error: null };
   return <div className="flex flex-col gap-4">
     <PageHeader title="Edit event" back={{ href: `/campus/events/${id}`, label: 'Event' }} />
     {!event.is_official ? <Notice tone="neutral">This is a student-organized event. Editing it does not make it official.</Notice> : null}
@@ -52,6 +54,7 @@ export default async function EditEvent({ params }) {
         { name: 'allow_external', label: 'Allow verified external visitor accounts', type: 'checkbox', defaultChecked: ticketSettings?.allow_external ?? false },
       ]} /> : null}
     </Card> : null}
+    {isOwner ? <EventQuestionsEditor eventId={id} initialQuestions={ticketSettings?.custom_questions || []} locked={Boolean(questionLock.data)} unavailable={Boolean(ticketSettingsError || questionLock.error || !ticketSettings)} /> : null}
     {isOwner ? <EventAccess db={db} eventId={id} /> : null}
   </div>;
 }
