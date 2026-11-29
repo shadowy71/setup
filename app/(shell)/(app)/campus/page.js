@@ -57,7 +57,7 @@ export default async function CampusPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="campus-experience campus-experience--campus flex flex-col gap-4">
       <PageHeader
         title="Campus"
         description="Notices, events, clubs and the everyday information you need on campus."
