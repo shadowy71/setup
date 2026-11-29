@@ -170,3 +170,16 @@ Avoid collecting sensitive information.
 Migration 098 must be applied before this application version: the UI queries
 its columns and calls its RPCs. The production migration history remains
 unreconciled and backups unverified; do not blindly push or replay migrations.
+
+## College-specific pricing (migration 099)
+
+Organizers can set a PCCOE price and an optional separate verified visitor price.
+A blank visitor price falls back to the PCCOE price, preserving existing events;
+either price may be zero. External eligibility remains separately opt-in.
+The database derives the category from the verified account, never the entered
+college answer; coupon minimums and discounts use that category's base price.
+Registration snapshots remain unchanged if the organizer later changes prices.
+Migration 099 is required before the application code that uses these settings.
+Migration 099 SQL was applied directly to production and its local version
+recorded in migration history on 2026-11-29; older history remains unreconciled.
+Production end-to-end pricing has not been tested.

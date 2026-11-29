@@ -39,7 +39,7 @@ export function Sidebar({ user = null, unreadNotifications = 0, canModerate = fa
   const primary = primaryNavigation(timetableHref);
 
   // One pass over every destination decides which single row is current. A
-  // nested route (`/gigs/abc`, `/clubs/abc`) lights its own section and nothing
+  // nested route (`/campus/events/abc`, `/clubs/abc`) lights its own section and nothing
   // else; if two rows ever matched, the more specific one wins.
   const current = resolveActiveHref(pathname, [
     ...primary.map((item) => item.href),

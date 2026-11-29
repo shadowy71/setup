@@ -2,6 +2,16 @@
 
 **Status: NO-GO — planning only.** Evidence snapshot 2026-11-29 UTC; revalidate immediately before any later change. No production writes, history repairs, deployment or configuration changes were made in this planning task. This plan is not authorization to execute them. Remote project `eooysgxgvhbgohdmomji` was matched to Vercel production's public Supabase URL. Production deployment `dpl_D5DgQ6NCVKQ5JzrziF2MtSXPdgH` references Git commit `bb2d29aefacb9853804f15c161022e8d533020e5`, whose source was fetched read-only. The local worktree contains unpublished changes; it is not that deployment.
 
+## Subsequent history update (2026-11-29)
+
+After this planning snapshot, migration SQL 097, 098 and 099 was applied directly
+to production and verified; their local versions `20261129000012`,
+`20261129000013` and `20261129000014` were recorded in
+`supabase_migrations.schema_migrations` with names and no stored statements.
+The matrix below is historical and predates those changes. Earlier version and
+schema drift remains unresolved; do not blindly push, replay, or mark earlier
+migrations.
+
 ## 1. Migration reconciliation matrix
 
 **Reading the matrix:** Local is the exact filename/version shown; each exists in this checkout but **none of those versions is in the remote history**. Remote is the *possible association* by name/number, not an exact version match; `—` means no associated history row. `L` is MD5 of local file bytes; `R` is MD5 of the remote history's stored single statement. These hashes are change fingerprints, not security guarantees. Names of remote entries constitute filenames synthesized as `<version>_<name>.sql`; the remote history does not retain an original filename. Effect is a compact area/operation label, not a claim to exhaustively list every DDL, policy, grant or data transformation: the exact local file and stored remote statement are authoritative. `marker` is an observed catalog object from the November 22 audit, not proof of all effects, their definitions or historic data updates. `unknown` means not independently established. All rows: **safe to mark local applied? NO, not proven**; **forward reconciliation? assess after comparison; unknown**, not automatic replay or automatic need. Even identical SQL can have been superseded or have data effects not proven. 083 has a known missing column comment; a forward fix is required only if the desired final metadata is approved. Rows 086–095 are unrecorded and need implementation, but original files may need a reviewed forward-only replacement/staged rollout rather than automatic replay. See §4 for the history constraints.
