@@ -79,7 +79,7 @@
   outline-offset: 2px;
 }
 
-/* Explore: prominent, usable search first; directory becomes an editorial grid. */
+/* Explore: prominent, usable search first. */
 .discover-search {
   position: relative;
   display: grid;
@@ -97,18 +97,6 @@
 .discover-search input::placeholder { color: var(--color-muted); }
 .discover-search__submit { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .5rem; padding: 0 1.05rem; border-radius: 14px; white-space: nowrap; }
 .discover-search__hint { grid-column: 2 / 4; margin-top: -.55rem; color: var(--color-muted); font-size: .68rem; letter-spacing: .04em; }
-.campus-experience--explore section[aria-label='Browse campus'] > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
-.campus-experience--explore section[aria-label='Browse campus'] > div > a {
-  min-height: 6rem;
-  align-items: flex-start;
-  padding: 1rem;
-  border-radius: 17px;
-  background: linear-gradient(145deg, var(--color-paper-2), color-mix(in oklab, var(--color-paper-3) 78%, var(--color-accent)));
-  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
-}
-.campus-experience--explore section[aria-label='Browse campus'] > div > a:nth-child(3n + 1) { background: linear-gradient(145deg, color-mix(in oklab, var(--color-accent) 10%, var(--color-paper-2)), var(--color-paper-2) 72%); }
-.campus-experience--explore section[aria-label='Browse campus'] > div > a:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--color-accent) 42%, var(--color-rule)); box-shadow: 0 14px 25px -21px color-mix(in oklab, var(--color-accent) 70%, var(--color-ink)); }
-.campus-experience--explore section[aria-label='Browse campus'] > div > a > span:first-child { width: 2.65rem; height: 2.65rem; border-radius: 14px; color: var(--color-accent-text); background: color-mix(in oklab, var(--color-accent) 12%, var(--color-paper-2)); }
 
 /* Clubs and communities: directory cards breathe; community list gains columns. */
 .campus-experience--clubs > section[aria-label='Club discovery filters'] { padding: 1rem; border-radius: 19px; }
@@ -160,9 +148,6 @@
 .campus-experience--map .cm-head { position: relative; padding: 1rem 1.25rem 1.15rem; border: 1px solid color-mix(in oklab, var(--color-accent) 26%, var(--color-rule)); border-radius: 22px; background: radial-gradient(ellipse at 85% 0%, color-mix(in oklab, var(--color-accent) 19%, transparent), transparent 48%), linear-gradient(135deg, var(--color-paper-2), color-mix(in oklab, var(--color-paper-3) 76%, var(--color-accent))); }
 .campus-experience--map .cm-head__sub { max-width: 42rem; }
 
-@media (min-width: 900px) {
-  .campus-experience--explore section[aria-label='Browse campus'] > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 @media (max-width: 640px) {
   .campus-experience:not(.campus-experience--map) .page-head { padding: 1.1rem; border-radius: 19px; }
   .discover-search { grid-template-columns: auto minmax(0, 1fr); gap: .45rem .7rem; padding: .6rem; border-radius: 17px; }

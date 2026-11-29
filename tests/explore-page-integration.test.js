@@ -21,7 +21,7 @@ describe('existing Explore page integration', () => {
     mocks.listEvents.mockResolvedValue({ items: [], unavailable: false });
     mocks.hosts.mockResolvedValue({ items: [], unavailable: false });
   });
-  it('retains auth, search, browse and trending while loading bounded public sections', async () => {
+  it('retains auth, search and trending while loading bounded public sections without the extra browse directory', async () => {
     const html = renderToStaticMarkup(await ExplorePage({ searchParams: Promise.resolve({}) }));
     expect(mocks.requireUser).toHaveBeenCalledOnce();
     expect(mocks.listClubs).toHaveBeenCalledWith({ order: 'name', limit: 30 });
@@ -29,8 +29,10 @@ describe('existing Explore page integration', () => {
     expect(mocks.listEvents).toHaveBeenCalledWith({ limit: 30, upcoming: true });
     expect(mocks.rpc).toHaveBeenCalledWith('trending_posts', expect.any(Object));
     expect(mocks.searchProps).toHaveLength(0);
-    expect(html).toContain('Use the search in the header');
-    for (const text of ['more happening on campus', 'Clubs worth exploring', 'Recruitment information', 'Upcoming campus events', 'Trending now', 'Browse']) expect(html).toContain(text);
+    expect(html).toContain('Search across clubs, events, projects, opportunities and shared interests.');
+    for (const text of ['more happening on campus', 'Clubs worth exploring', 'Recruitment information', 'Upcoming campus events', 'Trending now']) expect(html).toContain(text);
+    expect(html).not.toContain('aria-label="Browse campus"');
+    expect(html).not.toContain('Every module has its own page.');
     expect(html).toContain('href="/clubs"');
   });
   it('keeps the existing scoped search mode without fetching browse collections', async () => {
