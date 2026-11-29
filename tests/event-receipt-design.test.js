@@ -20,9 +20,9 @@ describe('event pass and fee design', () => {
   });
   it('puts the fee inside registration after the fields and before the action buttons', () => {
     const form = readFileSync('components/events/TicketRegistrationForm.js', 'utf8');
-    expect(form.indexOf('<TicketPriceCard')).toBeGreaterThan(form.indexOf('ticket-referral-'));
-    expect(form.indexOf('<TicketPriceCard')).toBeLessThan(form.indexOf('<Button type="submit"'));
-    expect(form).toContain('preview.final_price_paise');
+    expect(form.indexOf('<TicketPriceBreakdown')).toBeGreaterThan(form.indexOf('ticket-referral-'));
+    expect(form.indexOf('<TicketPriceBreakdown')).toBeLessThan(form.indexOf('<Button type="submit"'));
+    expect(form).toContain('preview?.final_price_paise');
   });
   it('preserves a centered holographic confirmed pass, print button, QR and motion fallback', () => {
     const markup = renderToStaticMarkup(createElement(EventPassPrinter, null, createElement('div', null, 'Confirmed pass'))); expect(markup).toContain('Print or save pass'); expect(markup).toContain('Confirmed pass'); expect(markup).toContain('Replay ticket printing animation');

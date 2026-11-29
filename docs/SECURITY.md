@@ -223,7 +223,7 @@ connection. The rules are:
 
 `next.config.mjs` sets `X-Content-Type-Options: nosniff`,
 `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` and
-`Permissions-Policy: camera=(), microphone=(), geolocation=()` on every path.
+`Permissions-Policy: camera=(), microphone=(), geolocation=()` by default. The event check-in document allows `camera=(self)` for its authorized QR scanner; microphone and geolocation remain disabled. Browser permission is still required. Entry links use document navigation because permissions policies persist across client-side navigations; until the next full navigation the loaded document’s policy remains in effect.
 
 ## 9. Pre-deployment checklist
 
