@@ -817,7 +817,6 @@ export default async function AdminPage({ searchParams }) {
               { name: 'capacity', label: 'Capacity', type: 'number', min: 1, max: 100000 },
               { name: 'registration_info', label: 'Registration details', type: 'textarea', maxLength: 500 },
               { name: 'registration_url', label: 'Registration link', placeholder: 'https://…' },
-              { name: 'show_attendees', label: 'Show the attendee list to students', type: 'checkbox', defaultChecked: true },
               {
                 name: 'status',
                 label: 'Status',

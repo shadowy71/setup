@@ -24,12 +24,15 @@ it('uses scoped space management rather than creator identity',async()=>{
   expect(rpc).toHaveBeenCalledWith('can_manage_space',{p_space:id});
   rpc.mockResolvedValue({error:{}});expect((await visibleSpace(id)).canManage).toBe(false);
 });
-it('allows submitter or club manager on drafts but not creator after publication',async()=>{
-  const record={id,status:'draft',created_by:'owner',is_official:false,club_id:null};
-  getServerClient.mockResolvedValue(db(record));expect((await visibleEvent(id)).canManage).toBe(true);
-  record.status='published';expect((await visibleEvent(id)).canManage).toBe(false);
-  record.status='draft';record.created_by='other';record.club_id=id;
-  getServerClient.mockResolvedValue(db(record,vi.fn().mockResolvedValue({data:true})));expect((await visibleEvent(id)).canManage).toBe(true);
+it('limits event attachment edits to the event-scoped edit permission',async()=>{
+  const record={id,status:'published',created_by:'other',is_official:false,club_id:id};
+  const rpc=vi.fn().mockResolvedValue({data:false});
+  getServerClient.mockResolvedValue(db(record,rpc));
+  getActiveUser.mockResolvedValue({...user,permissions:['manage_events']});
+  expect((await visibleEvent(id)).canManage).toBe(false);
+  expect(rpc).toHaveBeenCalledWith('has_event_permission',{p_event:id,p_permission:'edit_event'});
+  rpc.mockResolvedValue({data:true});expect((await visibleEvent(id)).canManage).toBe(true);
+  rpc.mockResolvedValue({error:{}});expect((await visibleEvent(id)).canManage).toBe(false);
 });
 it('limits notice edits to manage_notices permission',async()=>{
   getServerClient.mockResolvedValue(db({id,status:'published'}));expect((await visibleNotice(id)).canManage).toBe(false);
