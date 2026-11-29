@@ -30,7 +30,7 @@ export default async function EventDashboard({ params, searchParams }) {
   const active = (counts.get('confirmed') || 0) + (counts.get('pending_payment') || 0);
   return <div className="flex flex-col gap-4">
     <PageHeader title="Event dashboard" description={event.data.title} back={{ href: `/campus/events/${id}`, label: 'Event' }} />
-    <Notice tone="neutral">Dashboard access alone does not grant access to participant information. Participant exports are not available yet. Payment details require a separate grant. Ticket registrations are separate from RSVPs.</Notice>
+    <Notice tone="neutral">Dashboard access alone does not grant access to participant information. Participant exports require both RSVP viewing and export permissions. Payment details require a separate grant. Ticket registrations are separate from RSVPs.</Notice>
     <Card className="flex flex-col gap-2 p-4">
       <h2 className="font-semibold">Ticket registration counts</h2>
       {(settings.error || summary.error) ? <p className="text-sm text-muted">Ticket capacity unavailable.</p> : settings.data ? <p className="text-sm text-muted">{settings.data.registration_open ? 'Open' : 'Closed'} · {settings.data.capacity ? `${Math.max(0, settings.data.capacity - active)} of ${settings.data.capacity} places available` : 'No capacity limit'}</p> : <p className="text-sm text-muted">Ticket registration is not configured.</p>}
@@ -41,7 +41,7 @@ export default async function EventDashboard({ params, searchParams }) {
       {payments.data && !payments.error ? <Link className="underline" href={`/campus/events/${id}/payments`}>View payments</Link> : null}
       {checkin.data && !checkin.error ? <Link className="underline" href={`/campus/events/${id}/check-in`}>Check in tickets</Link> : null}
       {edit.data && !edit.error ? <Link className="underline" href={`/campus/events/${id}/edit`}>Edit event</Link> : null}
-      {rsvps.data && !rsvps.error ? <Link className="underline" href={`/campus/events/${id}/registrations`}>View RSVPs</Link> : null}
+      {rsvps.data && !rsvps.error ? <Link className="underline" href={`/campus/events/${id}/registrations`}>View RSVPs and participants</Link> : null}
       {referrals.data && !referrals.error ? <Link className="underline" href={`/campus/events/${id}/referrals`}>Manage referral codes</Link> : null}
       {!edit.data && !rsvps.data && !referrals.data && !checkin.data && !payments.data ? <p className="text-sm text-muted">No additional event capabilities are assigned to you.</p> : null}
     </Card>

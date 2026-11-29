@@ -256,7 +256,6 @@ export default async function EventPage({ params, searchParams }) {
           ) : (
             <>
               <p className="text-[0.8125rem]">{event.organizer}</p>
-              <p className="text-2xs text-muted">Sign in to contact the organizer through Campus+ messages.</p>
             </>
           )}
         </Card>

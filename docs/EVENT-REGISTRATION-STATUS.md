@@ -131,3 +131,24 @@ always checks its current state.
 Ticket registration asks for a name, college/organization and optional note, with a review step. These answers are stored on the ticket registration, not written back to the account profile or used to establish eligibility. Participants can edit their own active ticket's answers; the event owner, Super Admins and event-scoped `view_rsvps` grantees can read them in the registrations page. Check-in or payment permission alone does not reveal them. Existing registrations and clients using the original registration RPC can have no answers; the UI offers an edit for existing active tickets. Do not collect sensitive information in the free-text note. The current questions are fixed, not organizer-configurable.
 
 Migration 096 is local only. It must be included in the production reconciliation/compatibility plan, not blindly pushed; the replacement UI depends on its column and RPCs.
+
+## Participant CSV export (migration 097)
+
+The event's participant page offers a CSV download to the owner, Super Admin,
+or staff explicitly granted **both** `view_rsvps` and `export_registrations`.
+Dashboard, check-in and payment access alone do not grant export. Both grants
+are checked in the database for every request, and successful exports are
+audited with the actor, event and row count, without recording participant data.
+Existing export grants were previously reserved; they work only alongside the
+separate RSVP viewing grant. Owners should review existing assignments before
+rollout.
+
+The file contains separate rows for ticket registrations and legacy RSVPs,
+including cancelled/expired entries, account identifiers, status, timestamps,
+and the answers or note provided. It does not include payment details, emails,
+or pass credentials. A pending ticket past its deadline is labeled expired in
+the export. The export fails instead of silently truncating beyond 10,000 rows.
+CSV fields are escaped and spreadsheet formula prefixes neutralized; downloaded
+files remain sensitive and must be handled accordingly. The application change
+requires migration 097; reconcile migration history and verify recoverable
+backups before planning a production rollout. Do not blindly replay migrations.
