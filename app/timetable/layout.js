@@ -54,9 +54,9 @@ export default function TimetableLayout({ children }) {
         </Link>
       </div>
 
-      <nav aria-label="Timetable navigation" className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
-        <a href={ROUTES.timetable} className="rounded-[var(--radius-md)] border border-line px-4 py-2 text-ink hover:border-line-strong">Timetable</a>
-        <Link href="/timetable/fa-ii" className="rounded-[var(--radius-md)] border border-line px-4 py-2 text-ink hover:border-line-strong">FA-II Timetable</Link>
+      <nav aria-label="Timetable navigation" className="tt-nav">
+        <a href={ROUTES.timetable} className="tt-nav__link">Timetable</a>
+        <Link href="/timetable/fa-ii" className="tt-nav__link">FA-II Timetable</Link>
       </nav>
 
       {children}
