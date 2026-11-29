@@ -57,7 +57,7 @@ export default async function CommunitiesPage({ searchParams }) {
       : null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="campus-experience campus-experience--communities flex flex-col gap-4">
       <PageHeader
         title="Communities"
         description="Communities and study groups built by students. Looking for campus clubs? They have their own section."

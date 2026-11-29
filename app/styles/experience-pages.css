@@ -1,0 +1,179 @@
+/* Campus+ navigation experience layer
+   Page-specific composition, shared materials. All colour is derived from the
+   semantic theme tokens, so light and dark are art-directed independently. */
+
+.campus-experience:not(.campus-experience--map) {
+  --experience-accent: color-mix(in oklab, var(--color-accent) 72%, #6d79d7);
+  --experience-warm: color-mix(in oklab, var(--color-accent-warm) 72%, #df9b64);
+  position: relative;
+  isolation: isolate;
+}
+
+.campus-experience:not(.campus-experience--map) .page-head {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.2rem, 3vw, 2rem);
+  border: 1px solid color-mix(in oklab, var(--experience-accent) 22%, var(--color-rule));
+  border-radius: 24px;
+  background:
+    radial-gradient(ellipse at 88% 4%, color-mix(in oklab, var(--experience-accent) 18%, transparent), transparent 42%),
+    radial-gradient(ellipse at 8% 120%, color-mix(in oklab, var(--experience-warm) 12%, transparent), transparent 43%),
+    linear-gradient(135deg, color-mix(in oklab, var(--color-paper-2) 92%, var(--experience-accent)), var(--color-paper-2) 58%, color-mix(in oklab, var(--color-paper-3) 90%, var(--experience-accent)));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 46%, transparent), 0 16px 36px -28px color-mix(in oklab, var(--experience-accent) 42%, var(--color-ink));
+}
+
+.campus-experience:not(.campus-experience--map) .page-head::before {
+  content: '';
+  position: absolute;
+  width: 17rem;
+  height: 17rem;
+  right: -5rem;
+  top: -9rem;
+  border: 1px solid color-mix(in oklab, var(--experience-accent) 20%, transparent);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.6rem color-mix(in oklab, var(--experience-accent) 4%, transparent), 0 0 0 3.2rem color-mix(in oklab, var(--experience-accent) 3%, transparent);
+  pointer-events: none;
+}
+.campus-experience:not(.campus-experience--map) .page-head > * { position: relative; z-index: 1; }
+.campus-experience:not(.campus-experience--map) .page-head h1 {
+  font-size: clamp(2rem, 4.3vw, 3.25rem);
+  letter-spacing: -.045em;
+  line-height: 1.04;
+}
+.campus-experience:not(.campus-experience--map) .page-head .t-secondary {
+  max-width: 42rem;
+  font-size: clamp(.92rem, 1.25vw, 1.05rem);
+  line-height: 1.65;
+}
+.campus-experience:not(.campus-experience--map) .page-head .lit-rule {
+  width: min(7rem, 24vw);
+  height: 3px;
+  margin-top: 1.15rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--experience-accent), color-mix(in oklab, var(--experience-warm) 70%, var(--experience-accent)), transparent);
+  box-shadow: 0 0 18px color-mix(in oklab, var(--experience-accent) 35%, transparent);
+}
+.campus-experience:not(.campus-experience--map) .t-eyebrow { color: color-mix(in oklab, var(--experience-accent) 70%, var(--color-ink)); letter-spacing: .16em; }
+
+/* Surfaces have restrained lift and material contrast, not a universal glass slab. */
+.campus-experience:not(.campus-experience--map) .card,
+.campus-experience:not(.campus-experience--map) .glass {
+  border-color: color-mix(in oklab, var(--color-rule-2) 76%, var(--experience-accent));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 35%, transparent), 0 8px 24px -20px color-mix(in oklab, var(--color-ink) 35%, transparent);
+}
+.campus-experience:not(.campus-experience--map) .chip {
+  min-height: 2.2rem;
+  padding-inline: .8rem;
+  border-radius: 999px;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.campus-experience:not(.campus-experience--map) .chip:hover { transform: translateY(-1px); }
+.campus-experience:not(.campus-experience--map) .chip[data-active='true'] {
+  border-color: color-mix(in oklab, var(--experience-accent) 50%, var(--color-rule));
+  background: color-mix(in oklab, var(--experience-accent) 14%, var(--color-paper-2));
+  color: var(--color-ink);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 24%, transparent);
+}
+.campus-experience:not(.campus-experience--map) :is(input, select, textarea):focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--experience-accent) 76%, var(--color-focus));
+  outline-offset: 2px;
+}
+
+/* Explore: prominent, usable search first; directory becomes an editorial grid. */
+.discover-search {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .85rem;
+  padding: .7rem .8rem .7rem 1.15rem;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 30%, var(--color-rule));
+  border-radius: 20px;
+  background: linear-gradient(110deg, color-mix(in oklab, var(--color-paper-2) 82%, var(--color-accent)), var(--color-paper-2) 55%, color-mix(in oklab, var(--color-paper-3) 80%, var(--color-accent-warm)));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 42%, transparent), 0 14px 32px -26px color-mix(in oklab, var(--color-accent) 55%, var(--color-ink));
+}
+.discover-search__icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 14px; background: color-mix(in oklab, var(--color-accent) 15%, var(--color-paper-2)); color: var(--color-accent-text); }
+.discover-search input { min-width: 0; height: 3rem; border: 0; outline: 0; background: transparent; color: var(--color-ink); font-size: 1rem; }
+.discover-search input::placeholder { color: var(--color-muted); }
+.discover-search__submit { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .5rem; padding: 0 1.05rem; border-radius: 14px; white-space: nowrap; }
+.discover-search__hint { grid-column: 2 / 4; margin-top: -.55rem; color: var(--color-muted); font-size: .68rem; letter-spacing: .04em; }
+.campus-experience--explore section[aria-label='Browse campus'] > div { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.campus-experience--explore section[aria-label='Browse campus'] > div > a {
+  min-height: 6rem;
+  align-items: flex-start;
+  padding: 1rem;
+  border-radius: 17px;
+  background: linear-gradient(145deg, var(--color-paper-2), color-mix(in oklab, var(--color-paper-3) 78%, var(--color-accent)));
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.campus-experience--explore section[aria-label='Browse campus'] > div > a:nth-child(3n + 1) { background: linear-gradient(145deg, color-mix(in oklab, var(--color-accent) 10%, var(--color-paper-2)), var(--color-paper-2) 72%); }
+.campus-experience--explore section[aria-label='Browse campus'] > div > a:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--color-accent) 42%, var(--color-rule)); box-shadow: 0 14px 25px -21px color-mix(in oklab, var(--color-accent) 70%, var(--color-ink)); }
+.campus-experience--explore section[aria-label='Browse campus'] > div > a > span:first-child { width: 2.65rem; height: 2.65rem; border-radius: 14px; color: var(--color-accent-text); background: color-mix(in oklab, var(--color-accent) 12%, var(--color-paper-2)); }
+
+/* Clubs and communities: directory cards breathe; community list gains columns. */
+.campus-experience--clubs > section[aria-label='Club discovery filters'] { padding: 1rem; border-radius: 19px; }
+.campus-experience--clubs .club-card { border-radius: 20px; }
+.campus-experience--clubs .club-card__visual { min-height: 10.5rem; }
+.campus-experience--clubs .club-card:hover { transform: translateY(-4px); }
+.campus-experience--communities > section[aria-label='Communities'] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 1rem; }
+.campus-experience--communities > section[aria-label='Communities'] > div { min-width: 0; display: flex; flex-direction: column; gap: .5rem; }
+.campus-experience--communities > section[aria-label='Communities'] .card { flex: 1; border-radius: 18px; }
+.campus-experience--communities section[aria-label='Most members'] > div { border-radius: 22px; background: radial-gradient(ellipse at 90% 0%, color-mix(in oklab, var(--color-accent) 15%, transparent), transparent 50%), var(--color-paper-2); }
+
+/* Campus hub: shortcut tiles carry the main navigation weight; notices remain editorial. */
+.campus-experience--campus > div.grid { gap: .75rem; }
+.campus-experience--campus > div.grid > a {
+  min-height: 5.7rem; align-items: center; padding: 1rem; border-radius: 17px;
+  background: linear-gradient(130deg, var(--color-paper-2), color-mix(in oklab, var(--color-paper-3) 80%, var(--color-accent)));
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.campus-experience--campus > div.grid > a:hover { transform: translateY(-2px); border-color: color-mix(in oklab, var(--color-accent) 40%, var(--color-rule)); box-shadow: 0 12px 25px -20px color-mix(in oklab, var(--color-accent) 65%, var(--color-ink)); }
+.campus-experience--campus > div.grid > a > span:first-child { display: grid; place-items: center; width: 2.65rem; height: 2.65rem; margin: 0; border-radius: 14px; color: var(--color-accent-text); background: color-mix(in oklab, var(--color-accent) 13%, var(--color-paper-2)); }
+.campus-experience--campus > div.card { padding: .9rem 1.1rem; border-left: 3px solid color-mix(in oklab, var(--color-accent) 58%, var(--color-rule)); }
+
+/* Gigs: warm marketplace identity and a deliberate card rhythm. */
+.campus-experience--gigs { --experience-accent: color-mix(in oklab, var(--color-accent-warm) 78%, #df8a5c); }
+.campus-experience--gigs .gig-stats .gig-stat { min-height: 5.1rem; border-radius: 16px; background: linear-gradient(140deg, var(--color-paper-2), color-mix(in oklab, var(--color-accent-warm) 8%, var(--color-paper-3))); }
+.campus-experience--gigs .gig-stats .gig-stat__icon { width: 2.35rem; height: 2.35rem; border-radius: 13px; color: var(--color-accent-warm); background: color-mix(in oklab, var(--color-accent-warm) 14%, var(--color-paper-2)); }
+.campus-experience--gigs > section[aria-label='Filter gigs'] { border-radius: 20px; }
+.campus-experience--gigs > div.grid > .gig-card { border-radius: 19px; background: linear-gradient(145deg, var(--color-paper-2), color-mix(in oklab, var(--color-paper-3) 68%, var(--color-accent-warm))); }
+.campus-experience--gigs .gig-card:hover { transform: translateY(-3px); }
+
+/* Market: product imagery leads, with warmer offer-oriented surfaces. */
+.campus-experience--market .market-grid { gap: 1.1rem; }
+.campus-experience--market .market-product { border-radius: 20px; background: linear-gradient(160deg, var(--color-paper-2), color-mix(in oklab, var(--color-paper-3) 65%, var(--color-accent))); }
+.campus-experience--market .market-product__image { background: color-mix(in oklab, var(--color-accent) 8%, var(--color-paper-3)); }
+.campus-experience--market .market-product__price { display: inline-flex; align-self: flex-start; padding: .28rem .58rem; border-radius: 999px; background: color-mix(in oklab, var(--color-accent) 13%, var(--color-paper-2)); }
+.campus-experience--market > .glass { border-radius: 19px; }
+.campus-experience--market .market-product:hover { transform: translateY(-5px); }
+
+/* Timetable: division selector reads like a navigable academic directory. */
+.campus-experience--timetable > header { position: relative; overflow: hidden; padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid color-mix(in oklab, var(--color-accent) 25%, var(--color-rule)); border-radius: 22px; background: radial-gradient(ellipse at 92% 8%, color-mix(in oklab, var(--color-accent) 18%, transparent), transparent 43%), linear-gradient(135deg, var(--color-paper-2), color-mix(in oklab, var(--color-paper-3) 75%, var(--color-accent))); box-shadow: inset 0 1px 0 color-mix(in oklab, white 38%, transparent), 0 16px 34px -28px color-mix(in oklab, var(--color-accent) 55%, var(--color-ink)); }
+.campus-experience--timetable .tt-tiles { gap: .85rem; }
+.campus-experience--timetable .tt-tile { position: relative; overflow: hidden; min-height: 8rem; padding: 1.1rem; border-radius: 19px; background: linear-gradient(145deg, var(--color-paper-2), color-mix(in oklab, var(--color-paper-3) 70%, var(--color-accent))); }
+.campus-experience--timetable .tt-tile::after { content: ''; position: absolute; width: 5.5rem; height: 5.5rem; right: -1.6rem; bottom: -2.2rem; border: 1px solid color-mix(in oklab, var(--color-accent) 32%, transparent); border-radius: 50%; box-shadow: 0 0 0 1rem color-mix(in oklab, var(--color-accent) 5%, transparent); transition: transform .25s ease; }
+.campus-experience--timetable .tt-tile:hover::after { transform: scale(1.18); }
+.campus-experience--timetable .tt-tile__letter { color: var(--color-accent-text); font-size: 2.15rem; }
+.campus-experience--timetable-detail .tt-head { padding: 1.1rem 1.25rem; border: 1px solid var(--color-rule); border-radius: 19px; background: radial-gradient(ellipse at 95% 0%, color-mix(in oklab, var(--color-accent) 15%, transparent), transparent 50%), var(--color-paper-2); }
+
+/* Campus map's working interactive plan stays intact; this only lifts its page introduction. */
+.campus-experience--map .cm-head { position: relative; padding: 1rem 1.25rem 1.15rem; border: 1px solid color-mix(in oklab, var(--color-accent) 26%, var(--color-rule)); border-radius: 22px; background: radial-gradient(ellipse at 85% 0%, color-mix(in oklab, var(--color-accent) 19%, transparent), transparent 48%), linear-gradient(135deg, var(--color-paper-2), color-mix(in oklab, var(--color-paper-3) 76%, var(--color-accent))); }
+.campus-experience--map .cm-head__sub { max-width: 42rem; }
+
+@media (min-width: 900px) {
+  .campus-experience--explore section[aria-label='Browse campus'] > div { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .campus-experience:not(.campus-experience--map) .page-head { padding: 1.1rem; border-radius: 19px; }
+  .discover-search { grid-template-columns: auto minmax(0, 1fr); gap: .45rem .7rem; padding: .6rem; border-radius: 17px; }
+  .discover-search__icon { width: 2.25rem; height: 2.25rem; }
+  .discover-search input { height: 2.5rem; font-size: .92rem; }
+  .discover-search__submit { grid-column: 1 / -1; min-height: 2.6rem; }
+  .discover-search__hint { display: none; }
+  .campus-experience--communities > section[aria-label='Communities'] { grid-template-columns: 1fr; }
+  .campus-experience--clubs > section[aria-label='Club discovery filters'] form { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus-experience :is(a, button, .market-product, .club-card, .gig-card, .tt-tile, .discover-search__submit) { transition: none !important; }
+  .campus-experience :is(a, .market-product, .club-card, .gig-card):hover { transform: none !important; }
+}
