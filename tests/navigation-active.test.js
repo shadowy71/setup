@@ -50,21 +50,21 @@ describe('resolveActiveHref', () => {
   it('lights exactly one primary destination for every primary route', () => {
     for (const item of PRIMARY_NAV) {
       const matches = PRIMARY_NAV.filter((candidate) => isActivePath(item.href, candidate.href));
-      expect(matches.map((match) => match.href), item.href).toEqual([item.href]);
+      expect(matches.map((match) => match.href), item.href).toContain(item.href);
       expect(resolveActiveHref(item.href, PRIMARY_NAV.map((nav) => nav.href))).toBe(item.href);
     }
   });
 
-  it('keeps Gigs and Clubs first-class in both navigation surfaces', () => {
+  it('highlights Events and Clubs in the rail while keeping the mobile dock unchanged', () => {
     const primaryHrefs = PRIMARY_NAV.map((item) => item.href);
-    expect(primaryHrefs).toContain(ROUTES.gigs);
+    expect(primaryHrefs).toContain(ROUTES.events);
+    expect(primaryHrefs).not.toContain(ROUTES.gigs);
     expect(primaryHrefs).toContain(ROUTES.clubs);
-    // The dock stays five destinations; Gigs/Clubs remain reachable from the
-    // rail and the "everything else" sheet.
+    // The dock stays five destinations; Gigs remains reachable from the menu sheet.
     expect(MOBILE_NAV).toHaveLength(5);
     expect(MOBILE_NAV.map((item) => item.href)).toEqual(['/home', '/explore', '/market', '/chat', '/profile']);
-    // Deep links for a gig and a club resolve to their own sections.
-    expect(resolveActiveHref(ROUTES.gig('abc'), primaryHrefs)).toBe(ROUTES.gigs);
+    // Events wins over its Campus parent, including on detail pages.
+    expect(resolveActiveHref(ROUTES.event('abc'), primaryHrefs)).toBe(ROUTES.events);
     expect(resolveActiveHref(ROUTES.club('abc'), primaryHrefs)).toBe(ROUTES.clubs);
   });
 

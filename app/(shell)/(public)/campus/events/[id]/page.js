@@ -117,7 +117,7 @@ export default async function EventPage({ params, searchParams }) {
   if (viewer && supabase) {
     const [ownRsvp, settingsResult, ticketResult] = await Promise.all([
       getEventRsvp(supabase, event.id, viewer.profile.id),
-      supabase.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,allow_external,custom_questions').eq('event_id', event.id).maybeSingle(),
+      supabase.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,external_price_paise,allow_external,custom_questions').eq('event_id', event.id).maybeSingle(),
       supabase.from('ticket_registrations').select('id,status,expires_at,original_price_paise,discount_paise,final_price_paise,registration_answers,custom_answers').eq('event_id', event.id).eq('user_id', viewer.profile.id).in('status', ['confirmed', 'pending_payment', 'expired']).order('created_at', { ascending: false }).limit(1).maybeSingle(),
     ]);
     rsvp = ownRsvp; ticketSettings = settingsResult.data; ticket = ticketResult.data;

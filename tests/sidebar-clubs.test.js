@@ -57,7 +57,7 @@ function mobileSheet() {
 const labelOrder = (items) => items.map((item) => item.label);
 
 describe('the Clubs destination in the sidebar', () => {
-  it('renders once in the desktop rail, between Gigs and Communities', () => {
+  it('renders once in the desktop rail, between Events and Communities', () => {
     const rail = primaryRail();
     const clubs = rail.filter((item) => item.href === ROUTES.clubs);
 
@@ -67,7 +67,7 @@ describe('the Clubs destination in the sidebar', () => {
       'Home',
       'Explore',
       'Market',
-      'Gigs',
+      'Events',
       'Clubs',
       'Communities',
       'Campus',
@@ -76,6 +76,14 @@ describe('the Clubs destination in the sidebar', () => {
     ]);
     // Every other Campus destination keeps its own row: one is neither added nor lost.
     expect(new Set(rail.map((item) => item.href)).size).toBe(rail.length);
+  });
+
+  it('highlights Events rather than Campus for event detail pages', () => {
+    for (const path of [ROUTES.events, ROUTES.event('abc')]) {
+      currentPath.value = path;
+      expect(primaryRail().filter((item) => item.current).map((item) => item.href)).toEqual([ROUTES.events]);
+    }
+    currentPath.value = ROUTES.home;
   });
 
   it('marks Clubs current on the directory and on a canonical club profile', () => {

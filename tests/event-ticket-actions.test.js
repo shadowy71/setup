@@ -43,3 +43,16 @@ describe('custom questionnaire forwarding', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 });
+
+describe('college pricing settings', () => {
+  it('saves the two prices atomically and preserves a blank external override', async () => {
+    expect((await saveTicketSettings(form({ event_id: event, price_paise: '0', external_price_paise: '20000', registration_open: 'on' }))).ok).toBe(true);
+    expect(rpc).toHaveBeenCalledWith('save_event_ticket_settings_college_pricing', expect.objectContaining({ p_price: 0, p_external_price: 20000, p_open: true }));
+    rpc.mockClear();
+    expect((await saveTicketSettings(form({ event_id: event, price_paise: '500', external_price_paise: '' }))).ok).toBe(true);
+    expect(rpc).toHaveBeenCalledWith('save_event_ticket_settings_college_pricing', expect.objectContaining({ p_price: 500, p_external_price: null }));
+    rpc.mockClear();
+    expect((await saveTicketSettings(form({ event_id: event, price_paise: '500', external_price_paise: '-1' }))).ok).toBe(false);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});

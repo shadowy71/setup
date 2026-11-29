@@ -20,7 +20,7 @@ export default async function EditEvent({ params }) {
   const { data: event, error } = await db.from('events').select('id,title,description,starts_on,ends_on,start_time,end_time,location,organizer,registration_info,registration_url,club_id,capacity,category,show_attendees,status,is_official,created_by').eq('id', id).maybeSingle();
   if (error || !event) notFound();
   const isOwner = event.created_by === user.profile.id || user.roles.includes('super_admin');
-  const { data: ticketSettings, error: ticketSettingsError } = isOwner ? await db.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,allow_external,custom_questions').eq('event_id', id).maybeSingle() : { data: null, error: null };
+  const { data: ticketSettings, error: ticketSettingsError } = isOwner ? await db.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,external_price_paise,allow_external,custom_questions').eq('event_id', id).maybeSingle() : { data: null, error: null };
   const questionLock = isOwner && ticketSettings ? await db.rpc('event_questions_locked', { p_event: id }) : { data: null, error: null };
   return <div className="flex flex-col gap-4">
     <PageHeader title="Edit event" back={{ href: `/campus/events/${id}`, label: 'Event' }} />
@@ -47,7 +47,8 @@ export default async function EditEvent({ params }) {
       {ticketSettingsError ? <Notice tone="warning">Ticket settings could not be loaded.</Notice> : <ActionForm action={saveTicketSettings} hidden={{ event_id: id }} submitLabel="Save ticket settings" resetOnSuccess={false} fields={[
         { name: 'registration_open', label: 'Open ticket registration', type: 'checkbox', defaultChecked: ticketSettings?.registration_open ?? false },
         { name: 'capacity', label: 'Ticket capacity (optional)', type: 'number', min: 1, max: 100000, step: '1', defaultValue: ticketSettings?.capacity ?? '' },
-        { name: 'price_paise', label: 'Price in paise (100 paise = ₹1)', type: 'number', min: 0, max: 100000000, step: '1', required: true, defaultValue: ticketSettings?.price_paise ?? 0 },
+        { name: 'price_paise', label: 'PCCOE price in paise (100 paise = ₹1)', type: 'number', min: 0, max: 100000000, step: '1', required: true, defaultValue: ticketSettings?.price_paise ?? 0 },
+        { name: 'external_price_paise', label: 'External visitor price in paise (optional)', hint: 'Leave blank to use the PCCOE price. Enter 0 for a free ticket.', type: 'number', min: 0, max: 100000000, step: '1', defaultValue: ticketSettings?.external_price_paise ?? '' },
         { name: 'deadline', label: 'Registration deadline (optional)', hint: 'Include timezone, e.g. 2027-01-01T18:00+05:30.', defaultValue: ticketSettings?.deadline ? new Date(ticketSettings.deadline).toISOString().replace('.000Z', 'Z') : '' },
       ]} />}
       {!ticketSettingsError ? <ActionForm action={saveExternalTicketEligibility} hidden={{ event_id: id }} submitLabel="Save participant eligibility" resetOnSuccess={false} fields={[

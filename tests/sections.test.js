@@ -105,9 +105,9 @@ describe('gig and club routes', () => {
 });
 
 describe('navigation', () => {
-  it('adds exactly one Gigs and one Clubs entry to the sidebar', () => {
+  it('adds exactly one Events and one Clubs entry to the sidebar', () => {
     const hrefs = PRIMARY_NAV.map((item) => item.href);
-    expect(hrefs.filter((href) => href === ROUTES.gigs)).toHaveLength(1);
+    expect(hrefs.filter((href) => href === ROUTES.events)).toHaveLength(1);
     expect(hrefs.filter((href) => href === ROUTES.clubs)).toHaveLength(1);
     expect(new Set(hrefs).size).toBe(hrefs.length);
   });
@@ -124,9 +124,9 @@ describe('navigation', () => {
   });
 
   it('describes each section once in the sidebar', () => {
-    const gigs = PRIMARY_NAV.filter((item) => item.href === ROUTES.gigs)[0];
+    const events = PRIMARY_NAV.filter((item) => item.href === ROUTES.events)[0];
     const clubs = PRIMARY_NAV.filter((item) => item.href === ROUTES.clubs)[0];
-    expect(gigs).toMatchObject({ label: 'Gigs', icon: 'briefcase' });
+    expect(events).toMatchObject({ label: 'Events', icon: 'calendar' });
     expect(clubs).toMatchObject({ label: 'Clubs', icon: 'star' });
   });
 });

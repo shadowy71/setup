@@ -119,7 +119,7 @@ describe('the primary rail order', () => {
       'Home',
       'Explore',
       'Market',
-      'Gigs',
+      'Events',
       'Clubs',
       'Communities',
       'Campus',
