@@ -54,9 +54,9 @@ export default function TimetableLayout({ children }) {
         </Link>
       </div>
 
-      <nav aria-label="Timetable navigation" className="tt-nav">
-        <a href={ROUTES.timetable} className="tt-nav__link">Timetable</a>
-        <Link href="/timetable/fa-ii" className="tt-nav__link">FA-II Timetable</Link>
+      <nav aria-label="Timetable navigation" className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
+        <a href={ROUTES.timetable} className="rounded-[var(--radius-md)] border border-line px-4 py-2 text-ink hover:border-line-strong">Timetable</a>
+        <Link href="/timetable/fa-ii" className="rounded-[var(--radius-md)] border border-line px-4 py-2 text-ink hover:border-line-strong">FA-II Timetable</Link>
       </nav>
 
       {children}
@@ -66,7 +66,8 @@ export default function TimetableLayout({ children }) {
           Class timetable source: {source.title} — {source.department}, Academic Year{' '}
           {source.academicYear}, {source.semester} ({source.fileTitle}). Subject
           codes, batch splits, faculty initials and room numbers are reproduced as printed; where the timetable
-          changes, official department notices prevail over this page.
+          changes, official department notices prevail over this page.{' '}
+          {source.fileTitle === 'Timetable w.e.f 1st December 2026.pdf' ? <a href="/timetable/sources/master-2026-12-01.pdf" className="font-semibold text-ink underline underline-offset-2">View the original PDF</a> : null}
         </p>
         <p className="mt-2 max-w-[75ch] text-[0.8125rem] leading-relaxed text-muted">
           Campus+ is an independent student project, not an official PCCOE service.{' '}

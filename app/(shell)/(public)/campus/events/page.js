@@ -37,7 +37,7 @@ function FilterBar({ current, clubs }) {
       <input type="hidden" name="view" value={current.view} />
       {current.view === 'calendar' ? <input type="hidden" name="month" value={current.month} /> : null}
       {current.view === 'agenda' && current.when === 'past' ? <input type="hidden" name="when" value="past" /> : null}
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="event-filter-grid">
         <label className="flex flex-col gap-1 text-2xs font-semibold text-muted">
           Club / organizer
           <select name="club" defaultValue={current.club} className="control control-select">
@@ -64,7 +64,7 @@ function FilterBar({ current, clubs }) {
             <option value="community">Student-organized only</option>
           </select>
         </label>
-        <div className="flex items-end gap-2">
+        <div className="event-filter-actions">
           <button type="submit" className="btn btn-secondary btn-sm">Apply</button>
           <LinkButton href={`/campus/events?view=${current.view}`} size="sm" variant="ghost">Clear</LinkButton>
         </div>
