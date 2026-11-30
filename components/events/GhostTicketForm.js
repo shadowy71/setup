@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { GhostScene } from '@/components/atmosphere/GhostScene';
 import { Button, Notice } from '@/components/ui';
 import { TicketPriceBreakdown } from '@/components/events/TicketRegistrationSummary';
 import { previewTicketPrice, registerEventTicket, updateTicketAnswers } from '@/lib/actions/event-tickets';
@@ -77,7 +76,6 @@ export function GhostTicketForm({ eventId, ticket = null, profile = null, priceP
   const value = q ? answers[q.id] ?? (q.type === 'multiple' ? [] : '') : '';
   const setAnswer = (next) => { setAnswers((old) => ({ ...old, [q.id]: next })); setMessage(''); };
   return <form className={styles.stage} onSubmit={submit} noValidate>
-    <GhostScene className={styles.ghost} placement="event" />
     <div className={styles.content}>
       <div className={styles.topline}><span>EVENT REGISTRATION</span><span>STEP {step + 1} OF {steps.length}</span></div>
       <div className={styles.progress} role="progressbar" aria-label="Registration progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1}><span style={{ width: `${((step + 1) / steps.length) * 100}%` }} /></div>

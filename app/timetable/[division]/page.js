@@ -40,7 +40,7 @@ import { Notice } from '@/components/ui/surfaces';
 export const dynamicParams = false;
 
 // The week shown depends on the date (Asia/Kolkata): the special sheet for
-// 23–27 November 2026, the master otherwise — and the boundary has to take
+// 23–27 November 2026 and the new master from 1 December — boundaries must take
 // effect at midnight without a redeploy, so this page renders per request
 // instead of being prerendered to build-time content.
 export const dynamic = 'force-dynamic';

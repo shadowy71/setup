@@ -3,7 +3,6 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ run: vi.fn(), preview: vi.fn() }));
-vi.mock('@/components/atmosphere/GhostScene', () => ({ GhostScene: () => React.createElement('span', { 'data-ghost': true }) }));
 vi.mock('@/lib/forms', () => ({ useFormAction: () => ({ run: mocks.run, pending: false, error: null, success: false }) }));
 vi.mock('@/lib/actions/event-tickets', () => ({ previewTicketPrice: mocks.preview, registerEventTicket: vi.fn(), updateTicketAnswers: vi.fn() }));
 import { TicketRegistrationForm } from '@/components/events/TicketRegistrationForm';
@@ -16,7 +15,7 @@ beforeEach(() => { globalThis.IS_REACT_ACT_ENVIRONMENT = true; node = document.c
 afterEach(async () => { if (root) await act(async () => root.unmount()); root = null; node.remove(); delete globalThis.IS_REACT_ACT_ENVIRONMENT; });
 describe('guided registration', () => {
   it('validates steps, preserves answers on back, applies a coupon and submits only on confirmation', async () => {
-    await mount(); expect(node.textContent).toContain('STEP 1 OF 6'); expect(node.querySelector('[data-ghost]')).not.toBeNull();
+    await mount(); expect(node.textContent).toContain('STEP 1 OF 6'); expect(node.querySelector('.login-ghost-layer')).toBeNull();
     await submit(); expect(node.textContent).toContain('Which college'); await submit(); expect(node.textContent).toContain('Anything else'); await submit();
     expect(node.textContent).toContain('Tracks'); await submit(); expect(node.textContent).toContain('Please answer this required question.'); expect(mocks.run).not.toHaveBeenCalled();
     await act(async () => node.querySelector('input[type="checkbox"]').click()); await submit();
