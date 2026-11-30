@@ -101,7 +101,7 @@ export function isPublicPath(rawPath) {
   if (typeof rawPath !== 'string' || !rawPath.startsWith('/')) return false;
   const pathname = stripTrailingSlash(rawPath);
   if (pathname === '/') return true;
-  if (pathname === '/onboarding-preview' && process.env.NODE_ENV === 'development') return true;
+  if (['/onboarding-preview', '/event-form-preview'].includes(pathname) && process.env.NODE_ENV === 'development') return true;
   // Local fixture sign-in (development only). The route itself answers 404
   // unless the dev server is also pointed at the disposable harness, so letting
   // the path through here grants nothing: it mints a session for a seeded

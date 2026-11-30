@@ -1,0 +1,46 @@
+/* Scoped, embedded adaptation of the onboarding ghost and guided question layout. */
+.stage {
+  position: relative; isolation: isolate; overflow: hidden; border: 1px solid #40586c;
+  border-radius: 1rem; background: #121d29; color: #f0f4f5;
+  min-width: 0;
+}
+.ghost {
+  position: absolute; top: .5rem; left: 50%; transform: translateX(-50%); width: min(80%, 220px); height: 180px; z-index: 0; overflow: hidden; pointer-events: none; opacity: .95;
+  --ghost-body: #263b49; --ghost-bright: #91bfe5; --ghost-light: #a9c6d9;
+  --ghost-eye: #c2d9e7; --ghost-socket: #14181e; --ghost-ambient: #1d232b;
+  --ghost-rim-a: #91bfe5; --ghost-rim-b: #b5b8ba; --ghost-firefly: #91bfe5; --ghost-trail: #91bfe5;
+}
+.ghost :global(.ghost-canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ghost :global(.login-ghost-fallback) { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(70%, 140px); }
+.ghost :global(.login-ghost-fallback svg) { width: 100%; height: auto; }
+.ghost :global(.login-ghost-stop-a) { stop-color: var(--ghost-light); }
+.ghost :global(.login-ghost-stop-b) { stop-color: var(--ghost-bright); }
+.ghost :global(.login-ghost-stop-c) { stop-color: var(--ghost-body); }
+.ghost :global(.login-ghost-socket) { fill: var(--ghost-socket); }
+.ghost :global(.login-ghost-eye) { fill: var(--ghost-eye); }
+.content { position: relative; z-index: 1; padding: 190px clamp(1.25rem, 4vw, 2.5rem) clamp(1.25rem, 4vw, 2.5rem); }
+.topline { display: flex; justify-content: space-between; gap: 1rem; color: #c0ced8; font: 600 .65rem/1.3 var(--font-outlier), monospace; letter-spacing: .12em; }
+.progress { height: 3px; background: #45576a; margin: 1rem 0 2.5rem; border-radius: 1rem; overflow: hidden; }
+.progress span { display: block; height: 100%; background: #9bcff5; transition: width .25s ease; }
+.eyebrow { color: #a9d6fa; font: 600 .68rem/1.3 var(--font-outlier), monospace; text-transform: uppercase; letter-spacing: .13em; margin-bottom: .8rem; }
+.heading { color: #f0f4f5; font: 400 clamp(2rem, 4vw, 3.25rem)/1.08 var(--font-display), Georgia, serif; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.heading:focus { outline: none; }
+.copy { color: #c0ced8; margin-top: 1rem; font-size: .9rem; line-height: 1.6; }
+.controls { margin: 2rem 0; min-height: 6rem; }
+.textInput, .textArea, .select { width: 100%; color: #f0f4f5; background: #1c2d3b; border: 1px solid #60788a; border-radius: .5rem; padding: .85rem; font-size: 1rem; }
+.textInput { background: transparent; border: 0; border-bottom: 1px solid #91adc0; border-radius: 0; padding: .75rem 0; font-size: 1.25rem; }
+.textInput:focus-visible, .textArea:focus-visible, .select:focus-visible { outline: 2px solid #a9d6fa; outline-offset: 3px; }
+.select option { color: #f0f4f5; background: #1c2d3b; }
+.hint { color: #c0ced8; display: block; margin: .8rem 0; font-size: .75rem; line-height: 1.6; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .6rem; border: 0; padding: 0; }
+.option { display: flex; align-items: center; gap: .7rem; border: 1px solid #60788a; background: #1c2d3b; border-radius: .5rem; padding: .9rem; overflow-wrap: anywhere; cursor: pointer; }
+.option input { accent-color: #9bcff5; flex: 0 0 auto; }
+.option:focus-within { outline: 2px solid #a9d6fa; outline-offset: 3px; }
+.review { display: grid; gap: 1rem; }
+.review dl { display: grid; gap: .65rem; font-size: .875rem; }
+.review dt { color: #c0ced8; font-weight: 600; }
+.review dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+.actions { display: flex; justify-content: space-between; gap: .75rem; border-top: 1px solid #60788a; padding-top: 1.25rem; }
+@media (prefers-reduced-motion: reduce) { .progress span { transition: none; } }
+/* Price card uses the application's theme, independent of the dark scene. */
+.price { color: var(--color-ink, #1c252c); }

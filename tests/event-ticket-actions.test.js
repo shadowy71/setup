@@ -3,7 +3,7 @@ const m=vi.hoisted(()=>({user:vi.fn(),client:vi.fn(),revalidate:vi.fn()}));
 vi.mock('next/cache',()=>({revalidatePath:m.revalidate}));
 vi.mock('@/lib/auth/session',()=>({getActiveUser:m.user}));
 vi.mock('@/lib/supabase/server',()=>({getServerClient:m.client}));
-import { registerEventTicket, updateTicketAnswers, cancelEventTicket, saveTicketSettings } from '@/lib/actions/event-tickets';
+import { registerEventTicket, updateTicketAnswers, cancelEventTicket, saveTicketSettings, saveEventFormLayout } from '@/lib/actions/event-tickets';
 const event='85000000-0000-4000-b000-000000000001',ticket='85000000-0000-4000-c000-000000000001';
 const form=(values)=>{const f=new FormData(); for(const [key,value] of Object.entries(values)) f.set(key,value); return f;};
 let rpc;
@@ -53,6 +53,17 @@ describe('college pricing settings', () => {
     expect(rpc).toHaveBeenCalledWith('save_event_ticket_settings_college_pricing', expect.objectContaining({ p_price: 500, p_external_price: null }));
     rpc.mockClear();
     expect((await saveTicketSettings(form({ event_id: event, price_paise: '500', external_price_paise: '-1' }))).ok).toBe(false);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('form layout setting', () => {
+  it('saves a recognized layout and rejects unknown values before calling the database', async () => {
+    expect((await saveEventFormLayout(form({ event_id: event, form_layout: 'ghost' }))).ok).toBe(true);
+    expect(rpc).toHaveBeenCalledWith('set_event_form_layout', { p_event: event, p_layout: 'ghost' });
+    rpc.mockClear();
+    expect((await saveEventFormLayout(form({ event_id: event, form_layout: 'unexpected' }))).ok).toBe(false);
     expect(rpc).not.toHaveBeenCalled();
   });
 });
