@@ -183,3 +183,14 @@ Migration 099 is required before the application code that uses these settings.
 Migration 099 SQL was applied directly to production and its local version
 recorded in migration history on 2026-11-29; older history remains unreconciled.
 Production end-to-end pricing has not been tested.
+
+## Organizer form layout (migration 100)
+
+Event owners and Super Admins can choose the classic registration form or a
+one-question-at-a-time guided ghost layout inspired by onboarding. Classic is
+the default for existing and new settings. Changing layout affects presentation
+only, is audited, and remains possible after registrations exist. Both layouts
+use the same authoritative registration, coupon, identity and questionnaire
+validation; answers are not saved to browser storage. Migration 100 was applied
+directly to production and its local version recorded in migration history.
+Older migration history remains unreconciled; do not blindly replay or push migrations.

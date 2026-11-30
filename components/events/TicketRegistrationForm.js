@@ -3,9 +3,14 @@ import { useRef, useState, useTransition } from 'react';
 import { Button, Field, Input, Notice, Select, Textarea } from '@/components/ui';
 import { useFormAction } from '@/lib/forms';
 import { TicketPriceBreakdown } from '@/components/events/TicketRegistrationSummary';
+import { GhostTicketForm } from '@/components/events/GhostTicketForm';
 import { previewTicketPrice, registerEventTicket, updateTicketAnswers } from '@/lib/actions/event-tickets';
 
-export function TicketRegistrationForm({ eventId, ticket = null, profile = null, pricePaise = 0, questions = [] }) {
+export function TicketRegistrationForm({ layout = 'classic', ...props }) {
+  return layout === 'ghost' ? <GhostTicketForm {...props} /> : <ClassicTicketForm {...props} />;
+}
+
+function ClassicTicketForm({ eventId, ticket = null, profile = null, pricePaise = 0, questions = [] }) {
   const saved = ticket?.registration_answers;
   const [name, setName] = useState(saved?.name || profile?.display_name || '');
   const [college, setCollege] = useState(saved?.college || profile?.visitor_college_name || (profile?.account_type === 'student' ? 'PCCOE' : ''));

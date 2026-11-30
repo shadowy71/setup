@@ -130,7 +130,8 @@ export function createGhostScene(container, { reducedMotion = false, placement =
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(62, width / height, 0.1, 200);
-  camera.position.set(0, 0, 20);
+  // A compact embedded registration scene needs a closer camera than a full screen.
+  camera.position.set(0, 0, placement === 'event' ? 6 : 20);
 
   const composer = new EffectComposer(renderer);
   composer.setPixelRatio(pixelRatio());
@@ -401,8 +402,8 @@ export function createGhostScene(container, { reducedMotion = false, placement =
     const edgePadding = 1.7;
     // Keep the original full-viewport pointer tracking on every screen; only
     // the initial resting position differs on onboarding.
-    const targetX = pointer.x * Math.max(0, viewWidth / 2 - edgePadding);
-    const targetY = pointer.y * Math.max(0, viewHeight / 2 - edgePadding);
+    const targetX = placement === 'event' ? 0 : pointer.x * Math.max(0, viewWidth / 2 - edgePadding);
+    const targetY = placement === 'event' ? 0 : pointer.y * Math.max(0, viewHeight / 2 - edgePadding);
     startPosition.copy(ghostGroup.position);
     const follow = 1.0 - Math.pow(0.0008, delta);
 
