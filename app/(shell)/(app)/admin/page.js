@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
-import { can, isAdmin, toActor } from '@/lib/permissions/authorization';
+import { can, isAdmin, isSuperAdmin, toActor } from '@/lib/permissions/authorization';
 import {
   listUsers,
   listRoles,
@@ -19,7 +19,7 @@ import {
   VISITOR_GRANTABLE_PERMISSIONS,
 } from '@/lib/data/admin';
 import { listReports } from '@/lib/data/moderation';
-import { ROUTES, PAGE_SIZE, ROLE_ORDER, CLUB_ORGANIZATION_TYPE_LABELS } from '@/lib/constants';
+import { ROUTES, PAGE_SIZE, ROLE_ORDER, CLUB_ORGANIZATION_TYPE_LABELS, DEFAULT_STUDENT_PERMISSIONS } from '@/lib/constants';
 import { Badge, Button, Card, EmptyState, IdentityMark, LinkButton, Notice, PageHeader } from '@/components/ui';
 import { ActionForm } from '@/components/forms/ActionForm';
 import { saveNotice, saveEvent, saveCampusContent } from '@/lib/actions/campus';
@@ -31,6 +31,7 @@ import {
   PlatformSettingForm,
   FeatureFlagToggle,
   VisitorPermissionsForm,
+  RolePermissionToggle,
 } from '@/components/admin/AdminPanels';
 import { ModerationActions, ResolveReportForm } from '@/components/moderation/ModerationPanels';
 import { formatDateTime, relativeTime } from '@/lib/utils';
@@ -50,7 +51,7 @@ export const metadata = { title: 'Administration' };
  *
  * Every tab is a real read of the database and every control writes through a
  * SECURITY DEFINER function or a permission-checked policy. Two tables are
- * deliberately read-only here: `roles` and `role_permissions` have their UPDATE
+ * deliberately read-only here: `roles` has its UPDATE
  * grant revoked from the client roles (migration 015), and `official_resources`
  * / `opportunities` do not grant UPDATE on `status`, so those approvals are an
  * operator path documented in docs/DEPLOYMENT.md rather than a fake button.
@@ -150,7 +151,7 @@ export default async function AdminPage({ searchParams }) {
     activeTab === 'users' ? await listUsers(supabase, { q, limit: PAGE_SIZE.admin, offset }) : null;
   const storageUsage = users && isAdmin(actor) && can(actor, 'manage_users')
     ? await getStorageUsageByUser(supabase, users.items) : new Map();
-  const roles = activeTab === 'users' || activeTab === 'roles' ? await listRoles(supabase) : [];
+  const roles = activeTab === 'users' || activeTab === 'roles' || activeTab === 'permissions' ? await listRoles(supabase) : [];
   const permissions =
     activeTab === 'permissions' || activeTab === 'roles' ? await listPermissions(supabase) : [];
   const rolePermissions = activeTab === 'permissions' ? await listRolePermissions(supabase) : [];
@@ -475,8 +476,7 @@ export default async function AdminPage({ searchParams }) {
       {activeTab === 'roles' ? (
         <section aria-label="Roles" className="flex flex-col gap-3">
           <Notice tone="neutral" icon="lock">
-            Role definitions and permission mappings are configuration: they change through migrations so
-            that every change is reviewed and versioned. Granting a role to a person is done from the Users tab.
+            Role definitions are operator-managed. Super Admins can edit role permissions on the Permissions tab. Granting a role to a person is done from the Users tab.
           </Notice>
           {roles.map((role) => (
             <Card key={role.key} className="flex flex-col gap-1 p-4">
@@ -496,8 +496,7 @@ export default async function AdminPage({ searchParams }) {
       {activeTab === 'permissions' ? (
         <section aria-label="Permissions" className="flex flex-col gap-3">
           <Notice tone="neutral" icon="lock">
-            Read-only: <code>role_permissions</code> is not client-writable (migration 015). Apply changes with
-            the operator SQL in docs/DEPLOYMENT.md.
+            {isSuperAdmin(actor) && can(actor, 'manage_role_authority') ? 'Permission changes affect everyone with that role and are recorded in the audit log. Visitor, external contributor, custom and Super Admin roles are protected.' : 'Only Super Admins with role authority can change role permissions.'}
           </Notice>
           {permissions.map((permission) => {
             const holders = rolePermissions
@@ -513,6 +512,17 @@ export default async function AdminPage({ searchParams }) {
                 </div>
                 <p className="text-2xs text-muted">{permission.description}</p>
                 <p className="text-2xs text-muted">Granted to: {holders.length ? holders.join(', ') : 'no role yet'}</p>
+                {isSuperAdmin(actor) && can(actor, 'manage_role_authority') ? (
+                  <div className="flex flex-wrap gap-2" aria-label={`Edit ${permission.label}`}>
+                    {roles.filter((role) => ['student', 'moderator', 'admin'].includes(role.key)).filter((role) => {
+                      if (holders.includes(role.key)) return true;
+                      if (['manage_role_authority', 'manage_colleges', 'manage_backups'].includes(permission.key)) return false;
+                      if (role.key === 'student') return DEFAULT_STUDENT_PERMISSIONS.includes(permission.key);
+                      if (role.key === 'moderator') return !['Administration', 'Platform'].includes(permission.group_name) && permission.key !== 'view_random_sessions';
+                      return true;
+                    }).map((role) => <RolePermissionToggle key={role.key} role={role.key} permission={permission.key} granted={holders.includes(role.key)} />)}
+                  </div>
+                ) : null}
               </Card>
             );
           })}
