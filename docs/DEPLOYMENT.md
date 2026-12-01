@@ -274,11 +274,20 @@ Feature flags (Admin → Feature flags) switch whole modules on and off —
 `gifs`, `random_chat`, `marketplace`, `gigs`, `free_stuff`, `deals`, … and more
 for campus modules. Disabling one hides the surface and its actions.
 
-### Two deliberate operator-only operations
+### Role permissions and operator-only operations
 
-Some changes are *configuration*, not content, and the migrations revoke
-client-side `UPDATE` on them (migration 015) so that every change is reviewed and
-versioned rather than clicked. Run them in the SQL editor:
+After migration 101, active Super Admins with `manage_permissions` and
+`manage_role_authority` can edit student, moderator and admin role mappings in
+Administration → Permissions. Each actual change is audited. Direct client
+writes to mappings and role/permission definitions remain blocked. Visitor, External Contributor, custom and Super Admin
+role mappings are protected, and grants that exceed a role's authority are
+rejected by the database. Visitor publishing access is managed per account.
+Migration 101 changes no existing mappings and must be applied before deploying
+the editor. Review existing production migration drift before applying it; do
+not blindly push the complete migration history.
+
+Other configuration changes remain operator-only. The examples below require
+review and must not be run verbatim as a batch:
 
 ```sql
 -- a) Change which permissions a role holds
@@ -326,7 +335,7 @@ sample or invented content.
 
 * **Moderation**: `/moderator` — report queue, marketplace review, Random reports,
   content actions, audit history. All human, all audited.
-* **Administration**: `/admin` — users, roles, permissions (read-only by design),
+* **Administration**: `/admin` — users, roles, permissions (Super Admin editor; restricted roles protected),
   reports, official content, marketplace, events, settings, feature flags, audit
   logs and real operational counts.
 * **Official content**: notices, events, campus information and deals are created

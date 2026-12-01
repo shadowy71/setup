@@ -13,7 +13,7 @@
 import { useState } from 'react';
 import { Button, Field, Input, Notice, Select, Switch, Textarea } from '@/components/ui';
 import { useFormAction } from '@/lib/forms';
-import { grantRole, revokeRole, setAccountStatus, setPlatformSetting, setFeatureFlag, setUploadPermission, setVisitorPermissions } from '@/lib/actions/admin';
+import { grantRole, revokeRole, setAccountStatus, setPlatformSetting, setFeatureFlag, setUploadPermission, setVisitorPermissions, setRolePermission } from '@/lib/actions/admin';
 import { ACCOUNT_STATUS } from '@/lib/constants';
 
 const ACCOUNT_STATUS_LABELS = {
@@ -285,6 +285,26 @@ export function VisitorPermissionsForm({ userId, permissions = [], granted = [] 
         {save.error ? <Notice tone="danger">{save.error}</Notice> : null}
         {save.success ? <Notice tone="success">Permissions saved.</Notice> : null}
       </div>
+    </form>
+  );
+}
+
+/** Explicit, confirmed per-role change. The database is the authority. */
+export function RolePermissionToggle({ role, permission, granted }) {
+  const change = useFormAction(setRolePermission, { resetOnSuccess: false });
+  return (
+    <form className="inline-flex" onSubmit={(event) => {
+      if (!window.confirm(`${granted ? 'Remove' : 'Grant'} ${permission} ${granted ? 'from' : 'to'} ${role}? This affects every account with this role.`)) event.preventDefault();
+    }} action={(formData) => {
+      formData.set('role', role);
+      formData.set('permission', permission);
+      formData.set('granted', granted ? 'false' : 'true');
+      change.run(formData);
+    }}>
+      <Button type="submit" size="sm" variant={granted ? 'secondary' : 'ghost'} disabled={change.pending} aria-label={`${granted ? 'Remove' : 'Grant'} ${permission} ${granted ? 'from' : 'to'} ${role}`}>
+        {change.pending ? 'Saving…' : `${granted ? 'Remove' : 'Grant'} ${role}`}
+      </Button>
+      {change.error ? <Notice tone="danger">{change.error}</Notice> : null}
     </form>
   );
 }
