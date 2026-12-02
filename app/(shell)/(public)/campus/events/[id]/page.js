@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
 import { can, toActor } from '@/lib/permissions/authorization';
-import { getEvent, getEventRsvp, getCommunityById } from '@/lib/data/campus';
+import { getEvent, getCommunityById } from '@/lib/data/campus';
 import { getPublicEventById, getPublicClubIdentityById } from '@/lib/data/public';
 import { UUID_REGEX, ROUTES } from '@/lib/constants';
 import { eventMetadata, eventSchema, breadcrumbs, noindexMetadata } from '@/lib/seo';
@@ -17,7 +17,6 @@ import { ContentCard } from '@/components/content/ContentCard';
 import { readIntent } from '@/lib/auth/return-to';
 import { PageHeader, Badge, Notice, Card, StaffDot } from '@/components/ui';
 import { IdentityLine } from '@/components/identity/IdentityLine';
-import { RsvpForm } from '@/components/campus/RsvpForm';
 import { testRazorpayConfig } from '@/lib/payments/razorpay';
 import { TicketRegistration } from '@/components/events/TicketRegistration';
 import { EventReviewActions, EventWithdrawAction } from '@/components/campus/EventSubmissionActions';
@@ -53,10 +52,10 @@ export async function generateMetadata({ params }) {
  * official/student status, the linked public club (`/c/<slug>`) and the two
  * intentionally public registration fields. Attachments are shown only to signed-in viewers through their session-authorized endpoint.
  *
- * RSVP, organizer profile lookup, staff review queues,
+ * Organizer profile lookup, staff review queues,
  * personal submissions and report controls are fetched and rendered only for a
  * signed-in Campus+ profile with the existing scoped permissions. A guest gets
- * a sign-in prompt that returns to this exact event with `intent=rsvp`.
+ * a sign-in prompt that returns to this exact event.
  */
 export default async function EventPage({ params, searchParams }) {
   const { id } = await params;
@@ -109,18 +108,16 @@ export default async function EventPage({ params, searchParams }) {
 
   let paymentEnabled = false;
   try { testRazorpayConfig(); paymentEnabled = true; } catch {}
-  let rsvp = null;
   let ticketSettings = null;
   let ticket = null;
   let ticketUnavailable = false;
   let organizerProfile = null;
   if (viewer && supabase) {
-    const [ownRsvp, settingsResult, ticketResult] = await Promise.all([
-      getEventRsvp(supabase, event.id, viewer.profile.id),
+    const [settingsResult, ticketResult] = await Promise.all([
       supabase.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,external_price_paise,allow_external,custom_questions,form_layout').eq('event_id', event.id).maybeSingle(),
       supabase.from('ticket_registrations').select('id,status,expires_at,original_price_paise,discount_paise,final_price_paise,registration_answers,custom_answers').eq('event_id', event.id).eq('user_id', viewer.profile.id).in('status', ['confirmed', 'pending_payment', 'expired']).order('created_at', { ascending: false }).limit(1).maybeSingle(),
     ]);
-    rsvp = ownRsvp; ticketSettings = settingsResult.data; ticket = ticketResult.data;
+    ticketSettings = settingsResult.data; ticket = ticketResult.data;
     ticketUnavailable = Boolean(settingsResult.error || ticketResult.error);
     if (event.organizer) {
       const { data } = await supabase
@@ -152,7 +149,7 @@ export default async function EventPage({ params, searchParams }) {
   return (
     <div className="flex flex-col gap-4">
       {publicResult.item?.status === 'published' ? <><JsonLd value={eventSchema(publicResult.item, linkedClub?.visibility === 'public' && linkedClub?.status === 'published' ? linkedClub : null)} /><JsonLd value={breadcrumbs([['Campus+', '/'], ['Events', '/campus/events'], [publicResult.item.title, ROUTES.event(id)]])} /></> : null}
-      {intent && viewer ? <IntentNotice intent={intent} /> : null}
+      {intent && viewer && intent !== 'rsvp' ? <IntentNotice intent={intent} /> : null}
 
       <nav aria-label="Breadcrumb" className="text-2xs text-muted"><Link href="/" className="underline">Campus+</Link> / <Link href="/campus/events" className="underline">Events</Link> / <span aria-current="page">{event.title}</span></nav>
       <PageHeader
@@ -216,25 +213,11 @@ export default async function EventPage({ params, searchParams }) {
       {canViewPayments ? <Link href={`/campus/events/${id}/payments`} className="text-sm font-semibold underline">View payments</Link> : null}
       {canViewDashboard ? <Link href={`/campus/events/${id}/dashboard`} className="text-sm font-semibold underline">Event dashboard</Link> : null}
       {canEditEvent ? <Link href={`/campus/events/${id}/edit`} className="text-sm font-semibold underline">Edit event / team access</Link> : null}
-      {canViewRsvps ? <Link href={`/campus/events/${id}/registrations`} className="text-sm font-semibold underline">Manage event RSVPs</Link> : null}
+      {canViewRsvps ? <Link href={`/campus/events/${id}/registrations`} className="text-sm font-semibold underline">Manage participants</Link> : null}
 
       {ticketUnavailable ? <Notice tone="warning">Ticket registration information is temporarily unavailable.</Notice> : viewer && ticketSettings ? <TicketRegistration eventId={id} eventTitle={event.title} paymentEnabled={paymentEnabled} settings={{ ...ticketSettings, registration_open: ticketSettings.registration_open && event.status === 'published' }} ticket={ticket} accountType={viewer.accountType} profile={viewer.profile} /> : null}
       {viewer ? <EventGallery postId={id} manage={event.status === 'draft'} username={viewer.profile.username} /> : null}
-      {viewer ? (
-        <Card className="flex flex-col gap-3 p-4">
-          <h2 className="text-sm font-semibold">Your RSVP</h2>
-          <RsvpForm eventId={event.id} currentStatus={rsvp?.status || null} canRsvp={event.status === 'published' && can(actor, 'rsvp_events')} />
-          {event.capacity ? <p className="text-2xs text-muted">Going RSVPs are limited by the listed capacity. Follow the organizer’s registration instructions as well.</p> : null}
-        </Card>
-      ) : (
-        <GuestActionPrompt
-          title="RSVP to this event"
-          description="Event details are public. RSVPs and messaging the organizer require an institutional Campus+ account."
-          next={canonicalPath}
-          intent="rsvp"
-          actionLabel="Sign in to RSVP"
-        />
-      )}
+      {!viewer ? <GuestActionPrompt title="Sign in to register" description="Sign in to check registration availability and eligibility for this event." next={canonicalPath} actionLabel="Sign in to continue" /> : null}
 
       {event.organizer ? (
         <Card className="flex flex-col gap-3 p-4">

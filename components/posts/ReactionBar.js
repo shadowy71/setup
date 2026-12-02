@@ -32,7 +32,13 @@ export function ReactionBar({ targetType, targetId, count = 0, reactedByMe = fal
       aria-pressed={state.reacted}
       aria-label={state.reacted ? 'Remove reaction' : 'React to this'}
       className={cn('chip chip-toggle reaction-control', !canReact ? 'cursor-default' : null, className)}
-      onClick={() => {
+      onClick={(event) => {
+        if (!state.reacted && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          event.currentTarget.querySelector('.reaction-icon')?.animate?.(
+            [{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }],
+            { duration: 280, easing: 'ease-out' },
+          );
+        }
         const next = { count: state.count + (state.reacted ? -1 : 1), reacted: !state.reacted };
         setState(next);
         const data = new FormData();

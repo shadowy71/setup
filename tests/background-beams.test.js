@@ -91,3 +91,13 @@ describe('background beams ambience & quick navigation upgrades', () => {
     }
   });
 });
+
+describe('ambient motion', () => {
+  it('moves the beam layer without animating individual SVG paths and respects reduced motion', () => {
+    const css = read('app/styles/background-beams.css');
+    expect(css).toContain('animation: background-beams-drift 24s');
+    expect(css).toContain('@media (prefers-reduced-motion: no-preference)');
+    expect(css).toContain('translate3d');
+    expect(css.split('@media (prefers-reduced-motion: reduce)')[0]).not.toMatch(/\.background-beams__trail\s*\{[^}]*animation:/);
+  });
+});

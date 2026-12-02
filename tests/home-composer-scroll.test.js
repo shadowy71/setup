@@ -1,0 +1,23 @@
+// @vitest-environment jsdom
+import React, { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
+vi.mock('@/components/posts/PostComposer', () => ({ PostComposer: () => React.createElement('form', null, React.createElement('textarea', { 'aria-label': 'Post' })) }));
+vi.mock('@/components/ui', () => ({ Notice: ({ children }) => React.createElement('div', null, children) }));
+import { HomeComposer } from '@/components/home/HomeComposer';
+let root; let node;
+afterEach(async () => { if (root) await act(async () => root.unmount()); node?.remove(); root = null; delete globalThis.IS_REACT_ACT_ENVIRONMENT; });
+async function scroll(y) { await act(async () => { Object.defineProperty(window, 'scrollY', { value: y, configurable: true }); window.dispatchEvent(new Event('scroll')); }); }
+describe('home composer scroll behavior', () => {
+  it('hides on downward scroll, returns on upward scroll, and stays available after interaction', async () => {
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true; node = document.createElement('div'); document.body.appendChild(node); root = createRoot(node);
+    await act(async () => root.render(React.createElement(HomeComposer)));
+    const composer = node.querySelector('.home-composer');
+    await scroll(160); expect(composer.dataset.scrollHidden).toBe('true');
+    await scroll(140); expect(composer.dataset.scrollHidden).toBe('false');
+    await act(async () => node.querySelector('textarea').focus());
+    await scroll(250); expect(composer.dataset.scrollHidden).toBe('false');
+  });
+});

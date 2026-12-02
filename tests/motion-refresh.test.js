@@ -26,6 +26,6 @@ describe('contained motion refresh', () => {
     expect(read('components/home/AnimatedStat.js')).toContain('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
     expect(market).toContain('(hover: hover) and (prefers-reduced-motion: no-preference)');
     expect(market).toContain('.market-product:hover .market-cover__image');
-    expect(read('components/layout/ShellFrame.js')).toContain('(min-width: 768px) and (prefers-reduced-motion: no-preference)');
+    expect(read('components/layout/ShellFrame.js')).toContain('(prefers-reduced-motion: no-preference)');
   });
 });

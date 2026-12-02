@@ -30,24 +30,23 @@
   transition: opacity var(--dur-panel, 320ms) var(--ease-out, ease-out);
 }
 
-/* The trails are deliberately NOT animated. The previous infinite
-   stroke-dashoffset loop re-rasterised this whole slice-scaled, masked SVG on
-   every frame of every page (measured ~431 → ~108 RasterTasks and ~250 →
-   ~185 Paints per scroll pass when the loop was stilled — see
-   docs/SCROLL-ZOOM-INVESTIGATION.md). The comets now hold the exact freeze
-   frame they were in at mount: a short glowing segment somewhere along each
-   beam, with the same gradient, dash and mask composition as before. */
+/* Animate the SVG as one layer rather than repainting all 48 masked paths
+   independently. The overscan keeps the edges covered while it drifts. */
+@media (prefers-reduced-motion: no-preference) {
+  .background-beams__svg {
+    animation: background-beams-drift 24s ease-in-out infinite alternate;
+    transform-origin: center;
+  }
+}
+@keyframes background-beams-drift {
+  from { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+  to { transform: scale(1.08) translate3d(1.5%, 1%, 0); }
+}
 .background-beams__trail {
   stroke-dasharray: 0.18 0.82;
   stroke-dashoffset: var(--beam-static, 0.6);
   opacity: var(--beam-trail-opacity, 0.8);
-  /* The opacity glimmer was removed for compositor stability: opacity is
-     not compositable on SVG elements in Chrome, so this re-rasterised the
-     whole slice-scaled, masked SVG every frame — directly under every
-     backdrop-filter glass surface on the page. Same bug report as the
-     room-drift freeze in liquid-glass.css. */
 }
-
 
 @media (prefers-reduced-motion: reduce) {
   .background-beams {

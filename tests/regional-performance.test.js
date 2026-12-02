@@ -21,15 +21,15 @@ describe('regional performance changes', () => {
     mocks.options.mockResolvedValue({ items: [] });
   });
 
-  it('starts events and viewer-specific RSVP reads without waiting for club options', async () => {
+  it('starts events without waiting for club options and avoids RSVP reads', async () => {
     let finishClubs;
     const clubs = new Promise((resolve) => { finishClubs = resolve; });
     const query = { select: () => query, eq: () => query, order: () => query, limit: () => clubs };
     mocks.server.mockResolvedValue({ from: () => query });
     const page = EventsPage({ searchParams: Promise.resolve({}) });
-    await vi.waitFor(() => expect(mocks.rsvps).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(mocks.events).toHaveBeenCalledOnce());
     expect(mocks.events).toHaveBeenCalledOnce();
-    expect(mocks.rsvps).toHaveBeenCalledWith(expect.anything(), ['event'], 'viewer');
+    expect(mocks.rsvps).not.toHaveBeenCalled();
     finishClubs({ data: [] });
     await expect(page).resolves.toBeTruthy();
   });

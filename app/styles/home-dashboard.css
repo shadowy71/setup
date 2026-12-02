@@ -445,6 +445,13 @@
   backdrop-filter: none;
 }
 :root .home-stage .home-composer::before { display: none; content: none; }
+/* Keep its space while it fades, so scrolling never shifts the feed. */
+:root .home-stage .home-composer > form { transition: opacity 180ms ease, transform 180ms ease, visibility 180ms; }
+:root .home-stage .home-composer[data-scroll-hidden='true'] > form { opacity: 0; visibility: hidden; transform: translateY(-8px); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root .home-stage .home-composer > form { transition: none; }
+}
+
 /* The composer form is the feed's primary input, so it is a control-tier
    glass panel: shallower blur than a card, a recessed well for the textarea,
    and a rim that reads as an edge rather than a drawn border. */
