@@ -11,6 +11,8 @@ describe('event page presentation', () => {
     expect(css).toContain('.event-page-theme) .page-head');
     expect(css).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
     expect(page).toContain('className="event-filter-grid"');
+    expect(page).toContain('<details className="event-filters">');
+    expect(page).toContain('{activeCount} active');
     expect(page).toContain('name="club"');
     expect(page).toContain('name="category"');
     expect(page).toContain('name="source"');

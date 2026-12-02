@@ -46,6 +46,11 @@
 }
 
 .sidebar-host[hidden] { display: none; }
+/* Never expose the desktop rail while hydration or a breakpoint change is
+   catching up. Mobile may show the rail only after its drawer mode is ready. */
+@media (max-width: 1023px) {
+  .app-frame:not([data-sidebar-mode='mobile']) .sidebar-host { display: none; }
+}
 .sidebar-backdrop {
   position: fixed;
   inset: 0;

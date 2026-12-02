@@ -82,10 +82,9 @@ export default async function ExplorePage({ searchParams }) {
       <LiveFeedSync />
       <PageHeader title="Explore" eyebrow="Your campus, in motion" description="Find your people, follow what is happening, and uncover the next thing worth joining." />
       <form action="/explore" method="get" role="search" className="discover-search">
-        <span className="discover-search__icon" aria-hidden="true"><Icon name="search" size={19} /></span>
+        <button type="submit" className="discover-search__icon" aria-label="Search Campus+"><Icon name="search" size={19} /></button>
         <label className="sr-only" htmlFor="campus-discovery-query">Search Campus+</label>
         <input id="campus-discovery-query" name="q" type="search" minLength={2} maxLength={80} placeholder="Try robotics, open mic, study partners…" />
-        <button className="btn cp-btn discover-search__submit" type="submit"><Icon name="sparkle" size={15} /> Explore</button>
         <span className="discover-search__hint">Search campus life</span>
       </form>
       <section aria-labelledby="campus-life-heading" className="card flex flex-col gap-3 p-4 sm:p-5">
@@ -93,7 +92,7 @@ export default async function ExplorePage({ searchParams }) {
         <p className="text-sm text-muted">Search across clubs, events, projects, opportunities and shared interests.</p>
       </section>
 
-      <CampusDiscovery clubs={selectClubs(clubs)} recruitment={recruitment} events={events} hosts={hosts} interests={interestLinks(clubs)} clubsUnavailable={clubResult.unavailable} recruitmentUnavailable={recruitmentResult.unavailable} eventsUnavailable={eventResult.unavailable} />
+      <CampusDiscovery clubs={selectClubs(clubs, 4)} recruitment={recruitment} events={events} hosts={hosts} interests={interestLinks(clubs)} clubsUnavailable={clubResult.unavailable} recruitmentUnavailable={recruitmentResult.unavailable} eventsUnavailable={eventResult.unavailable} />
 
       <section aria-label="Trending" className="flex flex-col gap-3">
         <SectionHeader

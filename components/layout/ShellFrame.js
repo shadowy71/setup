@@ -7,15 +7,15 @@ import { ShellHeader } from '@/components/layout/ShellHeader';
 
 // One visibility state controls the rail and the header toggle on every route.
 export function ShellFrame({ children, ...props }) {
-  const [open, setOpen] = useState(true);
-  const [mobile, setMobile] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [mobile, setMobile] = useState(null);
   const frameRef = useRef(null);
   const contentRef = useRef(null);
   const pathname = usePathname();
 
   useEffect(() => {
     const content = contentRef.current;
-    if (!content || !window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches) return undefined;
+    if (!content || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return undefined;
     const animation = content.animate(
       [{ opacity: 0.92, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }],
       { duration: 220, easing: 'ease-out' },
@@ -35,7 +35,7 @@ export function ShellFrame({ children, ...props }) {
   }, []);
 
   useEffect(() => {
-    if (!mobile || !open) return undefined;
+    if (mobile !== true || !open) return undefined;
     const priorOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const sidebar = frameRef.current?.querySelector('#app-sidebar');
@@ -68,8 +68,8 @@ export function ShellFrame({ children, ...props }) {
   }, [mobile, open]);
 
   return (
-    <div className="app-frame relative z-10" data-sidebar-open={open} ref={frameRef}>
-      {mobile && open ? <div className="sidebar-backdrop" onClick={() => { setOpen(false); Array.from(frameRef.current?.querySelectorAll('.sidebar-toggle') || []).find((button) => button.getClientRects().length)?.focus(); }} aria-hidden="true" /> : null}
+    <div className="app-frame relative z-10" data-sidebar-open={open} data-sidebar-mode={mobile === null ? 'pending' : mobile ? 'mobile' : 'desktop'} ref={frameRef}>
+      {mobile === true && open ? <div className="sidebar-backdrop" onClick={() => { setOpen(false); Array.from(frameRef.current?.querySelectorAll('.sidebar-toggle') || []).find((button) => button.getClientRects().length)?.focus(); }} aria-hidden="true" /> : null}
       {/* The wrapper carries no `z-*` utility: stacking is owned by
           `.sidebar-host` in app/styles/shell-frame.css, which lifts the rail
           above the content column. A `z-10` here would create a stacking

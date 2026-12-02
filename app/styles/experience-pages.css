@@ -84,7 +84,7 @@
 .discover-search {
   position: relative;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: .85rem;
   padding: .7rem .8rem .7rem 1.15rem;
@@ -93,11 +93,11 @@
   background: linear-gradient(110deg, color-mix(in oklab, var(--color-paper-2) 82%, var(--color-accent)), var(--color-paper-2) 55%, color-mix(in oklab, var(--color-paper-3) 80%, var(--color-accent-warm)));
   box-shadow: inset 0 1px 0 color-mix(in oklab, white 42%, transparent), 0 14px 32px -26px color-mix(in oklab, var(--color-accent) 55%, var(--color-ink));
 }
-.discover-search__icon { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 14px; background: color-mix(in oklab, var(--color-accent) 15%, var(--color-paper-2)); color: var(--color-accent-text); }
+.discover-search__icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; cursor: pointer; border-radius: 14px; background: color-mix(in oklab, var(--color-accent) 15%, var(--color-paper-2)); color: var(--color-accent-text); }
 .discover-search input { min-width: 0; height: 3rem; border: 0; outline: 0; background: transparent; color: var(--color-ink); font-size: 1rem; }
 .discover-search input::placeholder { color: var(--color-muted); }
-.discover-search__submit { display: inline-flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: .5rem; padding: 0 1.05rem; border-radius: 14px; white-space: nowrap; }
-.discover-search__hint { grid-column: 2 / 4; margin-top: -.55rem; color: var(--color-muted); font-size: .68rem; letter-spacing: .04em; }
+.discover-search__icon:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.discover-search__hint { grid-column: 2; margin-top: -.55rem; color: var(--color-muted); font-size: .68rem; letter-spacing: .04em; }
 
 /* Clubs and communities: directory cards breathe; community list gains columns. */
 .campus-experience--clubs > section[aria-label='Club discovery filters'] { padding: 1rem; border-radius: 19px; }
@@ -152,9 +152,8 @@
 @media (max-width: 640px) {
   :is(.campus-experience:not(.campus-experience--map), .event-page-theme) .page-head { padding: 1.1rem; border-radius: 19px; }
   .discover-search { grid-template-columns: auto minmax(0, 1fr); gap: .45rem .7rem; padding: .6rem; border-radius: 17px; }
-  .discover-search__icon { width: 2.25rem; height: 2.25rem; }
+  .discover-search__icon { width: 2.75rem; height: 2.75rem; }
   .discover-search input { height: 2.5rem; font-size: .92rem; }
-  .discover-search__submit { grid-column: 1 / -1; min-height: 2.6rem; }
   .discover-search__hint { display: none; }
   .campus-experience--communities > section[aria-label='Communities'] { grid-template-columns: 1fr; }
   .campus-experience--clubs > section[aria-label='Club discovery filters'] form { grid-template-columns: 1fr; }
@@ -170,3 +169,17 @@
 .event-filter-grid .control { min-width: 0; width: 100%; min-height: 2.75rem; padding-block: .5rem; font-size: 1rem; }
 .event-filter-actions { display: flex; align-items: end; gap: .5rem; }
 @media (min-width: 64rem) { .event-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; } }
+
+/* A small disclosure keeps filters available without dominating the event list. */
+.event-filters__summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .75rem; border: 1px solid var(--color-rule); border-radius: 999px; color: var(--color-muted); font-size: .8125rem; font-weight: 600; cursor: pointer; }
+.event-filters__summary::before { content: '＋'; font-size: 1rem; }
+.event-filters[open] .event-filters__summary::before { content: '−'; }
+.event-filters__summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.event-filters__count { color: var(--color-accent-text); font-size: .75rem; }
+.event-filters[open] > form { margin-top: .5rem; }
+
+/* Compact event navigation with usable touch targets. */
+:root .event-view-controls .btn, :root .event-calendar header .btn, :root .event-calendar header .icon-btn {
+  min-height: 2.75rem; height: 2.75rem; padding-inline: .7rem; font-size: .75rem;
+}
+:root .event-calendar header .icon-btn { min-width: 2.75rem; padding-inline: .5rem; }

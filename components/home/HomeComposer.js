@@ -8,11 +8,28 @@ import { Notice } from '@/components/ui';
 /** The sidebar's Create shortcuts open the same composer used on Home. */
 export function HomeComposer({ canPost = true, authorName, authorUsername, onCreated }) {
   const [requestedKind, setRequestedKind] = useState(null);
+  const [scrolledAway, setScrolledAway] = useState(false);
+  const engaged = useRef(false);
   const root = useRef(null);
   const params = useSearchParams();
   const compose = params.get('compose');
   useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (!engaged.current && Math.abs(y - lastY) >= 4) {
+        setScrolledAway(y > 120 && y > lastY);
+        lastY = y;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  useEffect(() => {
     if (!canPost || !['post', 'poll', 'discussion'].includes(compose)) return;
+    engaged.current = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setScrolledAway(false);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setRequestedKind({ kind: compose });
     const timer = window.setTimeout(() => {
@@ -26,7 +43,7 @@ export function HomeComposer({ canPost = true, authorName, authorUsername, onCre
     return () => window.clearTimeout(timer);
   }, [compose, canPost]);
   return (
-    <div className="home-composer" ref={root}>
+    <div className="home-composer" ref={root} data-scroll-hidden={scrolledAway} inert={scrolledAway} onFocusCapture={() => { engaged.current = true; }} onClickCapture={() => { engaged.current = true; }} onChangeCapture={() => { engaged.current = true; }}>
       {!canPost ? <Notice tone="neutral" icon="lock">Your account cannot publish posts right now.</Notice> : (
         <PostComposer authorName={authorName} authorUsername={authorUsername} onCreated={onCreated} defaultKind={requestedKind?.kind || 'post'} requestedKind={requestedKind} />
       )}

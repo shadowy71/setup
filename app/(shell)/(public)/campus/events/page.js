@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getCurrentUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
 import { can, toActor } from '@/lib/permissions/authorization';
-import { listEventSubmissions, listMyEventSubmissions, listMyRsvps } from '@/lib/data/campus';
+import { listEventSubmissions, listMyEventSubmissions } from '@/lib/data/campus';
 import { listPublishedEvents } from '@/lib/data/public-cache';
 import { listPublicClubOptions, mapPublicClubSlugs } from '@/lib/data/public';
 import { EVENT_CATEGORIES, ROUTES, PAGE_SIZE } from '@/lib/constants';
@@ -29,11 +29,12 @@ export async function generateMetadata({ searchParams }) {
   });
 }
 
-const RSVP_LABELS = { going: 'You’re going', interested: 'Interested', not_going: 'Can’t make it', waitlist: 'Waitlisted' };
-
 function FilterBar({ current, clubs }) {
+  const activeCount = [current.club, current.category, current.source].filter(Boolean).length;
   return (
-    <form method="get" action="/campus/events" className="card flex flex-col gap-3 p-3" aria-label="Filter events">
+    <details className="event-filters">
+      <summary className="event-filters__summary">Filters {activeCount ? <span className="event-filters__count">{activeCount} active</span> : null}</summary>
+      <form method="get" action="/campus/events" className="card flex flex-col gap-3 p-3" aria-label="Filter events">
       <input type="hidden" name="view" value={current.view} />
       {current.view === 'calendar' ? <input type="hidden" name="month" value={current.month} /> : null}
       {current.view === 'agenda' && current.when === 'past' ? <input type="hidden" name="when" value="past" /> : null}
@@ -69,7 +70,8 @@ function FilterBar({ current, clubs }) {
           <LinkButton href={`/campus/events?view=${current.view}`} size="sm" variant="ghost">Clear</LinkButton>
         </div>
       </div>
-    </form>
+      </form>
+    </details>
   );
 }
 
@@ -78,12 +80,12 @@ function FilterBar({ current, clubs }) {
  *
  * The published-event list is the shared anonymous cache (`listPublishedEvents`)
  * for everyone: `anon` RLS allows published rows only and the projection has no
- * attendee, RSVP or review fields. Viewer-specific RSVP state, staff review
+ * attendee or review fields. Staff review
  * queues and personal submissions are fetched separately with the session
  * client, only when a real Campus+ profile exists, and are never cached.
  *
  * Guests can browse, filter, paginate, switch to the calendar and date-filter;
- * they get no management controls, no drafts and no personal RSVP badges.
+ * they get no management controls or drafts.
  */
 export default async function EventsPage({ searchParams }) {
   const params = await searchParams;
@@ -129,21 +131,11 @@ export default async function EventsPage({ searchParams }) {
             clubId: club || null, category: category || null, source: source || null,
           });
 
-  // Start the RSVP lookup as soon as its event IDs are available, independently
-  // of club options and moderation queues. All viewer-specific reads still use
-  // the session client; only the anonymous event catalogue is shared.
-  const eventAndRsvps = (async () => {
-    const result = await eventsQuery;
-    const rsvps = viewer && supabase && result.items.length
-      ? await listMyRsvps(supabase, result.items.map((event) => event.id), viewer.profile.id)
-      : new Map();
-    return { result, rsvps };
-  })();
-  const [clubOptions, publicClubs, guestClubs, { result, rsvps }, submissions, mine] = await Promise.all([
+  const [clubOptions, publicClubs, guestClubs, result, submissions, mine] = await Promise.all([
     clubOptionsQuery,
     mapPublicClubSlugs(),
     viewer ? Promise.resolve(null) : listPublicClubOptions(),
-    eventAndRsvps,
+    eventsQuery,
     canReview && supabase ? listEventSubmissions(supabase) : Promise.resolve({ items: [], unavailable: false }),
     canSubmit && !canReview && supabase ? listMyEventSubmissions(supabase, viewer.profile.id) : Promise.resolve({ items: [], unavailable: false }),
   ]);
@@ -165,7 +157,7 @@ export default async function EventsPage({ searchParams }) {
     <div className="flex flex-col gap-4">
       <PageHeader
         title="Events"
-        description="The campus activity calendar — official events and reviewed student-organized events. Browsing is open to everyone; RSVPs need a Campus+ account."
+        description="The campus activity calendar — official events and reviewed student-organized events. Browsing is open to everyone; registration requires a Campus+ account."
         back={{ href: viewer ? ROUTES.campus : ROUTES.clubs, label: viewer ? 'Campus' : 'Clubs' }}
         action={
           viewer
@@ -174,7 +166,7 @@ export default async function EventsPage({ searchParams }) {
         }
       />
 
-      <Card className="flex flex-wrap items-center gap-1.5 p-3">
+      <Card className="event-view-controls flex flex-wrap items-center gap-1 p-2">
         <LinkButton href={agendaQuery({ view: 'agenda', day: '' })} size="sm" variant={view === 'agenda' ? 'secondary' : 'ghost'}>Agenda</LinkButton>
         <LinkButton href={`/campus/events?view=calendar${club ? `&club=${club}` : ''}${category ? `&category=${category}` : ''}${source ? `&source=${source}` : ''}`} size="sm" variant={view === 'calendar' ? 'secondary' : 'ghost'}>Calendar</LinkButton>
         {view === 'agenda' ? (
@@ -199,7 +191,7 @@ export default async function EventsPage({ searchParams }) {
       {!viewer ? (
         <GuestActionPrompt
           title="Everyone can see what’s happening"
-          description="The calendar, filters and event pages are public. Sign in with your institutional Google account to RSVP, submit an event or see your own submissions."
+          description="The calendar, filters and event pages are public. Sign in to register for eligible events, submit an event or see your own submissions."
           next={guestNext}
           intent="submit_event"
           actionLabel="Sign in with Google"
@@ -274,7 +266,6 @@ export default async function EventsPage({ searchParams }) {
                     { label: formatDate(event.starts_on), tone: 'accent' },
                     ...(event.start_time ? [{ label: formatTime(event.start_time) }] : []),
                     ...(categoryLabel(event.category) ? [{ label: categoryLabel(event.category) }] : []),
-                    ...(viewer && rsvps.get(event.id) ? [{ label: RSVP_LABELS[rsvps.get(event.id)] || rsvps.get(event.id), tone: 'success' }] : []),
                   ]}
                   meta={[event.location, event.organizer]}
                   footer={linkedClub ? (

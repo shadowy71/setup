@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 describe('event cancellation control', () => {
-  it('opts only ticket cancellation into the compact form without changing its action', () => {
+  it('removes the participant cancellation button without deleting the backend action', () => {
     const ticket = readFileSync('components/events/TicketRegistration.js', 'utf8');
-    expect(ticket).toContain('<ActionForm compact action={cancelEventTicket}');
-    expect(ticket).toContain('ticket_id: ticket.id, event_id: eventId');
-    expect(ticket).toContain("ticket.status === 'confirmed' && ticket.final_price_paise > 0");
+    expect(ticket).not.toContain('cancelEventTicket');
+    expect(ticket).not.toContain('Cancel registration');
+    expect(ticket).toContain('contact the event organizer');
+    expect(readFileSync('lib/actions/event-tickets.js', 'utf8')).toContain('cancelEventTicket');
   });
   it('keeps regular forms unchanged and uses the accessible small secondary control for compact forms', () => {
     const form = readFileSync('components/forms/ActionForm.js', 'utf8');

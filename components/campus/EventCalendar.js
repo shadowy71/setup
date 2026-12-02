@@ -34,7 +34,7 @@ export function EventCalendar({ year, month, events = [], today, query = {} }) {
   }
 
   return (
-    <section aria-label={`Events for ${monthLabel(year, month)}`} className="card overflow-hidden">
+    <section aria-label={`Events for ${monthLabel(year, month)}`} className="event-calendar card overflow-hidden">
       <header className="flex items-center justify-between gap-2 border-b border-line bg-surface-2 px-3 py-2.5">
         <Link href={hrefFor({ month: monthParam(prev.year, prev.month) })} className="icon-btn" aria-label={`Previous month, ${monthLabel(prev.year, prev.month)}`}>
           <Icon name="chevronLeft" size={16} />
@@ -100,7 +100,7 @@ export function EventCalendar({ year, month, events = [], today, query = {} }) {
         ))}
       </div>
       <p className="border-t border-line px-3 py-2 text-2xs text-muted">
-        Dotted chips are student-organized events; the rest are official. Every event opens its detail page with RSVP.
+        Dotted chips are student-organized events; the rest are official. Select an event to see its details.
       </p>
     </section>
   );
