@@ -1,16 +1,69 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { ROUTES } from '@/lib/constants';
 import { Icon } from '@/components/ui/icons';
-import { BrandLockup, CollegeCrest } from '@/components/brand/Brand';
+import { BrandLockup, BrandMark, CollegeCrest } from '@/components/brand/Brand';
 import { CreateMenu } from '@/components/layout/CreateMenu';
 import { getTimetableHref } from '@/lib/timetable/meta';
 import { formatUnread } from '@/lib/notifications/format';
 import { resolveActiveHref } from '@/lib/navigation/active';
 import { primaryNavigation } from '@/lib/navigation/primary';
 import { MessageUnreadBadge } from '@/components/layout/MessageUnreadBadge';
+
+// A vertical adaptation of the supplied MagnificationDock. Keep the real
+// anchors and Create menu rather than introducing a second navigation model.
+function CompactDock({ primary, secondary, current, timetableHref, canModerate, canAdmin, createItems, onNavigate, user }) {
+  const [tooltip, setTooltip] = useState(null);
+  const reset = (panel) => panel.querySelectorAll('[data-dock-item]').forEach((item) => item.style.removeProperty('--dock-scale'));
+  const onPointerMove = (event) => {
+    if (event.pointerType === 'touch' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    const panel = event.currentTarget;
+    panel.querySelectorAll('[data-dock-item]').forEach((item) => {
+      const rect = item.getBoundingClientRect();
+      const influence = Math.max(0, 1 - Math.abs(event.clientY - (rect.top + rect.height / 2)) / 105);
+      item.style.setProperty('--dock-scale', (1 + 0.26 * influence).toFixed(3));
+    });
+  };
+  const showTip = (event) => {
+    const item = event.target.closest('[data-dock-label]');
+    if (!item || !event.currentTarget.contains(item)) return;
+    const rect = item.getBoundingClientRect();
+    setTooltip({ label: item.dataset.dockLabel, top: Math.max(20, Math.min(window.innerHeight - 20, rect.top + rect.height / 2)), left: rect.right + 12 });
+  };
+  const dockLink = (item) => {
+    const NavigationLink = item.href === timetableHref ? 'a' : Link;
+    return <NavigationLink key={item.href} href={item.href} {...(item.href !== timetableHref && item.href === ROUTES.home ? { prefetch: false } : {})}
+      className="compact-dock__item" data-dock-item="" data-dock-label={item.label}
+      aria-current={current === item.href ? 'page' : undefined}>
+      <Icon name={item.icon} size={20} className="compact-dock__icon" />
+      <span className="sr-only">{item.label}</span>
+      {item.href === ROUTES.chat ? <MessageUnreadBadge /> : null}
+      {item.unread?.visible ? <span className="nav-count" aria-label={item.unread.aria}>{item.unread.text}</span> : null}
+    </NavigationLink>;
+  };
+  const staff = [
+    ...(canModerate ? [{ href: ROUTES.moderator, label: 'Moderation', icon: 'shield' }] : []),
+    ...(canAdmin ? [{ href: ROUTES.admin, label: 'Admin', icon: 'eye' }] : []),
+  ];
+  return <aside id="app-sidebar" aria-label="Campus navigation" className="side-panel compact-dock glass-floating"
+    onClick={(event) => { if (event.target.closest('a[href]')) onNavigate?.(); }}
+    onPointerMove={onPointerMove} onPointerLeave={(event) => { reset(event.currentTarget); setTooltip(null); }}
+    onPointerOver={showTip} onPointerOut={(event) => { if (event.target.closest('[data-dock-label]') && !event.relatedTarget?.closest?.('[data-dock-label]')) setTooltip(null); }} onFocus={showTip} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setTooltip(null); }}
+    onScroll={() => setTooltip(null)}>
+    <span className="side-panel__glow" aria-hidden="true" />
+    <div className="compact-dock__brand"><BrandMark size="md" /></div>
+    {createItems.length ? <div className="compact-dock__create"><CreateMenu items={createItems} onNavigate={onNavigate} compact /></div> : null}
+    <nav aria-label="Primary" className="compact-dock__group">{primary.map(dockLink)}</nav>
+    <div className="side-panel__rule compact-dock__rule" aria-hidden="true" />
+    <nav aria-label="Secondary" className="compact-dock__group">{secondary.map(dockLink)}{staff.map(dockLink)}</nav>
+    {!user ? <div className="compact-dock__group compact-dock__signin">{dockLink({ href: '/login', label: 'Sign in', icon: 'user' })}</div> : null}
+    {tooltip ? createPortal(<div className="compact-dock__tooltip" style={{ top: tooltip.top, left: tooltip.left }} aria-hidden="true">{tooltip.label}</div>, document.body) : null}
+  </aside>;
+}
 
 /**
  * Desktop navigation: a suspended sheet of frosted glass carrying the Campus+
@@ -25,7 +78,7 @@ import { MessageUnreadBadge } from '@/components/layout/MessageUnreadBadge';
  * It is a client component only because it highlights the active route; it
  * renders no data of its own.
  */
-export function Sidebar({ user = null, unreadNotifications = 0, canModerate = false, canAdmin = false, createItems = [], onNavigate, mobile = false, onClose }) {
+export function Sidebar({ user = null, unreadNotifications = 0, canModerate = false, canAdmin = false, createItems = [], onNavigate, mobile = false, onClose, compact = false }) {
   const pathname = usePathname();
 
   const unread = formatUnread(unreadNotifications);
@@ -48,6 +101,7 @@ export function Sidebar({ user = null, unreadNotifications = 0, canModerate = fa
     ...(canAdmin ? [ROUTES.admin] : []),
   ]);
   const active = (href) => current === href;
+  if (compact && !mobile) return <CompactDock primary={primary} secondary={secondary} current={current} timetableHref={timetableHref} canModerate={canModerate} canAdmin={canAdmin} createItems={createItems} onNavigate={onNavigate} user={user} />;
 
   return (
     <aside id="app-sidebar" aria-label="Campus navigation" role={mobile ? "dialog" : undefined} aria-modal={mobile ? "true" : undefined} tabIndex={-1} className="side-panel glass-floating fixed inset-y-3 left-3 z-50 flex w-[15.5rem] flex-col overflow-y-auto" onClick={(event) => {

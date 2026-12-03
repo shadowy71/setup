@@ -10,7 +10,7 @@
 
 import { Button, Dropdown, MenuLink } from '@/components/ui';
 
-export function CreateMenu({ items = [], onNavigate }) {
+export function CreateMenu({ items = [], onNavigate, compact = false }) {
   if (!items.length) return null;
 
   return (
@@ -18,7 +18,7 @@ export function CreateMenu({ items = [], onNavigate }) {
       label="Create"
       align="left"
       className="w-full"
-      matchTriggerWidth
+      matchTriggerWidth={!compact}
       trigger={({ open, toggle }) => (
         <Button
           className="create-menu__trigger"
@@ -27,10 +27,13 @@ export function CreateMenu({ items = [], onNavigate }) {
           block
           icon={open ? 'close' : 'plus'}
           onClick={toggle}
+          aria-label={compact ? 'Create' : undefined}
+          data-dock-item={compact ? '' : undefined}
+          data-dock-label={compact ? 'Create' : undefined}
           aria-expanded={open}
           aria-haspopup="menu"
         >
-          Create
+          {compact ? null : 'Create'}
         </Button>
       )}
     >

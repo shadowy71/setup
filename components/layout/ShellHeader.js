@@ -70,7 +70,7 @@ export function ShellHeader({ user = null, unreadNotifications = 0, isStaff = fa
   };
 
   const sidebarToggle = (
-    <button type="button" className="icon-btn sidebar-toggle" aria-label={sidebarOpen ? 'Close sidebar' : 'Open sidebar'} aria-expanded={sidebarOpen} aria-controls="app-sidebar" onClick={onToggleSidebar}>
+    <button type="button" className="icon-btn sidebar-toggle" aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'} aria-expanded={sidebarOpen} aria-controls="app-sidebar" onClick={onToggleSidebar}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <rect x="3" y="4" width="18" height="16" rx="3" />
         <path d="M9 4v16" />
