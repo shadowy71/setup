@@ -13,7 +13,10 @@ async function scroll(y) { await act(async () => { Object.defineProperty(window,
 describe('home composer scroll behavior', () => {
   it('removes the hidden wrapper from layout rather than leaving an empty gap', () => {
     const css = readFileSync('app/styles/home-dashboard.css', 'utf8');
-    expect(css).toMatch(/\.home-composer\[data-scroll-hidden='true'\]\s*\{\s*display:\s*none/);
+    expect(css).toMatch(/\.home-composer\[data-scroll-hidden='true'\]\s*\{\s*grid-template-rows:\s*0fr/);
+    expect(css).toContain('grid-template-rows 240ms');
+    expect(css).toContain('prefers-reduced-motion: reduce');
+    expect(css).toContain('transition: none');
   });
   it('hides on downward scroll, returns on upward scroll, and stays available after interaction', async () => {
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
@@ -21,7 +24,7 @@ describe('home composer scroll behavior', () => {
     await act(async () => root.render(React.createElement(HomeComposer)));
     const composer = node.querySelector('.home-composer');
     await scroll(160); expect(composer.dataset.scrollHidden).toBe('true');
-    await scroll(140); expect(composer.dataset.scrollHidden).toBe('false');
+    await scroll(130); expect(composer.dataset.scrollHidden).toBe('false');
     await act(async () => node.querySelector('textarea').focus());
     await scroll(250); expect(composer.dataset.scrollHidden).toBe('false');
   });

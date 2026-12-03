@@ -36,7 +36,7 @@ describe('Home layout refinement', () => {
     // Rail modules: surface-tier glass.
     expect(css).toMatch(/\.home-stage \.rail-island\s*\{[^}]*background-color: color-mix\([^}]*glass-surface-tint[^}]*\);[^}]*backdrop-filter: var\(--glass-surface-blur\);/);
     // The composer form: floating-tier glass.
-    expect(css).toMatch(/\.home-stage \.home-composer > form\s*\{[^}]*background-color: color-mix\([^}]*glass-floating-tint[^}]*\);[^}]*backdrop-filter: var\(--glass-floating-blur\);/);
+    expect(css).toMatch(/\.home-stage \.home-composer__content > form\s*\{[^}]*background-color: color-mix\([^}]*glass-floating-tint[^}]*\);[^}]*backdrop-filter: var\(--glass-floating-blur\);/);
     // The collapsed trigger is a well, not a plate.
     expect(css).toMatch(/\.home-stage \.home-composer__open\s*\{[^}]*background-color: var\(--cp-glass-well-tint\);[^}]*box-shadow: var\(--glass-well-shadow\);/);
     expect(css).toMatch(/\.home-stage \.stream-card\s*\{[^}]*border-radius: var\(--radius-md\);/);
@@ -47,7 +47,7 @@ describe('Home layout refinement', () => {
     expect(css).toContain('--home-separator: linear-gradient(90deg, var(--home-rule-stops))');
     expect(css).toContain('--home-separator-vertical: linear-gradient(180deg, var(--home-rule-stops))');
     expect(css).toContain('filter: var(--home-rule-edge, none)');
-    expect(css).toMatch(/\.home-stage \.home-pulse::after,\s*:root \.home-stage \.home-composer::after\s*\{[^}]*height: 1px;[^}]*background: var\(--home-separator\);/);
+    expect(css).toMatch(/\.home-stage \.home-pulse::after,\s*:root \.home-stage \.home-composer__content::after\s*\{[^}]*height: 1px;[^}]*background: var\(--home-separator\);/);
     expect(css).toMatch(/\.home-stage \.rail-island::after\s*\{[^}]*height: 1px;[^}]*background: var\(--home-separator\);/);
     expect(css).toContain('.home-stage .rail-island--market::after');
     expect(css).toContain('.home-stage .home-body__rail:not(:has(.rail-island--market)) .rail-island--events::after');

@@ -18,7 +18,7 @@ export function HomeComposer({ canPost = true, authorName, authorUsername, onCre
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      if (!engaged.current && Math.abs(y - lastY) >= 4) {
+      if (!engaged.current && Math.abs(y - lastY) >= 24) {
         setScrolledAway(y > 120 && y > lastY);
         lastY = y;
       }
@@ -45,9 +45,11 @@ export function HomeComposer({ canPost = true, authorName, authorUsername, onCre
   }, [compose, canPost]);
   return (
     <div className="home-composer" ref={root} data-scroll-hidden={hidden} inert={hidden} onFocusCapture={() => { engaged.current = true; }} onClickCapture={() => { engaged.current = true; }} onChangeCapture={() => { engaged.current = true; }}>
+      <div className="home-composer__collapse"><div className="home-composer__content">
       {!canPost ? <Notice tone="neutral" icon="lock">Your account cannot publish posts right now.</Notice> : (
         <PostComposer authorName={authorName} authorUsername={authorUsername} onCreated={onCreated} defaultKind={requestedKind?.kind || 'post'} requestedKind={requestedKind} />
       )}
+      </div></div>
     </div>
   );
 }

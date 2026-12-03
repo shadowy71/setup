@@ -432,11 +432,12 @@
   :root .home-stage .home-explore-link { transition: none; }
 }
 
-/* The composer wrapper is a section, while its input/expanded form remain
-   genuine interactive containers. No composer markup or behavior changes. */
+/* The composer wrapper is a section; its input remains an interactive container. */
 :root .home-stage .home-composer {
   position: relative;
-  padding: 1.25rem 0;
+  display: grid;
+  grid-template-rows: 1fr;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -445,14 +446,20 @@
   backdrop-filter: none;
 }
 :root .home-stage .home-composer::before { display: none; content: none; }
-/* Remove the entire wrapper from layout, not just its form, so the feed
-   closes the gap. The mounted composer retains any draft state. */
-:root .home-stage .home-composer[data-scroll-hidden='true'] { display: none; }
+/* Collapse the actual layout height rather than abruptly removing the panel.
+   The inner wrapper can shrink to zero while the mounted draft stays intact. */
+:root .home-stage .home-composer { transition: grid-template-rows 240ms cubic-bezier(.22, 1, .36, 1), margin-bottom 240ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease; }
+:root .home-stage .home-composer__collapse { min-height: 0; overflow: hidden; }
+:root .home-stage .home-composer__content { position: relative; padding: 1.25rem 0; }
+:root .home-stage .home-composer[data-scroll-hidden='true'] { grid-template-rows: 0fr; margin-bottom: -0.75rem; opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root .home-stage .home-composer { transition: none; }
+}
 
 /* The composer form is the feed's primary input, so it is a control-tier
    glass panel: shallower blur than a card, a recessed well for the textarea,
    and a rim that reads as an edge rather than a drawn border. */
-:root .home-stage .home-composer > form {
+:root .home-stage .home-composer__content > form {
   border-radius: var(--radius-lg);
   border: 1px solid var(--glass-floating-rim);
   background-color: color-mix(in oklab, var(--cp-glass-floating-tint) 82%, transparent);
@@ -461,10 +468,10 @@
   -webkit-backdrop-filter: var(--glass-floating-blur);
   backdrop-filter: var(--glass-floating-blur);
 }
-:root[data-theme='dark'] .home-stage .home-composer > form {
+:root[data-theme='dark'] .home-stage .home-composer__content > form {
   background-color: color-mix(in oklab, var(--cp-glass-floating-tint) 72%, transparent);
 }
-:root[data-theme='light'] .home-stage .home-composer > form {
+:root[data-theme='light'] .home-stage .home-composer__content > form {
   background-color: color-mix(in oklab, var(--cp-glass-floating-tint) 78%, transparent);
 }
 :root .home-stage .home-composer__open {
@@ -495,7 +502,7 @@
 /* One quiet fade between the major left-column movements. The feed heading
    keeps its own structural rule; the navigation row no longer adds another. */
 :root .home-stage .home-pulse::after,
-:root .home-stage .home-composer::after {
+:root .home-stage .home-composer__content::after {
   content: '';
   position: absolute;
   right: 0;
