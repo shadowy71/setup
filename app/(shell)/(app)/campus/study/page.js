@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import { normalizeBranch } from '@/lib/branches';
 import { requireUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
@@ -18,6 +19,7 @@ const pick = (value, options) => (options.some((option) => option.value === valu
 
 function FilterForm({ current }) {
   return (
+    <FilterDisclosure active={Boolean(current.q.trim() || current.subject.trim() || current.purpose || current.mode || current.availability)}>
     <form method="get" action="/campus/study" className="card flex flex-col gap-3 p-3" aria-label="Filter study requests">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <label className="flex flex-col gap-1 text-2xs font-semibold text-muted">
@@ -61,6 +63,7 @@ function FilterForm({ current }) {
         </div>
       </div>
     </form>
+    </FilterDisclosure>
   );
 }
 

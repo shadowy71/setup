@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import { LostFoundGallery } from '@/components/campus/LostFoundGallery';
 import { requireUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
@@ -40,6 +41,7 @@ export default async function LostFoundPage({ searchParams }) {
         action={canCreate ? <LinkButton href="/campus/lost-found/new" size="sm" icon="plus">Report an item</LinkButton> : null}
       />
 
+      <FilterDisclosure active={Boolean(q || kind || showResolved)}>
       <Card className="flex flex-wrap items-center gap-1.5 p-3">
         <LinkButton href="/campus/lost-found" size="sm" variant={!kind && !showResolved ? 'secondary' : 'ghost'}>Everything</LinkButton>
         <LinkButton href="/campus/lost-found?kind=lost" size="sm" variant={kind === 'lost' ? 'secondary' : 'ghost'}>Lost</LinkButton>
@@ -54,6 +56,7 @@ export default async function LostFoundPage({ searchParams }) {
         <input id="lost-found-search" name="q" defaultValue={q} maxLength={120} className="control control-input min-w-0 flex-1" placeholder="Search reports" />
         <button type="submit" className="btn btn-secondary">Search</button>
       </form>
+      </FilterDisclosure>
       {unavailable ? <Notice tone="warning" icon="flag">Lost &amp; found could not be loaded right now.</Notice> : null}
 
       {!unavailable && !items.length ? (

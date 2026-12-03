@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import { RideGallery } from '@/components/campus/RideGallery';
 import { requireUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
@@ -42,6 +43,7 @@ export default async function RidesPage({ searchParams }) {
         action={canCreate ? <LinkButton href="/campus/rides/new" size="sm" icon="plus">Post a ride</LinkButton> : null}
       />
 
+      <FilterDisclosure active={Boolean(kind || date || origin || destination)} label="Filters">
       <form action="/campus/rides" className="grid gap-2 sm:grid-cols-2" role="search">
         <label className="text-xs text-muted">Ride type<select name="kind" defaultValue={kind} className="control control-select"><option value="">All rides</option><option value="offer">Offers</option><option value="request">Requests</option></select></label>
         <label className="text-xs text-muted">Date<input type="date" name="date" defaultValue={date} className="control control-input" /></label>
@@ -49,6 +51,7 @@ export default async function RidesPage({ searchParams }) {
         <label className="text-xs text-muted">To<input name="destination" maxLength={120} defaultValue={destination} className="control control-input" /></label>
         <div className="flex gap-2"><button type="submit" className="btn btn-secondary btn-sm">Apply filters</button><LinkButton href="/campus/rides" size="sm" variant="ghost">Clear</LinkButton></div>
       </form>
+      </FilterDisclosure>
       {unavailable ? <Notice tone="warning" icon="flag">Rides could not be loaded right now.</Notice> : null}
 
       {!unavailable && !items.length ? (

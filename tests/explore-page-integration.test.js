@@ -29,8 +29,9 @@ describe('existing Explore page integration', () => {
     expect(mocks.listEvents).toHaveBeenCalledWith({ limit: 30, upcoming: true });
     expect(mocks.rpc).toHaveBeenCalledWith('trending_posts', expect.any(Object));
     expect(mocks.searchProps).toHaveLength(0);
-    expect(html).toContain('Search across clubs, events, projects, opportunities and shared interests.');
-    for (const text of ['more happening on campus', 'Clubs worth exploring', 'Recruitment information', 'Upcoming campus events', 'Trending now']) expect(html).toContain(text);
+    expect(html).not.toContain('Search across clubs, events, projects, opportunities and shared interests.');
+    expect(html).not.toContain('more happening on campus');
+    for (const text of ['Clubs worth exploring', 'Recruitment information', 'Upcoming campus events', 'Trending now']) expect(html).toContain(text);
     expect(html).not.toContain('aria-label="Browse campus"');
     expect(html).not.toContain('Every module has its own page.');
     expect(html).toContain('href="/clubs"');

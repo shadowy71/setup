@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
@@ -120,6 +121,7 @@ export default async function GigsPage({ searchParams }) {
         ))}
       </section>
 
+      <FilterDisclosure active={hasFilters} label="Filters">
       <section className="card flex flex-col gap-3 p-3" aria-label="Filter gigs">
         <nav aria-label="Gig status" className="flex flex-wrap gap-1.5">
           {STATE_TABS.map((tab) => (
@@ -221,6 +223,7 @@ export default async function GigsPage({ searchParams }) {
           {!skills.items.length ? <span>No skills listed yet.</span> : null}
         </div>
       </section>
+      </FilterDisclosure>
 
       {gigs.unavailable ? (
         <Notice tone="warning" icon="flag">

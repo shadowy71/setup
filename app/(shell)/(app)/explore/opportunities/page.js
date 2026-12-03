@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
@@ -23,6 +24,7 @@ const SOURCES = [
 
 function FilterBar({ current }) {
   return (
+    <FilterDisclosure active={Boolean(current.q.trim() || current.category || current.source || current.mode || current.expired || current.sort === 'deadline')}>
     <form method="get" action="/explore/opportunities" className="card flex flex-col gap-3 p-3" aria-label="Filter opportunities">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <label className="flex flex-col gap-1 text-2xs font-semibold text-muted">
@@ -75,6 +77,7 @@ function FilterBar({ current }) {
         </div>
       </div>
     </form>
+    </FilterDisclosure>
   );
 }
 

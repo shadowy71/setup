@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
@@ -257,6 +258,7 @@ export default async function AdminPage({ searchParams }) {
       {/* ---------------------------------------------------------------- users */}
       {activeTab === 'users' && users ? (
         <section aria-label="Users" className="flex flex-col gap-3">
+      <FilterDisclosure active={Boolean(q)} label="Search">
           <form method="get" action={ROUTES.admin} className="card flex flex-wrap items-end gap-2 p-3">
             <input type="hidden" name="tab" value="users" />
             <label className="flex min-w-[12rem] flex-1 flex-col gap-1.5">
@@ -273,6 +275,7 @@ export default async function AdminPage({ searchParams }) {
               Search
             </Button>
           </form>
+      </FilterDisclosure>
 
           {users.unavailable ? (
             <Notice tone="warning" icon="flag">Accounts could not be loaded. Refresh to try again.</Notice>
@@ -353,6 +356,7 @@ export default async function AdminPage({ searchParams }) {
             here, one account at a time — the account stays a Visitor, it never becomes a student.
           </Notice>
 
+          <FilterDisclosure active={Boolean(q)} label="Search">
           <form className="flex flex-wrap items-end gap-2" action={ROUTES.admin} method="get">
             <input type="hidden" name="tab" value="external" />
             <label className="flex flex-col gap-1 text-2xs text-muted">
@@ -369,6 +373,7 @@ export default async function AdminPage({ searchParams }) {
               Search
             </Button>
           </form>
+          </FilterDisclosure>
 
           {externalUsers.unavailable ? (
             <Notice tone="warning" icon="flag">External accounts could not be loaded. Refresh to try again.</Notice>

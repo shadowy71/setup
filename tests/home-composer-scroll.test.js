@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import React, { act } from 'react';
+import { readFileSync } from 'node:fs';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
@@ -10,6 +11,10 @@ let root; let node;
 afterEach(async () => { if (root) await act(async () => root.unmount()); node?.remove(); root = null; delete globalThis.IS_REACT_ACT_ENVIRONMENT; });
 async function scroll(y) { await act(async () => { Object.defineProperty(window, 'scrollY', { value: y, configurable: true }); window.dispatchEvent(new Event('scroll')); }); }
 describe('home composer scroll behavior', () => {
+  it('removes the hidden wrapper from layout rather than leaving an empty gap', () => {
+    const css = readFileSync('app/styles/home-dashboard.css', 'utf8');
+    expect(css).toMatch(/\.home-composer\[data-scroll-hidden='true'\]\s*\{\s*display:\s*none/);
+  });
   it('hides on downward scroll, returns on upward scroll, and stays available after interaction', async () => {
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
     globalThis.IS_REACT_ACT_ENVIRONMENT = true; node = document.createElement('div'); document.body.appendChild(node); root = createRoot(node);

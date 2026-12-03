@@ -13,6 +13,7 @@ export function HomeComposer({ canPost = true, authorName, authorUsername, onCre
   const root = useRef(null);
   const params = useSearchParams();
   const compose = params.get('compose');
+  const hidden = canPost && scrolledAway;
   useEffect(() => {
     let lastY = window.scrollY;
     const onScroll = () => {
@@ -43,7 +44,7 @@ export function HomeComposer({ canPost = true, authorName, authorUsername, onCre
     return () => window.clearTimeout(timer);
   }, [compose, canPost]);
   return (
-    <div className="home-composer" ref={root} data-scroll-hidden={scrolledAway} inert={scrolledAway} onFocusCapture={() => { engaged.current = true; }} onClickCapture={() => { engaged.current = true; }} onChangeCapture={() => { engaged.current = true; }}>
+    <div className="home-composer" ref={root} data-scroll-hidden={hidden} inert={hidden} onFocusCapture={() => { engaged.current = true; }} onClickCapture={() => { engaged.current = true; }} onChangeCapture={() => { engaged.current = true; }}>
       {!canPost ? <Notice tone="neutral" icon="lock">Your account cannot publish posts right now.</Notice> : (
         <PostComposer authorName={authorName} authorUsername={authorUsername} onCreated={onCreated} defaultKind={requestedKind?.kind || 'post'} requestedKind={requestedKind} />
       )}

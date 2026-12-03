@@ -25,32 +25,15 @@ The images are ≤ 100 KB JPEGs at ~1280 px; the `=w256` suffix asks Google for
 a 256 px thumbnail, which stays sharp at the 58 px (card) and 64 px (hero)
 render sizes even on 2× screens.
 
-## The 17 marks
+## Corrected mappings
 
-| File (`WhatsApp Image 2026-11-28 at …`) | `lib/clubs/logos.js` slug |
-| --- | --- |
-| `11.28.34 (1).jpeg` | `ciesa` — Civil Engineering Students Association |
-| `11.28.34.jpeg` | `aimsa` — AI & Machine Learning Students Association |
-| `11.28.35 (1).jpeg` | `mlsc-pccoe` — Microsoft Learn Student Club *(inert — see below)* |
-| `11.28.35 (2).jpeg` | `etsa` — Electronics & Telecommunication Students Association |
-| `11.28.35.jpeg` | `cresa` — CRESA |
-| `11.28.37 (1).jpeg` | `gdg-campus` — GDG on Campus |
-| `11.28.37 (2).jpeg` | `itsa` — Information Technology Students Association |
-| `11.28.37.jpeg` | `mesa` — Mechanical Engineering Students Association |
-| `11.28.38 (1).jpeg` | `owasp-pccoe` — OWASP PCCOE |
-| `11.28.38 (2).jpeg` | `acm-w-pccoe` — ACM-W PCCOE |
-| `11.28.38.jpeg` | `team-solarium` — Team Solarium |
-| `11.28.39 (1).jpeg` | `acm-pccoe` — ACM PCCOE |
-| `11.28.39.jpeg` | `team-ambush` — Team Ambush |
-| `11.28.40 (1).jpeg` | `team-anantam` — Team Anantam |
-| `11.28.40 (2).jpeg` | `team-kratos-racing-electric` — Kratos Racing |
-| `11.28.40.jpeg` | `team-automatons` — Team Automatons |
-| `11.28.41.jpeg` | `team-maverick-india` — Team Maverick *(ID pending — file not shared yet)* |
-
-File-name → slug was verified image-by-image in the 2026-11-28 review. The
-Drive ID for each mark was recorded from the operator's public-link sharing
-pass the same day (`name-descending` order of the `WhatsApp Image…` files
-matches the pasted link order exactly).
+The live mapping was corrected using the reported current-card → actual-logo
+pairings. See `lib/clubs/logos.js` for the ID and previous card for each mark.
+These pairings have not been independently image-verified. CIESA and ITSA have
+no identified matching mark in the supplied pairings and use monograms until
+confirmed. Do not assume the earlier file-name-to-ID ordering was correct.
+The private registration script maps original local filenames, not these public
+Drive IDs; independently verify the files before using that alternative path.
 
 ## Adding or replacing a mark
 
@@ -89,7 +72,7 @@ gateway round-trip per cold render.
 
 ## MLSC is not in the catalogue yet
 
-The Microsoft Learn Student Club mark is wired for slug `mlsc-pccoe`, but the
+The reported Microsoft Learn Student Club mark is wired for slug `mlsc-pccoe`, but the
 seeded catalogue (migration 032) has no `mlsc-pccoe` row, so there is no page
 to render it on yet. To add it, a migration is required (for example an
 `insert ... on conflict do nothing` for `mlsc-pccoe`, name `MLSC — Microsoft

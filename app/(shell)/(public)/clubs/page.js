@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import { SpaceGallery } from '@/components/campus/SpaceGallery';
 import Link from 'next/link';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -143,6 +144,7 @@ export default async function ClubsPage({ searchParams }) {
         action={headerAction}
       />
 
+      <FilterDisclosure active={hasFilters} label="Filters">
       <section aria-label="Club discovery filters" className="card flex flex-col gap-3 p-3">
         <nav className="flex flex-wrap gap-1.5" aria-label="Club categories">
           <Link href={hrefWith({ category: null })} prefetch={false} className="chip" data-active={!category}>
@@ -190,6 +192,7 @@ export default async function ClubsPage({ searchParams }) {
           </div>
         </form>
       </section>
+      </FilterDisclosure>
 
       {!viewer && user ? (
         <Notice tone="info" icon="user">

@@ -87,11 +87,6 @@ export default async function ExplorePage({ searchParams }) {
         <input id="campus-discovery-query" name="q" type="search" minLength={2} maxLength={80} placeholder="Try robotics, open mic, study partners…" />
         <span className="discover-search__hint">Search campus life</span>
       </form>
-      <section aria-labelledby="campus-life-heading" className="card flex flex-col gap-3 p-4 sm:p-5">
-        <div><h2 id="campus-life-heading">There&apos;s more happening on campus.</h2><p className="mt-2 text-sm text-muted">Find student communities, explore clubs and discover what&apos;s happening at PCCOE.</p></div>
-        <p className="text-sm text-muted">Search across clubs, events, projects, opportunities and shared interests.</p>
-      </section>
-
       <CampusDiscovery clubs={selectClubs(clubs, 4)} recruitment={recruitment} events={events} hosts={hosts} interests={interestLinks(clubs)} clubsUnavailable={clubResult.unavailable} recruitmentUnavailable={recruitmentResult.unavailable} eventsUnavailable={eventResult.unavailable} />
 
       <section aria-label="Trending" className="flex flex-col gap-3">

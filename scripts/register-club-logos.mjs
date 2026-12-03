@@ -32,7 +32,8 @@ import path from 'node:path';
 import { loadEnv, requireValue, parseArgs, banner, ok, bad, warn, root } from './lib/env.mjs';
 import { validateFile, MAX_FILE_BYTES } from '../lib/storage/validation.js';
 
-// Exact file name → catalogue slug. Verified image-by-image against the marks.
+// Historical local file name → slug mapping. Verify the source files independently
+// before applying; the old public Drive ID ordering was incorrect.
 const FILE_TO_SLUG = [
   ['WhatsApp Image 2026-11-28 at 11.28.34 (1).jpeg', 'ciesa'],
   ['WhatsApp Image 2026-11-28 at 11.28.34.jpeg', 'aimsa'],
