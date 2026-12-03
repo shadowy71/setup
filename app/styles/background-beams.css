@@ -59,3 +59,22 @@
     opacity: 0.35;
   }
 }
+
+/* Adapted from the supplied parallax pixel-star background. The existing beam
+   layer stays above it; no opaque backdrop covers the app's theme. */
+.parallax-stars { position: absolute; inset: 0; overflow: hidden; color: rgb(70 90 110 / .55); }
+:root[data-theme='dark'] .parallax-stars { color: rgb(213 230 255 / .8); }
+.parallax-stars__atmosphere { position: absolute; inset: 0; background: radial-gradient(ellipse at bottom, color-mix(in oklab, var(--beam-glow-2) 12%, transparent), transparent 70%); }
+.parallax-stars__layer { position: absolute; top: 0; left: 0; width: 1px; height: 1px; background: currentColor; }
+.parallax-stars__layer::after { content: ''; position: absolute; top: 2000px; left: 0; width: inherit; height: inherit; background: currentColor; box-shadow: inherit; }
+.parallax-stars__layer--medium { width: 2px; height: 2px; opacity: .7; }
+.parallax-stars__layer--large { width: 3px; height: 3px; opacity: .45; }
+@keyframes parallax-stars-rise { from { transform: translateY(0); } to { transform: translateY(-2000px); } }
+/* Static on touch devices and on the timetable to avoid compounding scroll cost. */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .parallax-stars__layer--small { animation: parallax-stars-rise 100s linear infinite; }
+  .parallax-stars__layer--medium { animation: parallax-stars-rise 170s linear infinite; }
+  .parallax-stars__layer--large { animation: parallax-stars-rise 240s linear infinite; }
+  body:has(.tt-shell) .parallax-stars__layer { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) { .parallax-stars__layer { animation: none; } }

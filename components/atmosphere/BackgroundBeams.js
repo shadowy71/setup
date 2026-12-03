@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { ParallaxStars } from '@/components/atmosphere/ParallaxStars';
 
 const BEAM_PATHS = Array.from({ length: 48 }, (_, index) => {
   const x0 = -380 + index * 12;
@@ -59,6 +60,7 @@ export function BackgroundBeams({ className = '' }) {
       )}
       aria-hidden="true"
     >
+      <ParallaxStars />
       <svg
         className="background-beams__svg pointer-events-none absolute inset-0 h-full w-full"
         width="100%"

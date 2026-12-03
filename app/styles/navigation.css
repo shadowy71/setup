@@ -709,3 +709,45 @@
     }
   }
 }
+
+/* Animated List feel, scoped to the existing mobile sheet. Links remain
+   visible and focusable even when an observer or motion is unavailable. */
+.mobile-menu-list__items > * {
+  transition: transform 200ms ease, opacity 200ms ease;
+  transform-origin: center;
+}
+.mobile-menu-list__items > .mobile-menu-list__item--edge:not(:focus-within) {
+  transform: scale(0.97);
+  opacity: 0.82;
+}
+.mobile-menu-list__fade {
+  position: sticky;
+  height: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.mobile-menu-list__fade::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+}
+.mobile-menu-list__fade--top { top: 0; }
+.mobile-menu-list__fade--top::after {
+  top: 0;
+  background: linear-gradient(to bottom, var(--cp-bg-glass-strong), transparent);
+}
+.mobile-menu-list__fade--bottom { bottom: 0; }
+.mobile-menu-list__fade--bottom::after {
+  bottom: 0;
+  background: linear-gradient(to top, var(--cp-bg-glass-strong), transparent);
+}
+.mobile-menu-list[data-top-fade='true'] .mobile-menu-list__fade--top,
+.mobile-menu-list[data-bottom-fade='true'] .mobile-menu-list__fade--bottom { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu-list__items > *, .mobile-menu-list__fade { transition: none; }
+  .mobile-menu-list__items > .mobile-menu-list__item--edge { transform: none; opacity: 1; }
+}

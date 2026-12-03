@@ -14,7 +14,7 @@
  * header bell and the sidebar show. The menu never queries it.
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ROUTES } from '@/lib/constants';
 import { Icon } from '@/components/ui/icons';
@@ -26,6 +26,54 @@ import { formatUnread } from '@/lib/notifications/format';
 import { handleOf } from '@/lib/identity/shell-user';
 import { primaryNavigation } from '@/lib/navigation/primary';
 import { MessageUnreadBadge } from '@/components/layout/MessageUnreadBadge';
+
+// Adapted from the supplied Animated List: retain the sheet's native links,
+// focus trap and scroll container instead of replacing them with listbox UI.
+function AnimatedMenuList({ children }) {
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const list = ref.current;
+    const scroller = list?.closest('[role="dialog"]');
+    if (!list || !scroller) return undefined;
+    const rows = [...list.querySelectorAll(':scope > .mobile-menu-list__items > *')];
+    const updateEdges = () => {
+      list.dataset.topFade = String(scroller.scrollTop > 2);
+      list.dataset.bottomFade = String(scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop > 2);
+    };
+    updateEdges();
+    scroller.addEventListener('scroll', updateEdges, { passive: true });
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateEdges);
+    resize?.observe(scroller);
+    resize?.observe(list);
+    const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.classList.toggle('mobile-menu-list__item--edge', entry.intersectionRatio < 0.5);
+    }, { root: scroller, threshold: [0, 0.5] });
+    rows.forEach((row) => observer?.observe(row));
+    return () => {
+      scroller.removeEventListener('scroll', updateEdges);
+      observer?.disconnect();
+      resize?.disconnect();
+    };
+  }, [children]);
+
+  const onKeyDown = (event) => {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+    const controls = [...event.currentTarget.querySelectorAll('a[href], button:not(:disabled)')];
+    const index = controls.indexOf(document.activeElement);
+    if (index < 0) return;
+    const next = controls[Math.max(0, Math.min(controls.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1)))];
+    event.preventDefault();
+    next?.focus({ preventScroll: true });
+    next?.scrollIntoView?.({ block: 'nearest', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
+  return <div ref={ref} className="mobile-menu-list" onKeyDown={onKeyDown}>
+    <div className="mobile-menu-list__fade mobile-menu-list__fade--top" aria-hidden="true" />
+    <div className="mobile-menu-list__items flex flex-col gap-1">{children}</div>
+    <div className="mobile-menu-list__fade mobile-menu-list__fade--bottom" aria-hidden="true" />
+  </div>;
+}
 
 function SheetLink({ href, icon, label, unread = null, onNavigate, documentNavigation = false }) {
   const NavigationLink = documentNavigation ? 'a' : Link;
@@ -73,7 +121,7 @@ export function MobileMenuBody({
 
   return (
     <>
-      <div className="mt-3 flex flex-col gap-1">
+      <div className="mt-3"><AnimatedMenuList>
         <button
           type="button"
           onClick={() => {
@@ -101,7 +149,7 @@ export function MobileMenuBody({
         <SheetLink href={ROUTES.settings} icon="settings" label="Settings" onNavigate={close} />
         {canModerate ? <SheetLink href={ROUTES.moderator} icon="shield" label="Moderation" onNavigate={close} /> : null}
         {canAdmin ? <SheetLink href={ROUTES.admin} icon="eye" label="Admin" onNavigate={close} /> : null}
-      </div>
+      </AnimatedMenuList></div>
 
       {user ? (
         <div className="mt-4 border-t border-line pt-3">
@@ -154,10 +202,10 @@ export function MobileMenu({
           institutional={institutional}
           onNavigate={close}
           onCreate={() => setView('create')}
-        /> : <div className="mt-3 flex flex-col gap-1">
+        /> : <div className="mt-3"><AnimatedMenuList>
           <button type="button" onClick={() => setView('menu')} className="btn btn-ghost btn-sm self-start">Back to menu</button>
           {createItems.map((item) => <SheetLink key={item.href} href={item.href} icon={item.icon} label={item.label} onNavigate={close} />)}
-        </div>}
+        </AnimatedMenuList></div>}
       </Sheet>
     </>
   );

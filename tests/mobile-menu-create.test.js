@@ -16,6 +16,25 @@ import { MobileMenu } from '@/components/layout/MobileMenu';
 let root, node;
 afterEach(async () => { if (root) await act(async () => root.unmount()); node?.remove(); root = null; delete globalThis.IS_REACT_ACT_ENVIRONMENT; });
 describe('mobile menu', () => {
+  it('moves focus with arrows within the list without hijacking Tab', async () => {
+    globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+    node = document.createElement('div'); document.body.appendChild(node); root = createRoot(node);
+    await act(async () => root.render(React.createElement(MobileMenu)));
+    await act(async () => node.querySelector('[aria-label="Open menu"]').click());
+    const list = node.querySelector('.mobile-menu-list');
+    const controls = [...list.querySelectorAll('a[href], button:not(:disabled)')];
+    controls[0].focus();
+    const down = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
+    await act(async () => controls[0].dispatchEvent(down));
+    expect(down.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(controls[1]);
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    controls[1].dispatchEvent(tab);
+    expect(tab.defaultPrevented).toBe(false);
+    const up = new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true });
+    await act(async () => controls[1].dispatchEvent(up));
+    expect(document.activeElement).toBe(controls[0]);
+  });
   it('keeps the sheet and opens the authorized create choices inside it', async () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true;
     node = document.createElement('div'); document.body.appendChild(node); root = createRoot(node);

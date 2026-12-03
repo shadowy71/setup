@@ -347,7 +347,8 @@ describe('live component contracts', () => {
     expect(source.startsWith("'use client';")).toBe(true);
     expect(source.match(/setInterval\(/g)).toHaveLength(1);
     expect(source.match(/clearInterval\(/g)).toHaveLength(1);
-    expect(source).toMatch(/return \(\) => window\.clearInterval\(timer\)/);
+    expect(source).toContain('window.clearInterval(timer)');
+    expect(source).toContain('window.removeEventListener(type, markInteraction)');
     // The timer, following the weekday, reserving the layout once, and the
     // one-shot scroll to the current/next session.
     expect(source.match(/useEffect\(/g)).toHaveLength(4);
@@ -459,6 +460,8 @@ describe('opening at the right place', () => {
     expect(source.match(/scrollIntoView\(/g)).toHaveLength(1);
     expect(source.match(/requestAnimationFrame\(/g)).toHaveLength(2);
     expect(source).toContain('ongoingRef.current || nextRef.current');
+    expect(source).toContain('interactedRef.current || !isToday');
+    expect(source).toContain('if (interactedRef.current) return;');
     expect(source).toContain("prefers-reduced-motion: reduce");
     // The status row is marked for tests and for styling, never by colour alone.
     expect(source).toContain("data-state={ongoing ? 'now' : next ? 'next' : undefined}");
