@@ -6,7 +6,7 @@ import { CampusDiscovery } from '@/components/explore/CampusDiscovery';
 
 const club = { id: '15fe0000-0000-4000-a000-000000000001', kind: 'club', status: 'published', visibility: 'public', slug: 'coding-club', name: 'Coding Club', club_category: 'Technical', organization_type: 'technical_club', description: 'Programming and robotics', recruitment_info: 'Applications closed', directory_aliases: 'robotics', member_count: 2 };
 const event = { id: '15fe0000-0000-4000-a000-000000000002', title: 'Workshop', status: 'published', starts_on: '2026-11-05', start_time: '10:00', location: 'Lab', club_id: club.id };
-const props = { clubs: [club], recruitment: [club], events: [event], hosts: new Map([[club.id, club]]), interests: interestLinks([club]) };
+const props = { clubs: [club], events: [event], hosts: new Map([[club.id, club]]), interests: interestLinks([club]) };
 
 describe('Explore campus discovery', () => {
   it('only selects published public clubs with canonical slugs and varies categories', () => {
@@ -28,19 +28,19 @@ describe('Explore campus discovery', () => {
     expect(links).toContainEqual({ label: 'Robotics', href: '/clubs?q=Robotics' });
     expect(links.some((item) => item.label === 'Cybersecurity')).toBe(false);
   });
-  it('renders canonical links and labels recruitment as unconfirmed', () => {
+  it('renders canonical links without the recruitment section', () => {
     const html = renderToStaticMarkup(createElement(CampusDiscovery, props));
     expect(html).toContain('href="/c/coding-club"');
     expect(html).toContain(`href="/campus/events/${event.id}"`);
     expect(html).toContain('Hosted by Coding Club');
-    expect(html).toContain('Applications closed');
-    expect(html).toContain('do not confirm applications are open');
+    expect(html).not.toContain('Recruitment information');
+    expect(html).not.toContain('Applications closed');
     expect(html).not.toContain('>Recruiting<');
   });
   it('distinguishes empty and unavailable public collections', () => {
-    const html = renderToStaticMarkup(createElement(CampusDiscovery, { clubs: [], recruitment: [], events: [], hosts: new Map(), interests: [], clubsUnavailable: true, recruitmentUnavailable: false, eventsUnavailable: true }));
+    const html = renderToStaticMarkup(createElement(CampusDiscovery, { clubs: [], events: [], hosts: new Map(), interests: [], clubsUnavailable: true, eventsUnavailable: true }));
     expect(html).toContain('Clubs are temporarily unavailable.');
-    expect(html).toContain('No public recruitment information is available yet.');
+    expect(html).not.toContain('No public recruitment information is available yet.');
     expect(html).toContain('Events are temporarily unavailable.');
   });
 });

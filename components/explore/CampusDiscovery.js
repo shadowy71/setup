@@ -3,20 +3,15 @@ import { ClubCard } from '@/components/clubs/ClubCard';
 import { ContentCard } from '@/components/content/ContentCard';
 import { SectionHeader } from '@/components/ui';
 import { ROUTES } from '@/lib/constants';
-import { formatDate, formatTime, truncate } from '@/lib/utils';
+import { formatDate, formatTime } from '@/lib/utils';
 
 /** Server-rendered, viewer-independent selections from the existing directories. */
-export function CampusDiscovery({ clubs, recruitment, events, hosts, interests, clubsUnavailable, recruitmentUnavailable, eventsUnavailable }) {
+export function CampusDiscovery({ clubs, events, hosts, interests, clubsUnavailable, eventsUnavailable }) {
   return (
     <>
       <section aria-label="Clubs worth exploring" className="flex flex-col gap-3">
         <SectionHeader title="Clubs worth exploring" description="A selection from the public club directory." action={<Link href={ROUTES.clubs} className="text-2xs text-muted underline hover:text-ink">All clubs</Link>} />
         {clubs.length ? <div className="explore-clubs-grid grid grid-cols-2 gap-3">{clubs.map((club) => <ClubCard key={club.slug} club={club} showRecruitmentStatus={false} />)}</div> : <p className="card p-4 text-sm text-muted">{clubsUnavailable ? 'Clubs are temporarily unavailable.' : 'No public clubs to show yet.'}</p>}
-      </section>
-
-      <section aria-label="Recruitment information" className="card flex flex-col gap-3 p-4">
-        <SectionHeader title="Recruitment information" description="From club profiles. Check with the club for current availability; these details do not confirm applications are open." action={<Link href={ROUTES.clubs} className="text-2xs text-muted underline hover:text-ink">Browse clubs</Link>} />
-        {recruitment.length ? <ul className="divide-y divide-line">{recruitment.map((club) => <li key={club.slug} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0"><Link href={ROUTES.club(club.slug)} prefetch={false} className="text-sm font-semibold underline">{club.name}</Link><p className="user-text text-2xs leading-relaxed text-muted">{truncate(club.recruitment_info, 180)}</p></li>)}</ul> : <p className="text-sm text-muted">{recruitmentUnavailable ? 'Recruitment information is temporarily unavailable.' : 'No public recruitment information is available yet.'}</p>}
       </section>
 
       <section aria-label="Upcoming campus events" className="flex flex-col gap-3">
