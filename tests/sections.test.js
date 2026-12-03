@@ -120,7 +120,7 @@ describe('navigation', () => {
     // of squeezing a sixth and seventh tab into the pill.
     const menu = read('components/layout/MobileMenu.js');
     expect(menu).toContain('href={ROUTES.gigs}');
-    expect(menu).toContain('href={ROUTES.clubs}');
+    expect(menu).toContain('primaryNavigation(timetableHref)');
   });
 
   it('describes each section once in the sidebar', () => {
