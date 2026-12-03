@@ -178,11 +178,12 @@ export function StreamItem({ item, post, currentUserId, canModerate, onPollVote 
 
 /** The wrapper that gives each entry its kind — the marker colour and the type
  * scale are derived from it in CSS, so the components stay presentation-free. */
-export function StreamSlot({ kind, children, order = 0 }) {
+export function StreamSlot({ kind, children, order = 0, newlyCreated = false }) {
   return (
     <div
       className="stream-slot relative z-10"
       data-kind={kindOf(kind)}
+      data-newly-created={newlyCreated || undefined}
       style={{ '--stream-order': String(Math.min(order, 8)) }}
     >
       {children}

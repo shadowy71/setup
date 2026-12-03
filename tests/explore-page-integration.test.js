@@ -25,12 +25,15 @@ describe('existing Explore page integration', () => {
     const html = renderToStaticMarkup(await ExplorePage({ searchParams: Promise.resolve({}) }));
     expect(mocks.requireUser).toHaveBeenCalledOnce();
     expect(mocks.listClubs).toHaveBeenCalledWith({ order: 'name', limit: 30 });
-    expect(mocks.listClubs).toHaveBeenCalledWith({ order: 'name', limit: 8, hasRecruitment: true });
+    expect(mocks.listClubs).toHaveBeenCalledTimes(1);
     expect(mocks.listEvents).toHaveBeenCalledWith({ limit: 30, upcoming: true });
     expect(mocks.rpc).toHaveBeenCalledWith('trending_posts', expect.any(Object));
     expect(mocks.searchProps).toHaveLength(0);
-    expect(html).toContain('Search across clubs, events, projects, opportunities and shared interests.');
-    for (const text of ['more happening on campus', 'Clubs worth exploring', 'Recruitment information', 'Upcoming campus events', 'Trending now']) expect(html).toContain(text);
+    expect(html).not.toContain('Search across clubs, events, projects, opportunities and shared interests.');
+    expect(html).not.toContain('more happening on campus');
+    expect(html).not.toContain('Recruitment information');
+    expect(html).not.toContain('No public recruitment information is available yet.');
+    for (const text of ['Clubs worth exploring', 'Upcoming campus events', 'Trending now']) expect(html).toContain(text);
     expect(html).not.toContain('aria-label="Browse campus"');
     expect(html).not.toContain('Every module has its own page.');
     expect(html).toContain('href="/clubs"');

@@ -1553,14 +1553,3 @@
     padding: var(--space-md);
   }
 }
-
-
-
-/* Newly mounted feed entries settle in without hiding their content. */
-@media (prefers-reduced-motion: no-preference) {
-  .home-stream .stream-slot { animation: home-feed-arrive 220ms ease-out both; }
-  @keyframes home-feed-arrive {
-    from { opacity: .92; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-}

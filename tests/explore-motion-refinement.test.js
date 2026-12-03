@@ -12,7 +12,8 @@ describe('explore and motion refinement', () => {
     expect(read('components/explore/CampusDiscovery.js')).toContain('grid-cols-2');
   });
   it('keeps motion short and respects reduced motion', () => {
-    expect(read('app/styles/home.css')).toContain('animation: home-feed-arrive 220ms');
+    expect(read('app/styles/home.css')).not.toContain('animation: home-feed-arrive');
+    expect(read('app/styles/home-dashboard.css')).toContain('stream-slot[data-newly-created=');
     expect(read('components/posts/ReactionBar.js')).toContain("(prefers-reduced-motion: no-preference)");
     expect(read('components/layout/ShellFrame.js')).toContain("(prefers-reduced-motion: no-preference)");
   });

@@ -62,7 +62,7 @@ describe('resolveActiveHref', () => {
     expect(primaryHrefs).toContain(ROUTES.clubs);
     // The dock stays five destinations; Gigs remains reachable from the menu sheet.
     expect(MOBILE_NAV).toHaveLength(5);
-    expect(MOBILE_NAV.map((item) => item.href)).toEqual(['/home', '/explore', '/market', '/chat', '/profile']);
+    expect(MOBILE_NAV.map((item) => item.href)).toEqual(['/home', '/explore', '/campus/events', '/chat', '/profile']);
     // Events wins over its Campus parent, including on detail pages.
     expect(resolveActiveHref(ROUTES.event('abc'), primaryHrefs)).toBe(ROUTES.events);
     expect(resolveActiveHref(ROUTES.club('abc'), primaryHrefs)).toBe(ROUTES.clubs);

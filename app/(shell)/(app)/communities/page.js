@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import { SpaceGallery } from '@/components/campus/SpaceGallery';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -70,6 +71,7 @@ export default async function CommunitiesPage({ searchParams }) {
         }
       />
 
+      <FilterDisclosure active={Boolean(q || tab !== 'all')}>
       <Card className="p-3">
         <nav aria-label="Community kinds" className="flex flex-wrap gap-1.5">
           {TABS.map((item) => (
@@ -101,6 +103,7 @@ export default async function CommunitiesPage({ searchParams }) {
           </Button>
         </form>
       </Card>
+      </FilterDisclosure>
 
       {unavailable ? (
         <Notice tone="warning" icon="flag">

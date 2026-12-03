@@ -61,15 +61,13 @@ export default async function ExplorePage({ searchParams }) {
   const supabase = await getServerClient();
 
   // Bounded, anonymous catalogue reads are shared; trending remains session-scoped.
-  const [trendingResult, clubResult, recruitmentResult, eventResult] = await Promise.all([
+  const [trendingResult, clubResult, eventResult] = await Promise.all([
     supabase.rpc('trending_posts', { p_limit: 5, p_hours: TRENDING_WINDOW_HOURS }),
     listPublicClubs({ order: 'name', limit: 30 }),
-    listPublicClubs({ order: 'name', limit: 8, hasRecruitment: true }),
     listPublishedEvents({ limit: 30, upcoming: true }),
   ]);
   const trending = trendingResult.data;
   const clubs = publicClubs(clubResult.items);
-  const recruitment = publicClubs(recruitmentResult.items).filter((club) => typeof club.recruitment_info === 'string' && club.recruitment_info.trim()).slice(0, 4);
   const events = upcomingEvents(eventResult.items);
   const identities = await getPublicClubIdentities(events.map((event) => event.club_id));
   const hosts = new Map(publicClubs(identities.items).map((club) => [club.id, club]));
@@ -87,12 +85,7 @@ export default async function ExplorePage({ searchParams }) {
         <input id="campus-discovery-query" name="q" type="search" minLength={2} maxLength={80} placeholder="Try robotics, open mic, study partners…" />
         <span className="discover-search__hint">Search campus life</span>
       </form>
-      <section aria-labelledby="campus-life-heading" className="card flex flex-col gap-3 p-4 sm:p-5">
-        <div><h2 id="campus-life-heading">There&apos;s more happening on campus.</h2><p className="mt-2 text-sm text-muted">Find student communities, explore clubs and discover what&apos;s happening at PCCOE.</p></div>
-        <p className="text-sm text-muted">Search across clubs, events, projects, opportunities and shared interests.</p>
-      </section>
-
-      <CampusDiscovery clubs={selectClubs(clubs, 4)} recruitment={recruitment} events={events} hosts={hosts} interests={interestLinks(clubs)} clubsUnavailable={clubResult.unavailable} recruitmentUnavailable={recruitmentResult.unavailable} eventsUnavailable={eventResult.unavailable} />
+      <CampusDiscovery clubs={selectClubs(clubs, 4)} events={events} hosts={hosts} interests={interestLinks(clubs)} clubsUnavailable={clubResult.unavailable} eventsUnavailable={eventResult.unavailable} />
 
       <section aria-label="Trending" className="flex flex-col gap-3">
         <SectionHeader

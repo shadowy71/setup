@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import Link from 'next/link';
 import '@/app/styles/market-grid.css';
 import { Icon } from '@/components/ui/icons';
@@ -101,6 +102,7 @@ export default async function MarketPage({ searchParams }) {
         </p>
       </Card>
 
+      <FilterDisclosure active={Boolean(q || categoryId)} label="Filters">
       <form method="get" action={ROUTES.market} className="glass glass-sheen flex flex-wrap items-end gap-3 rounded-[var(--radius-lg)] p-3">
         <input type="hidden" name="tab" value={tab} />
         <label className="flex min-w-[12rem] flex-1 flex-col gap-1.5">
@@ -124,6 +126,7 @@ export default async function MarketPage({ searchParams }) {
           Apply
         </Button>
       </form>
+      </FilterDisclosure>
 
       {listings.unavailable || deals.unavailable ? (
         <Notice tone="warning" icon="flag">

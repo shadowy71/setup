@@ -172,8 +172,8 @@
 
 /* A small disclosure keeps filters available without dominating the event list. */
 .event-filters__summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .75rem; border: 1px solid var(--color-rule); border-radius: 999px; color: var(--color-muted); font-size: .8125rem; font-weight: 600; cursor: pointer; }
-.event-filters__summary::before { content: '＋'; font-size: 1rem; }
-.event-filters[open] .event-filters__summary::before { content: '−'; }
+.event-filters__summary::before { content: '⌄'; font-size: 1rem; transition: transform 180ms ease; }
+.event-filters[open] .event-filters__summary::before { transform: rotate(180deg); }
 .event-filters__summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .event-filters__count { color: var(--color-accent-text); font-size: .75rem; }
 .event-filters[open] > form { margin-top: .5rem; }
@@ -183,3 +183,34 @@
   min-height: 2.75rem; height: 2.75rem; padding-inline: .7rem; font-size: .75rem;
 }
 :root .event-calendar header .icon-btn { min-width: 2.75rem; padding-inline: .5rem; }
+
+/* Shared compact filter disclosure, preserving native keyboard behavior. */
+.filter-disclosure__summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .75rem; border: 1px solid var(--color-rule); border-radius: 999px; color: var(--color-muted); font-size: .8125rem; font-weight: 600; cursor: pointer; }
+.filter-disclosure__summary::before { content: '⌄'; font-size: 1rem; transition: transform 180ms ease; }
+.filter-disclosure[open] > .filter-disclosure__summary::before { transform: rotate(180deg); }
+.filter-disclosure__summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.filter-disclosure__active { color: var(--color-accent-text); font-size: .75rem; }
+.filter-disclosure__content { margin-top: .5rem; }
+
+/* Native disclosures stay usable everywhere; newer browsers animate both ways. */
+@supports (interpolate-size: allow-keywords) {
+  .filter-disclosure, .event-filters { interpolate-size: allow-keywords; }
+  .filter-disclosure::details-content, .event-filters::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size 220ms ease, content-visibility 220ms allow-discrete;
+  }
+  .filter-disclosure[open]::details-content, .event-filters[open]::details-content { block-size: auto; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .event-list .card.group, .campus-experience--clubs .club-card, .campus-experience--market .market-product {
+    transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  }
+  .event-list .card.group:hover, .campus-experience--clubs .club-card:hover, .campus-experience--market .market-product:hover {
+    transform: translateY(-2px); border-color: var(--color-accent);
+  }
+  .event-list .card.group:active, .campus-experience--clubs .club-card:active, .campus-experience--market .market-product:active { transform: translateY(0) scale(.995); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-disclosure::details-content, .event-filters::details-content,
+  .filter-disclosure__summary::before, .event-filters__summary::before { transition: none; }
+}

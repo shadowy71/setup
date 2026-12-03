@@ -1,10 +1,5 @@
-import { LoadingPanel } from '@/components/ui';
+import { Skeleton, SkeletonList } from '@/components/ui';
 
-/**
- * Route loading state: the same skeleton language as every other page — a title
- * placeholder, the word loader and the list that is about to arrive — so waiting
- * never looks like a different product.
- */
 export default function ExploreLoading() {
-  return <LoadingPanel words={['campus', 'communities', 'listings', 'events', 'discussions']} rows={5} />;
+  return <div role="status" aria-label="Loading Explore" className="flex flex-col gap-4"><Skeleton className="h-8 w-36" /><Skeleton className="h-12 w-full" /><SkeletonList rows={3} /></div>;
 }

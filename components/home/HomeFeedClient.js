@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { HOME_FEED_PAGE_SIZE, HOME_FEED_RECONCILE_LIMIT, ROUTES } from '@/lib/constants';
-import { Button, CascadeLoader, EmptyState, Notice, WordLoader } from '@/components/ui';
+import { Button, CascadeLoader, EmptyState, Notice, Toast, WordLoader } from '@/components/ui';
 import { HomeComposer } from '@/components/home/HomeComposer';
 import { IslandMotion } from '@/components/home/IslandMotion';
 import { HomeInstallCard } from '@/components/install/HomeInstallCard';
@@ -149,6 +149,12 @@ export function HomeFeedClient({
   // that. `revision()` is a getter over the same live counter either way.
   const { subscribe: subscribeToFeed, revision: feedRevision, invalidate: invalidateFeed } = useLiveFeed();
   const [snapshot, setSnapshot] = useState(null);
+  const [newPostId, setNewPostId] = useState(null);
+  useEffect(() => {
+    if (!newPostId) return undefined;
+    const timer = window.setTimeout(() => setNewPostId(null), 3500);
+    return () => window.clearTimeout(timer);
+  }, [newPostId]);
   const [feedMode, setFeedMode] = useState('for-you');
   useEffect(() => {
     try {
@@ -348,6 +354,7 @@ export function HomeFeedClient({
     const item = postToFeedItem(post);
     if (!item) return;
     held.set(String(post.id), { item, at: Date.now() });
+    setNewPostId(String(post.id));
 
     const patch = (payload) => ({
       ...payload,
@@ -568,6 +575,7 @@ export function HomeFeedClient({
 
   return (
     <>
+      <Toast tone="success" icon="check">{newPostId ? 'Post published' : null}</Toast>
       <HomeInstallCard />
 
       <IslandMotion>
@@ -626,7 +634,7 @@ export function HomeFeedClient({
                   {feed.map((item, index) => {
                     const post = item.post || null;
                     return (
-                      <StreamSlot key={`${item.type}-${item.id}`} kind={item.type} order={index}>
+                      <StreamSlot key={`${item.type}-${item.id}`} kind={item.type} order={index} newlyCreated={Boolean(newPostId && String(post?.id) === newPostId)}>
                         <StreamItem
                           item={item}
                           post={post}

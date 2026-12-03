@@ -180,7 +180,7 @@ describe('the primary rail order', () => {
     // The bottom dock is untouched: Timetable is not a sixth tab, Profile
     // keeps its place there.
     expect(MOBILE_NAV).toHaveLength(5);
-    expect(MOBILE_NAV.map((item) => item.label)).toEqual(['Home', 'Explore', 'Market', 'Chat', 'Profile']);
+    expect(MOBILE_NAV.map((item) => item.label)).toEqual(['Home', 'Explore', 'Events', 'Chat', 'Profile']);
   });
 });
 

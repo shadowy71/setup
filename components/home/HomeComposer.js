@@ -13,13 +13,37 @@ export function HomeComposer({ canPost = true, authorName, authorUsername, onCre
   const root = useRef(null);
   const params = useSearchParams();
   const compose = params.get('compose');
+  const hidden = canPost && scrolledAway;
   useEffect(() => {
     let lastY = window.scrollY;
+    let direction = 0;
+    let travel = 0;
+    let lockedUntil = 0;
+    let isHidden = false;
     const onScroll = () => {
-      const y = window.scrollY;
-      if (!engaged.current && Math.abs(y - lastY) >= 4) {
-        setScrolledAway(y > 120 && y > lastY);
-        lastY = y;
+      const y = Math.max(0, window.scrollY);
+      const delta = y - lastY;
+      lastY = y;
+      if (engaged.current) return;
+      if (y <= 80) {
+        direction = 0;
+        travel = 0;
+        if (isHidden) { isHidden = false; setScrolledAway(false); lockedUntil = Date.now() + 280; }
+        return;
+      }
+      if (Date.now() < lockedUntil) return;
+      const nextDirection = Math.sign(delta);
+      if (!nextDirection) return;
+      if (direction !== nextDirection) { direction = nextDirection; travel = 0; }
+      travel += Math.abs(delta);
+      if (travel < 32) return;
+      travel = 0;
+      const shouldHide = nextDirection > 0;
+      if ((!shouldHide || y > 120) && isHidden !== shouldHide) {
+        isHidden = shouldHide;
+        setScrolledAway(shouldHide);
+        // Ignore scroll anchoring caused by the collapse itself, avoiding oscillation.
+        lockedUntil = Date.now() + 280;
       }
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -30,7 +54,6 @@ export function HomeComposer({ canPost = true, authorName, authorUsername, onCre
     engaged.current = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setScrolledAway(false);
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRequestedKind({ kind: compose });
     const timer = window.setTimeout(() => {
       root.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -43,10 +66,12 @@ export function HomeComposer({ canPost = true, authorName, authorUsername, onCre
     return () => window.clearTimeout(timer);
   }, [compose, canPost]);
   return (
-    <div className="home-composer" ref={root} data-scroll-hidden={scrolledAway} inert={scrolledAway} onFocusCapture={() => { engaged.current = true; }} onClickCapture={() => { engaged.current = true; }} onChangeCapture={() => { engaged.current = true; }}>
+    <div className="home-composer" ref={root} data-scroll-hidden={hidden} inert={hidden} onFocusCapture={() => { engaged.current = true; }} onClickCapture={() => { engaged.current = true; }} onChangeCapture={() => { engaged.current = true; }}>
+      <div className="home-composer__collapse"><div className="home-composer__content">
       {!canPost ? <Notice tone="neutral" icon="lock">Your account cannot publish posts right now.</Notice> : (
         <PostComposer authorName={authorName} authorUsername={authorUsername} onCreated={onCreated} defaultKind={requestedKind?.kind || 'post'} requestedKind={requestedKind} />
       )}
+      </div></div>
     </div>
   );
 }

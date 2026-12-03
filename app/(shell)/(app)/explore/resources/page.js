@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import { normalizeBranch } from '@/lib/branches';
 import Link from 'next/link';
 import { requireUser } from '@/lib/auth/session';
@@ -16,6 +17,7 @@ const typeLabel = (value) => RESOURCE_TYPES.find((type) => type.value === value)
 
 function FilterBar({ current }) {
   return (
+    <FilterDisclosure active={Object.values(current).some((value) => String(value).trim())}>
     <form method="get" action="/explore/resources" className="card flex flex-col gap-3 p-3" aria-label="Filter resources">
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <label className="flex flex-col gap-1 text-2xs font-semibold text-muted">
@@ -76,6 +78,7 @@ function FilterBar({ current }) {
         </div>
       </div>
     </form>
+    </FilterDisclosure>
   );
 }
 

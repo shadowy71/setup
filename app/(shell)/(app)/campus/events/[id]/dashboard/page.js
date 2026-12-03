@@ -1,3 +1,4 @@
+import { FilterDisclosure } from '@/components/filters/FilterDisclosure';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/session';
@@ -34,7 +35,7 @@ export default async function EventDashboard({ params, searchParams }) {
     <Card className="flex flex-col gap-2 p-4">
       <h2 className="font-semibold">Ticket registration counts</h2>
       {(settings.error || summary.error) ? <p className="text-sm text-muted">Ticket capacity unavailable.</p> : settings.data ? <p className="text-sm text-muted">{settings.data.registration_open ? 'Open' : 'Closed'} · {settings.data.capacity ? `${Math.max(0, settings.data.capacity - active)} of ${settings.data.capacity} places available` : 'No capacity limit'}</p> : <p className="text-sm text-muted">Ticket registration is not configured.</p>}
-      <form><label className="text-sm">Filter by status <select name="status" defaultValue={selected} className="control control-select"><option value="all">All</option>{statuses.map((status) => <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>)}</select></label> <button className="btn btn-secondary btn-sm" type="submit">Apply</button></form>
+      <FilterDisclosure active={selected !== 'all'}><form><label className="text-sm">Filter by status <select name="status" defaultValue={selected} className="control control-select"><option value="all">All</option>{statuses.map((status) => <option key={status} value={status}>{status.replaceAll('_', ' ')}</option>)}</select></label> <button className="btn btn-secondary btn-sm" type="submit">Apply</button></form></FilterDisclosure>
       {summary.error ? <Notice tone="warning">Ticket counts could not be loaded.</Notice> : <ul className="text-sm">{statuses.filter((status) => selected === 'all' || status === selected).map((status) => <li key={status}>{status.replaceAll('_', ' ')}: {counts.get(status) || 0}</li>)}</ul>}
     </Card>
     <Card className="flex flex-col gap-2 p-4">
