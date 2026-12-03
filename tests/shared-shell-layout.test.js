@@ -20,13 +20,14 @@ describe('shared application shell route boundary', () => {
 });
 
 describe('shared sidebar layout ownership', () => {
-  it('shows the sidebar toggle only in the desktop header and keeps the mobile menu', () => {
+  it('uses the same sidebar toggle on mobile and desktop', () => {
     const header = read('components/layout/ShellHeader.js');
     const mobile = header.slice(header.indexOf('{/* Mobile */}'), header.indexOf('{/* Desktop */}'));
     const desktop = header.slice(header.indexOf('{/* Desktop */}'));
-    expect(mobile).not.toContain('{sidebarToggle}');
-    expect(mobile).toContain('<MobileMenu');
+    expect(mobile).toContain('{sidebarToggle}');
     expect(desktop).toContain('{sidebarToggle}');
+    expect(read('components/layout/Sidebar.js')).toContain('<CreateMenu items={createItems} onNavigate={onNavigate} />');
+    expect(read('components/layout/CreateMenu.js')).toContain('onClick={onNavigate}');
     const menu = read('components/layout/MobileMenu.js');
     expect(menu).toContain('getTimetableHref(user?.division)');
     expect(menu).toContain('ROUTES.map');

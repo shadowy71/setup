@@ -9,7 +9,7 @@ import { isActivePath } from '@/lib/navigation/active';
 import { MessageUnreadBadge } from '@/components/layout/MessageUnreadBadge';
 
 /**
- * Mobile navigation: Home · Explore · Market · Chat · Profile.
+ * Mobile navigation: Home · Explore · Events · Chat · Profile.
  *
  * The same routes render on both form factors — this is one responsive
  * codebase, not a separate mobile app. The bar is a floating glass pill

@@ -17,8 +17,8 @@ export function ShellFrame({ children, ...props }) {
     const content = contentRef.current;
     if (!content || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return undefined;
     const animation = content.animate(
-      [{ opacity: 0.92, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }],
-      { duration: 220, easing: 'ease-out' },
+      [{ opacity: 0.94 }, { opacity: 1 }],
+      { duration: 160, easing: 'ease-out' },
     );
     return () => animation.cancel();
   }, [pathname]);

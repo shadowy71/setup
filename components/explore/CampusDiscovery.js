@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ClubCard } from '@/components/clubs/ClubCard';
 import { ContentCard } from '@/components/content/ContentCard';
-import { SectionHeader } from '@/components/ui';
+import { EmptyState, SectionHeader } from '@/components/ui';
 import { ROUTES } from '@/lib/constants';
 import { formatDate, formatTime } from '@/lib/utils';
 
@@ -11,7 +11,7 @@ export function CampusDiscovery({ clubs, events, hosts, interests, clubsUnavaila
     <>
       <section aria-label="Clubs worth exploring" className="flex flex-col gap-3">
         <SectionHeader title="Clubs worth exploring" description="A selection from the public club directory." action={<Link href={ROUTES.clubs} className="text-2xs text-muted underline hover:text-ink">All clubs</Link>} />
-        {clubs.length ? <div className="explore-clubs-grid grid grid-cols-2 gap-3">{clubs.map((club) => <ClubCard key={club.slug} club={club} showRecruitmentStatus={false} />)}</div> : <p className="card p-4 text-sm text-muted">{clubsUnavailable ? 'Clubs are temporarily unavailable.' : 'No public clubs to show yet.'}</p>}
+        {clubs.length ? <div className="explore-clubs-grid grid grid-cols-2 gap-3">{clubs.map((club) => <ClubCard key={club.slug} club={club} showRecruitmentStatus={false} />)}</div> : clubsUnavailable ? <p className="card p-4 text-sm text-muted">Clubs are temporarily unavailable.</p> : <EmptyState icon="users" title="No public clubs to show yet" />}
       </section>
 
       <section aria-label="Upcoming campus events" className="flex flex-col gap-3">
@@ -19,7 +19,7 @@ export function CampusDiscovery({ clubs, events, hosts, interests, clubsUnavaila
         {events.length ? <div className="grid gap-2 md:grid-cols-2">{events.map((event) => {
           const host = hosts.get(event.club_id);
           return <div key={event.id} className="flex flex-col gap-1"><ContentCard href={ROUTES.event(event.id)} title={event.title} description={event.description} icon="calendar" badges={[{ label: [formatDate(event.starts_on), formatTime(event.start_time)].filter(Boolean).join(' · '), tone: 'accent' }]} meta={[event.location]} />{host?.slug ? <Link href={ROUTES.club(host.slug)} prefetch={false} className="px-2 text-2xs text-muted underline hover:text-ink">Hosted by {host.name}</Link> : null}</div>;
-        })}</div> : <p className="card p-4 text-sm text-muted">{eventsUnavailable ? 'Events are temporarily unavailable.' : 'No upcoming events in this selection. Browse all events for more.'}</p>}
+        })}</div> : eventsUnavailable ? <p className="card p-4 text-sm text-muted">Events are temporarily unavailable.</p> : <EmptyState icon="calendar" title="No upcoming events in this selection" description="Browse all events for more." />}
       </section>
 
       {interests.length ? <section aria-label="Explore by interest" className="card flex flex-col gap-3 p-4"><SectionHeader title="Explore by interest" description="Follow a category or a topic found in public club profiles." /><nav className="flex flex-wrap gap-2" aria-label="Club interests">{interests.map((interest) => <Link key={interest.label} className="chip" href={interest.href} prefetch={false}>{interest.label}</Link>)}</nav></section> : null}

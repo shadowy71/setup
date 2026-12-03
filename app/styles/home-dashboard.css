@@ -639,3 +639,8 @@
   :root .home-stage .home-pulse__name { font-size: 2.5rem; }
   :root .home-stage .home-feed-nav { gap: 0.75rem; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root .home-stage .stream-slot[data-newly-created='true'] { animation: home-new-post 220ms ease-out both; }
+  @keyframes home-new-post { from { opacity: 0; } to { opacity: 1; } }
+}

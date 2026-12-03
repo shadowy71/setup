@@ -58,7 +58,7 @@ export function Sidebar({ user = null, unreadNotifications = 0, canModerate = fa
       <BrandLockup className="px-2" />
 
       <div className="mt-4">
-        <CreateMenu items={createItems} />
+        <CreateMenu items={createItems} onNavigate={onNavigate} />
       </div>
 
       <nav aria-label="Primary" className="nav-panel mt-4 flex flex-col gap-0.5">

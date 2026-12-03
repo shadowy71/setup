@@ -249,7 +249,7 @@ export default async function EventsPage({ searchParams }) {
             />
           ) : null}
 
-          <section aria-label="Events" className="flex flex-col gap-3">
+          <section aria-label="Events" className="event-list flex flex-col gap-3">
             {items.map((event) => {
               const linkedClub = event.club_id ? publicClubs.get(event.club_id) : null;
               return (

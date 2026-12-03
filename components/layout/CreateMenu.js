@@ -10,7 +10,7 @@
 
 import { Button, Dropdown, MenuLink } from '@/components/ui';
 
-export function CreateMenu({ items = [] }) {
+export function CreateMenu({ items = [], onNavigate }) {
   if (!items.length) return null;
 
   return (
@@ -35,7 +35,7 @@ export function CreateMenu({ items = [] }) {
       )}
     >
       {items.map((item) => (
-        <MenuLink key={item.href} href={item.href} icon={item.icon}>
+        <MenuLink key={item.href} href={item.href} icon={item.icon} onClick={onNavigate}>
           {item.label}
         </MenuLink>
       ))}
