@@ -89,7 +89,7 @@ describe('timetable navigation worker', () => {
 describe('timetable entry points and glass', () => {
   it('uses real navigations from the app so the worker can answer offline', () => {
     expect(readFileSync('components/layout/Sidebar.js', 'utf8')).toContain('item.href === timetableHref');
-    expect(readFileSync('components/layout/MobileMenu.js', 'utf8')).toContain('label="Timetable" onNavigate={close} documentNavigation');
+    expect(readFileSync('components/layout/MobileMenu.js', 'utf8')).toContain('documentNavigation={item.href === timetableHref}');
     expect(readFileSync('components/home/HomeFeatureTiles.js', 'utf8')).toContain("tile.tone === 'timetable' ? 'a' : Link");
     expect(readFileSync('app/timetable/page.js', 'utf8')).toContain('<a\n                href={divisionTimetableHref(division)}');
   });

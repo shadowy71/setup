@@ -168,7 +168,7 @@ describe('the primary rail order', () => {
 
   it('keeps Timetable ahead of Profile on mobile, and the dock at five tabs', () => {
     const menu = read('components/layout/MobileMenu.js');
-    const timetableAt = menu.indexOf('label="Timetable"');
+    const timetableAt = menu.indexOf('primary.map((item)');
     const profileAt = menu.indexOf('href={ROUTES.profile}');
 
     // On a phone both rows live in the same sheet: Timetable, then the

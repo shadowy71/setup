@@ -3,9 +3,8 @@
 /**
  * The mobile "everything else" sheet.
  *
- * The bottom bar carries Home, Explore, Market, Chat and Profile, so this holds
- * the rest: gigs, clubs, communities, campus, notifications, settings and
- * creation shortcuts, plus the staff panels when they apply.
+ * Uses the same destination list as the desktop rail while retaining the
+ * familiar mobile sheet and its account and quick-action shortcuts.
  *
  * It is a real dialog (portalled, focus-managed, Escape and backdrop close) that
  * becomes a bottom sheet on phones. Every link closes it so the destination is
@@ -25,6 +24,8 @@ import { openCommandPalette } from '@/components/search/CommandPalette';
 import { getTimetableHref } from '@/lib/timetable/meta';
 import { formatUnread } from '@/lib/notifications/format';
 import { handleOf } from '@/lib/identity/shell-user';
+import { primaryNavigation } from '@/lib/navigation/primary';
+import { MessageUnreadBadge } from '@/components/layout/MessageUnreadBadge';
 
 function SheetLink({ href, icon, label, unread = null, onNavigate, documentNavigation = false }) {
   const NavigationLink = documentNavigation ? 'a' : Link;
@@ -39,6 +40,7 @@ function SheetLink({ href, icon, label, unread = null, onNavigate, documentNavig
           <Icon name={icon} size={16} />
         </span>
         <span className="flex-1">{label}</span>
+        {href === ROUTES.chat ? <MessageUnreadBadge /> : null}
         {unread?.visible ? (
           <span className="nav-count" aria-label={unread.aria}>
             {unread.text}
@@ -62,9 +64,12 @@ export function MobileMenuBody({
   createItems = [],
   institutional = true,
   onNavigate = () => {},
+  onCreate = () => {},
 }) {
   const unread = formatUnread(unreadNotifications);
   const close = onNavigate;
+  const timetableHref = getTimetableHref(user?.division);
+  const primary = primaryNavigation(timetableHref);
 
   return (
     <>
@@ -83,12 +88,12 @@ export function MobileMenuBody({
           <span className="flex-1">Quick actions</span>
           <span className="text-2xs text-muted-soft">⌘K</span>
         </button>
+        {createItems.length ? <button type="button" onClick={onCreate} className="btn btn-primary w-full">Create</button> : null}
+        {primary.map((item) => (
+          <SheetLink key={item.href} href={item.href} icon={item.icon} label={item.label} onNavigate={close} documentNavigation={item.href === timetableHref} />
+        ))}
         <SheetLink href={ROUTES.gigs} icon="briefcase" label="Gigs" onNavigate={close} />
-        <SheetLink href={ROUTES.clubs} icon="star" label="Clubs" onNavigate={close} />
-        <SheetLink href={ROUTES.communities} icon="users" label="Communities" onNavigate={close} />
-        <SheetLink href={ROUTES.campus} icon="building" label="Campus" onNavigate={close} />
-        <SheetLink href={getTimetableHref(user?.division)} icon="calendar" label="Timetable" onNavigate={close} documentNavigation />
-        <SheetLink href={ROUTES.map} icon="mapPin" label="Map" onNavigate={close} />
+        <SheetLink href={ROUTES.chat} icon="chat" label="Messages" onNavigate={close} />
         {institutional ? (
           <SheetLink href={ROUTES.study} icon="book" label="Study finder" onNavigate={close} />
         ) : null}
@@ -97,17 +102,6 @@ export function MobileMenuBody({
         {canModerate ? <SheetLink href={ROUTES.moderator} icon="shield" label="Moderation" onNavigate={close} /> : null}
         {canAdmin ? <SheetLink href={ROUTES.admin} icon="eye" label="Admin" onNavigate={close} /> : null}
       </div>
-
-      {createItems.length ? (
-        <div className="mt-4">
-          <p className="t-label mb-2">Create</p>
-          <div className="flex flex-col gap-1">
-            {createItems.map((item) => (
-              <SheetLink key={item.href} href={item.href} icon={item.icon} label={item.label} onNavigate={close} />
-            ))}
-          </div>
-        </div>
-      ) : null}
 
       {user ? (
         <div className="mt-4 border-t border-line pt-3">
@@ -137,9 +131,11 @@ export function MobileMenu({
   canModerate = false,
   canAdmin = false,
   createItems = [],
+  institutional = true,
 }) {
   const [open, setOpen] = useState(false);
-  const close = () => setOpen(false);
+  const [view, setView] = useState('menu');
+  const close = () => { setOpen(false); setView('menu'); };
 
   return (
     <>
@@ -147,16 +143,21 @@ export function MobileMenu({
         <Icon name="dots" size={20} />
       </button>
 
-      <Sheet open={open} onClose={close} title="Menu" size="sm">
-        <MobileMenuBody
+      <Sheet open={open} onClose={close} title={view === 'create' ? 'Create' : 'Menu'} size="sm">
+        {view === 'menu' ? <MobileMenuBody
           user={user}
           unreadNotifications={unreadNotifications}
           isStaff={isStaff}
           canModerate={canModerate}
           canAdmin={canAdmin}
           createItems={createItems}
+          institutional={institutional}
           onNavigate={close}
-        />
+          onCreate={() => setView('create')}
+        /> : <div className="mt-3 flex flex-col gap-1">
+          <button type="button" onClick={() => setView('menu')} className="btn btn-ghost btn-sm self-start">Back to menu</button>
+          {createItems.map((item) => <SheetLink key={item.href} href={item.href} icon={item.icon} label={item.label} onNavigate={close} />)}
+        </div>}
       </Sheet>
     </>
   );

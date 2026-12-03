@@ -102,7 +102,7 @@ describe('the Clubs destination in the sidebar', () => {
     expect(clubs).toHaveLength(1);
     expect(clubs[0].label).toBe('Clubs');
     const labels = labelOrder(sheet);
-    expect(labels.indexOf('Clubs')).toBe(labels.indexOf('Gigs') + 1);
+    expect(labels.indexOf('Clubs')).toBe(labels.indexOf('Events') + 1);
     expect(labels.indexOf('Clubs')).toBe(labels.indexOf('Communities') - 1);
   });
 });

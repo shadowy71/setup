@@ -21,6 +21,7 @@ import { BrandLockup } from '@/components/brand/Brand';
 import { Icon } from '@/components/ui/icons';
 import { GlassSurface } from '@/components/ui';
 import { AccountMenu } from '@/components/layout/AccountMenu';
+import { MobileMenu } from '@/components/layout/MobileMenu';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { ShellSearch } from '@/components/layout/ShellSearch';
 import { CommandPaletteTrigger } from '@/components/search/CommandPalette';
@@ -45,7 +46,7 @@ function NotificationBell({ unreadNotifications = 0 }) {
   );
 }
 
-export function ShellHeader({ user = null, unreadNotifications = 0, isStaff = false, sidebarOpen, onToggleSidebar }) {
+export function ShellHeader({ user = null, unreadNotifications = 0, isStaff = false, canModerate = false, canAdmin = false, createItems = [], institutional = true, sidebarOpen, onToggleSidebar }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const searchId = useId();
   const searchTriggerRef = useRef(null);
@@ -85,7 +86,7 @@ export function ShellHeader({ user = null, unreadNotifications = 0, isStaff = fa
         <div className="flex h-14 items-center gap-1.5 px-2 lg:hidden">
           {!searchOpen ? (
             <>
-              {sidebarToggle}
+              <MobileMenu user={user} unreadNotifications={unreadNotifications} isStaff={isStaff} canModerate={canModerate} canAdmin={canAdmin} createItems={createItems} institutional={institutional} />
               <BrandLockup size="sm" subtitle={null} wordClass="text-[0.9375rem]" />
             </>
           ) : (
