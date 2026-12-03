@@ -27,7 +27,7 @@ export function ShellFrame({ children, ...props }) {
     const media = window.matchMedia('(max-width: 1023px)');
     const sync = () => {
       setMobile(media.matches);
-      setOpen(!media.matches);
+      setOpen(false);
     };
     sync();
     media.addEventListener('change', sync);
@@ -74,8 +74,8 @@ export function ShellFrame({ children, ...props }) {
           `.sidebar-host` in app/styles/shell-frame.css, which lifts the rail
           above the content column. A `z-10` here would create a stacking
           context and bury the fixed rail under `.shell-root`. */}
-      <div className="sidebar-host relative" hidden={!open}>
-        <Sidebar {...props} mobile={mobile} onClose={() => { setOpen(false); Array.from(frameRef.current?.querySelectorAll('.sidebar-toggle') || []).find((button) => button.getClientRects().length)?.focus(); }} onNavigate={() => { if (mobile) setOpen(false); }} />
+      <div className="sidebar-host relative" hidden={mobile !== false && !open}>
+        <Sidebar {...props} compact={mobile === false && !open} mobile={mobile} onClose={() => { setOpen(false); Array.from(frameRef.current?.querySelectorAll('.sidebar-toggle') || []).find((button) => button.getClientRects().length)?.focus(); }} onNavigate={() => { if (mobile) setOpen(false); }} />
       </div>
       <div className="shell-root relative z-10">
         <ShellHeader {...props} sidebarOpen={open} onToggleSidebar={() => setOpen((value) => !value)} />

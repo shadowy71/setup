@@ -106,3 +106,20 @@ describe('the Clubs destination in the sidebar', () => {
     expect(labels.indexOf('Clubs')).toBe(labels.indexOf('Communities') - 1);
   });
 });
+
+
+describe('collapsed desktop dock', () => {
+  it('retains the same destinations, current page, badges and authorized actions', () => {
+    currentPath.value = ROUTES.home;
+    const html = render(Sidebar, { compact: true, unreadNotifications: 4, canModerate: true, canAdmin: true, createItems: [{ href: '/clubs/new', icon: 'plus', label: 'Club' }] });
+    const links = anchors(html);
+    for (const href of [ROUTES.home, ROUTES.explore, ROUTES.clubs, ROUTES.chat, ROUTES.notifications, ROUTES.moderator, ROUTES.admin]) expect(links.some((link) => link.href === href)).toBe(true);
+    expect(links.find((link) => link.href === ROUTES.home).current).toBe(true);
+    expect(html).toContain('aria-label="Create"');
+    expect(html).toContain('data-dock-label="Notifications"');
+    expect(html).toContain('4 unread');
+  });
+  it('does not activate the dock in the mobile sidebar', () => {
+    expect(render(Sidebar, { compact: true, mobile: true })).not.toContain('compact-dock');
+  });
+});
