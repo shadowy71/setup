@@ -101,7 +101,7 @@ export function isPublicPath(rawPath) {
   if (typeof rawPath !== 'string' || !rawPath.startsWith('/')) return false;
   const pathname = stripTrailingSlash(rawPath);
   if (pathname === '/') return true;
-  if (['/onboarding-preview', '/event-form-preview'].includes(pathname) && process.env.NODE_ENV === 'development') return true;
+  if (['/onboarding-preview', '/event-form-preview', '/explore-preview'].includes(pathname) && process.env.NODE_ENV === 'development') return true;
   // Local fixture sign-in (development only). The route itself answers 404
   // unless the dev server is also pointed at the disposable harness, so letting
   // the path through here grants nothing: it mints a session for a seeded
@@ -173,6 +173,10 @@ export async function proxy(request) {
   if (process.env.NODE_ENV === 'development' && process.env.CAMPUS_ONBOARDING_DEMO === '1' && request.nextUrl.pathname === '/') {
     const origin = originFromHeaders(request.headers, request.nextUrl.origin);
     return NextResponse.redirect(new URL('/onboarding-preview', origin));
+  }
+  if (process.env.NODE_ENV === 'development' && process.env.CAMPUS_EXPLORE_DEMO === '1' && request.nextUrl.pathname === '/') {
+    const origin = originFromHeaders(request.headers, request.nextUrl.origin);
+    return NextResponse.redirect(new URL('/explore-preview', origin));
   }
   const legacy = legacyCodeStep(request) || legacyPathRedirect(request);
   if (legacy) return legacy;

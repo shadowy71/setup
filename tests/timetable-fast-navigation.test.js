@@ -34,7 +34,15 @@ function harness({ cached = true, fetchImpl }) {
     });
     return { response, background };
   };
-  return { invoke, cache };
+  const invokeAsset = () => {
+    let response;
+    handlers.fetch({
+      request: { url: 'https://campus.test/_next/static/chunk.js', method: 'GET', mode: 'cors', destination: 'script', headers: new Headers(), referrer: 'https://campus.test/timetable/o' },
+      respondWith: (promise) => { response = promise; },
+    });
+    return response;
+  };
+  return { invoke, invokeAsset, cache };
 }
 
 afterEach(() => vi.useRealTimers());
@@ -46,7 +54,7 @@ describe('timetable navigation worker', () => {
     const fetchImpl = vi.fn(() => new Promise((resolve) => { resolveNetwork = resolve; }));
     const { invoke } = harness({ fetchImpl });
     const { response, background } = invoke();
-    await vi.advanceTimersByTimeAsync(700);
+    await vi.advanceTimersByTimeAsync(3500);
     const result = await response;
     expect(result.headers.get('X-Campus-Plus-Offline')).toBe('stale');
     expect(await result.text()).toContain('name="campus-timetable-cached"');
@@ -80,6 +88,22 @@ describe('timetable navigation worker', () => {
     expect(cache.put).not.toHaveBeenCalled();
   });
 
+
+  it('returns a live asset even when device storage rejects a cache write', async () => {
+    const { invokeAsset, cache } = harness({ fetchImpl: async () => new Response('live script') });
+    cache.match.mockResolvedValue(undefined);
+    cache.put.mockRejectedValue(new Error('quota exceeded'));
+    const result = await invokeAsset();
+    expect(result.ok).toBe(true);
+    expect(await result.text()).toBe('live script');
+  });
+
+  it('falls back to the network when device storage rejects a cache read', async () => {
+    const { invokeAsset, cache } = harness({ fetchImpl: async () => new Response('live script') });
+    cache.match.mockRejectedValue(new Error('storage denied'));
+    const result = await invokeAsset();
+    expect(await result.text()).toBe('live script');
+  });
   it('never sends a cached timetable as an RSC payload or for an unrelated route', () => {
     const { invoke } = harness({ fetchImpl: vi.fn() });
     expect(invoke('https://campus.test/home').response).toBeUndefined();

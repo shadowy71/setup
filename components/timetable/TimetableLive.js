@@ -174,11 +174,18 @@ export default function TimetableLive({
   const ongoingRef = useRef(null);
   const nextRef = useRef(null);
   const didAutoScrollRef = useRef(false);
+  const interactedRef = useRef(false);
 
   // The one timer. Recreated only on mount; always cleared on unmount.
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
+    // Never pull the page away once the reader has started navigating it.
+    const markInteraction = () => { interactedRef.current = true; };
+    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(type, markInteraction, { passive: true });
+    return () => {
+      window.clearInterval(timer);
+      for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.removeEventListener(type, markInteraction);
+    };
   }, []);
 
   const parts = useMemo(() => getCampusTime(now), [now]);
@@ -274,13 +281,14 @@ export default function TimetableLive({
   // after layout (two frames), never on the clock tick, and does nothing if
   // the session is already fully on screen or the selected day is not today.
   useEffect(() => {
-    if (didAutoScrollRef.current || !isToday) return undefined;
+    if (didAutoScrollRef.current || interactedRef.current || !isToday) return undefined;
     const target = ongoingRef.current || nextRef.current;
     if (!target) return undefined;
 
     let frame = window.requestAnimationFrame(() => {
       frame = window.requestAnimationFrame(() => {
         didAutoScrollRef.current = true;
+        if (interactedRef.current) return;
         const rect = target.getBoundingClientRect();
         if (!shouldScrollToSession(rect, window.innerHeight)) return;
         const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;

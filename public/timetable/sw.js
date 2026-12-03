@@ -259,14 +259,14 @@
         if (!cached) return await network;
         let timer;
         const timeout = new Promise((resolve) => {
-          timer = setTimeout(() => resolve(null), 700);
+          timer = setTimeout(() => resolve(null), 3500);
         });
         const result = await Promise.race([network, timeout]).finally(() => clearTimeout(timer));
         return result || await cachedDocument(cached);
       } catch {
         if (cached) return cachedDocument(cached);
         const core = await openCache(NAMES.core);
-        const [shell, ready] = core ? await Promise.all([core.match(OFFLINE_SHELL_URL), core.match(OFFLINE_SHELL_READY_URL)]) : [null, null];
+        const [shell, ready] = core ? await Promise.all([core.match(OFFLINE_SHELL_URL), core.match(OFFLINE_SHELL_READY_URL)]).catch(() => [null, null]) : [null, null];
         if (shell && ready) return mark("shell", await shell.text());
         return mark("unavailable", offlineNotice());
       }
@@ -276,12 +276,19 @@
   async function handleAsset(request, cacheName) {
     const cache = await openCache(cacheName);
     if (!cache) return fetch(request);
-    const hit = await cache.match(request);
+    let hit = null;
+    try {
+      hit = await cache.match(request);
+    } catch {
+    }
     if (hit) return hit;
     const response = await fetch(request);
     if (response?.ok && !tooBig(response)) {
-      await cache.put(request, response.clone());
-      await prune(cache, pickAssetsToPrune(await entriesOf(cache), ASSET_LIMIT));
+      try {
+        await cache.put(request, response.clone());
+        await prune(cache, pickAssetsToPrune(await entriesOf(cache), ASSET_LIMIT));
+      } catch {
+      }
     }
     return response;
   }

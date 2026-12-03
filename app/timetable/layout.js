@@ -48,6 +48,7 @@ export default function TimetableLayout({ children }) {
         <BrandLockup href="/" size="lg" className="w-fit" />
         <Link
           href={ROUTES.home}
+          prefetch={false}
           className="inline-flex min-h-10 items-center rounded-[var(--radius-md)] border border-line px-3.5 text-[0.8125rem] font-semibold text-ink transition-colors hover:border-line-strong hover:no-underline"
         >
           Open Campus+
@@ -56,7 +57,7 @@ export default function TimetableLayout({ children }) {
 
       <nav aria-label="Timetable navigation" className="mt-8 flex flex-wrap gap-3 text-sm font-semibold">
         <a href={ROUTES.timetable} className="rounded-[var(--radius-md)] border border-line px-4 py-2 text-ink hover:border-line-strong">Timetable</a>
-        <Link href="/timetable/fa-ii" className="rounded-[var(--radius-md)] border border-line px-4 py-2 text-ink hover:border-line-strong">FA-II Timetable</Link>
+        <Link prefetch={false} href="/timetable/fa-ii" className="rounded-[var(--radius-md)] border border-line px-4 py-2 text-ink hover:border-line-strong">FA-II Timetable</Link>
       </nav>
 
       {children}
@@ -71,7 +72,7 @@ export default function TimetableLayout({ children }) {
         </p>
         <p className="mt-2 max-w-[75ch] text-[0.8125rem] leading-relaxed text-muted">
           Campus+ is an independent student project, not an official PCCOE service.{' '}
-          <Link href={ROUTES.legal} className="font-semibold text-ink underline underline-offset-2">
+          <Link prefetch={false} href={ROUTES.legal} className="font-semibold text-ink underline underline-offset-2">
             Legal &amp; Institutional Independence
           </Link>
         </p>
@@ -79,7 +80,7 @@ export default function TimetableLayout({ children }) {
           <a href={ROUTES.timetable} className="font-medium text-muted underline hover:text-ink">
             All divisions
           </a>
-          <Link href={ROUTES.rules} className="font-medium text-muted underline hover:text-ink">
+          <Link prefetch={false} href={ROUTES.rules} className="font-medium text-muted underline hover:text-ink">
             Community rules
           </Link>
         </p>

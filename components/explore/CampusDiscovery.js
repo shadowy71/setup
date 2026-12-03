@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ClubCard } from '@/components/clubs/ClubCard';
+import { ClubCardSwap } from '@/components/explore/ClubCardSwap';
 import { ContentCard } from '@/components/content/ContentCard';
 import { EmptyState, SectionHeader } from '@/components/ui';
 import { ROUTES } from '@/lib/constants';
@@ -11,7 +11,7 @@ export function CampusDiscovery({ clubs, events, hosts, interests, clubsUnavaila
     <>
       <section aria-label="Clubs worth exploring" className="flex flex-col gap-3">
         <SectionHeader title="Clubs worth exploring" description="A selection from the public club directory." action={<Link href={ROUTES.clubs} className="text-2xs text-muted underline hover:text-ink">All clubs</Link>} />
-        {clubs.length ? <div className="explore-clubs-grid grid grid-cols-2 gap-3">{clubs.map((club) => <ClubCard key={club.slug} club={club} showRecruitmentStatus={false} />)}</div> : clubsUnavailable ? <p className="card p-4 text-sm text-muted">Clubs are temporarily unavailable.</p> : <EmptyState icon="users" title="No public clubs to show yet" />}
+        {clubs.length ? <ClubCardSwap clubs={clubs} /> : clubsUnavailable ? <p className="card p-4 text-sm text-muted">Clubs are temporarily unavailable.</p> : <EmptyState icon="users" title="No public clubs to show yet" />}
       </section>
 
       <section aria-label="Upcoming campus events" className="flex flex-col gap-3">
