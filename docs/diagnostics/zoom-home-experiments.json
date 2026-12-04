@@ -1,0 +1,1498 @@
+{
+  "method": "CDP device-metrics emulation; NOT native page zoom",
+  "results": [
+    {
+      "round": 1,
+      "name": "baseline",
+      "initial": {
+        "shellChild": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "home": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "beam": {
+          "animation": "background-beams-drift",
+          "transform": "matrix(1.08, 0, 0, 1.08, -21.7066, -9.04441)",
+          "backdropFilter": "none"
+        },
+        "island": {
+          "animation": "island-arrive",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "backdropFilter": "blur(18px) saturate(1.5)"
+        },
+        "card": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "blur(18px) saturate(1.5)"
+        }
+      },
+      "counts": {
+        "UpdateLayoutTree": 37,
+        "Layout": 27,
+        "Paint": 137
+      },
+      "paintNodes": {
+        "#document": 21,
+        "svg class='background-beams__svg pointer-events-none absolute inset-0 h-full w-full'": 19,
+        "DIV class='shell-root relative z-10'": 2,
+        "SECTION class='island rail-island rail-island--notices'": 7,
+        "SECTION class='island rail-island rail-island--activity'": 7,
+        "SECTION class='island rail-island rail-island--events'": 7,
+        "SECTION class='island rail-island rail-island--market'": 7,
+        "DL class='home-pulse__stats'": 19,
+        "DIV class='shell-header sticky top-0 z-30 px-3 pt-3 lg:px-4 lg:pt-4'": 7,
+        "BUTTON class='btn btn-sm btn-quiet'": 1,
+        "BUTTON class='btn btn-lg btn-warm'": 1,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--small'": 2,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--medium'": 2,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--large'": 2,
+        "DIV class='notice notice-neutral'": 4,
+        "DIV class='home-pulse__grid'": 4,
+        "SPAN class='home-pulse__wave-art'": 3,
+        "DIV class='stream-slot relative z-10'": 20,
+        "ASIDE id='app-sidebar' class='side-panel compact-dock glass-floating'": 1,
+        "DIV class='home-composer'": 1
+      },
+      "samples": [
+        {
+          "scale": 1.25,
+          "width": 1152,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 1000,
+              "height": 1895
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 166,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 676,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 676,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 676,
+              "height": 775
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 304,
+              "height": 890
+            }
+          }
+        },
+        {
+          "scale": 1.5,
+          "width": 960,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 912,
+              "height": 2585
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 165,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 912,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 912,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 912,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 912,
+              "height": 753
+            }
+          }
+        },
+        {
+          "scale": 1.75,
+          "width": 823,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 775,
+              "height": 2599
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 165,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 775,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 775,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 775,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 775,
+              "height": 753
+            }
+          }
+        },
+        {
+          "scale": 1,
+          "width": 1440,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 1200,
+              "height": 1841
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 188,
+              "height": 52
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 876,
+              "height": 68
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 876,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 876,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 304,
+              "height": 890
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "name": "routeEntrance",
+      "initial": {
+        "shellChild": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "home": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "beam": {
+          "animation": "background-beams-drift",
+          "transform": "matrix(1.08, 0, 0, 1.08, -23.2244, -9.67682)",
+          "backdropFilter": "none"
+        },
+        "island": {
+          "animation": "island-arrive",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "backdropFilter": "blur(18px) saturate(1.5)"
+        },
+        "card": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "blur(18px) saturate(1.5)"
+        }
+      },
+      "counts": {
+        "Layout": 13,
+        "Paint": 126,
+        "UpdateLayoutTree": 43
+      },
+      "paintNodes": {
+        "#document": 23,
+        "svg class='background-beams__svg pointer-events-none absolute inset-0 h-full w-full'": 5,
+        "DIV class='shell-root relative z-10'": 1,
+        "DL class='home-pulse__stats'": 4,
+        "DIV class='shell-header sticky top-0 z-30 px-3 pt-3 lg:px-4 lg:pt-4'": 7,
+        "BUTTON class='btn btn-sm btn-quiet'": 15,
+        "BUTTON class='btn btn-lg btn-warm'": 15,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--small'": 2,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--medium'": 2,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--large'": 2,
+        "DIV class='notice notice-neutral'": 3,
+        "SECTION class='island rail-island rail-island--notices'": 6,
+        "SECTION class='island rail-island rail-island--activity'": 6,
+        "SECTION class='island rail-island rail-island--events'": 6,
+        "SECTION class='island rail-island rail-island--market'": 6,
+        "DIV class='home-pulse__grid'": 3,
+        "SPAN class='home-pulse__wave-art'": 3,
+        "DIV class='stream-slot relative z-10'": 15,
+        "ASIDE id='app-sidebar' class='side-panel compact-dock glass-floating'": 1,
+        "DIV class='home-composer'": 1
+      },
+      "samples": [
+        {
+          "scale": 1.25,
+          "width": 1152,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 1000,
+              "height": 1895
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 166,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 676,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 676,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 676,
+              "height": 775
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 304,
+              "height": 890
+            }
+          }
+        },
+        {
+          "scale": 1.5,
+          "width": 960,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 912,
+              "height": 2585
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 165,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 912,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 912,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 912,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 912,
+              "height": 753
+            }
+          }
+        },
+        {
+          "scale": 1.75,
+          "width": 823,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 775,
+              "height": 2599
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 165,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 775,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 775,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 775,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 775,
+              "height": 753
+            }
+          }
+        },
+        {
+          "scale": 1,
+          "width": 1440,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 1200,
+              "height": 1841
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 188,
+              "height": 52
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 876,
+              "height": 68
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 876,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 876,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 304,
+              "height": 890
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "name": "backdropMotion",
+      "initial": {
+        "shellChild": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "home": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "beam": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "island": {
+          "animation": "island-arrive",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "backdropFilter": "blur(18px) saturate(1.5)"
+        },
+        "card": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "blur(18px) saturate(1.5)"
+        }
+      },
+      "counts": {
+        "UpdateLayoutTree": 39,
+        "Layout": 36,
+        "Paint": 153
+      },
+      "paintNodes": {
+        "#document": 27,
+        "svg class='background-beams__svg pointer-events-none absolute inset-0 h-full w-full'": 1,
+        "DIV class='shell-root relative z-10'": 2,
+        "SECTION class='island rail-island rail-island--activity'": 19,
+        "DL class='home-pulse__stats'": 5,
+        "DIV class='shell-header sticky top-0 z-30 px-3 pt-3 lg:px-4 lg:pt-4'": 26,
+        "DIV class='notice notice-neutral'": 4,
+        "SECTION class='island rail-island rail-island--notices'": 14,
+        "SECTION class='island rail-island rail-island--events'": 13,
+        "SECTION class='island rail-island rail-island--market'": 13,
+        "DIV class='home-pulse__grid'": 4,
+        "SPAN class='home-pulse__wave-art'": 3,
+        "DIV class='stream-slot relative z-10'": 20,
+        "ASIDE id='app-sidebar' class='side-panel compact-dock glass-floating'": 1,
+        "DIV class='home-composer'": 1
+      },
+      "samples": [
+        {
+          "scale": 1.25,
+          "width": 1152,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 1000,
+              "height": 1895
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 166,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 676,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 676,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 676,
+              "height": 775
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 304,
+              "height": 890
+            }
+          }
+        },
+        {
+          "scale": 1.5,
+          "width": 960,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 912,
+              "height": 2585
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 165,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 912,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 912,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 912,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 912,
+              "height": 753
+            }
+          }
+        },
+        {
+          "scale": 1.75,
+          "width": 823,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 775,
+              "height": 2599
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 165,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 775,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 775,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 775,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 775,
+              "height": 753
+            }
+          }
+        },
+        {
+          "scale": 1,
+          "width": 1440,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 1200,
+              "height": 1841
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 188,
+              "height": 52
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 876,
+              "height": 68
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 876,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 876,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 304,
+              "height": 890
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "name": "homeBackdropFilters",
+      "initial": {
+        "shellChild": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "home": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "beam": {
+          "animation": "background-beams-drift",
+          "transform": "matrix(1.08, 0, 0, 1.08, -23.2286, -9.67858)",
+          "backdropFilter": "none"
+        },
+        "island": {
+          "animation": "island-arrive",
+          "transform": "matrix(1, 0, 0, 1, 0, 0)",
+          "backdropFilter": "none"
+        },
+        "card": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        }
+      },
+      "counts": {
+        "UpdateLayoutTree": 42,
+        "Layout": 14,
+        "Paint": 129
+      },
+      "paintNodes": {
+        "#document": 21,
+        "svg class='background-beams__svg pointer-events-none absolute inset-0 h-full w-full'": 5,
+        "DIV class='shell-root relative z-10'": 1,
+        "SECTION class='island rail-island rail-island--activity'": 7,
+        "DL class='home-pulse__stats'": 5,
+        "DIV class='shell-header sticky top-0 z-30 px-3 pt-3 lg:px-4 lg:pt-4'": 7,
+        "BUTTON class='btn btn-sm btn-quiet'": 13,
+        "BUTTON class='btn btn-lg btn-warm'": 13,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--small'": 2,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--medium'": 2,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--large'": 2,
+        "DIV class='notice notice-neutral'": 4,
+        "SECTION class='island rail-island rail-island--notices'": 6,
+        "SECTION class='island rail-island rail-island--events'": 6,
+        "SECTION class='island rail-island rail-island--market'": 6,
+        "DIV class='home-pulse__grid'": 4,
+        "SPAN class='home-pulse__wave-art'": 3,
+        "DIV class='stream-slot relative z-10'": 20,
+        "ASIDE id='app-sidebar' class='side-panel compact-dock glass-floating'": 1,
+        "DIV class='home-composer'": 1
+      },
+      "samples": [
+        {
+          "scale": 1.25,
+          "width": 1152,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 1000,
+              "height": 1895
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 166,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 676,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 676,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 676,
+              "height": 775
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 304,
+              "height": 890
+            }
+          }
+        },
+        {
+          "scale": 1.5,
+          "width": 960,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 912,
+              "height": 2585
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 165,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 912,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 912,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 912,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 912,
+              "height": 753
+            }
+          }
+        },
+        {
+          "scale": 1.75,
+          "width": 823,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 775,
+              "height": 2599
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 165,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 775,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 775,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 775,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 775,
+              "height": 753
+            }
+          }
+        },
+        {
+          "scale": 1,
+          "width": 1440,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 1200,
+              "height": 1841
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 188,
+              "height": 52
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 876,
+              "height": 68
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 876,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 876,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 304,
+              "height": 890
+            }
+          }
+        }
+      ]
+    },
+    {
+      "round": 1,
+      "name": "islandTransforms",
+      "initial": {
+        "shellChild": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "home": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "none"
+        },
+        "beam": {
+          "animation": "background-beams-drift",
+          "transform": "matrix(1.08, 0, 0, 1.08, -5.41158, -2.25483)",
+          "backdropFilter": "none"
+        },
+        "island": {
+          "animation": "island-arrive",
+          "transform": "none",
+          "backdropFilter": "blur(18px) saturate(1.5)"
+        },
+        "card": {
+          "animation": "none",
+          "transform": "none",
+          "backdropFilter": "blur(18px) saturate(1.5)"
+        }
+      },
+      "counts": {
+        "UpdateLayoutTree": 42,
+        "Layout": 36,
+        "Paint": 139
+      },
+      "paintNodes": {
+        "#document": 25,
+        "svg class='background-beams__svg pointer-events-none absolute inset-0 h-full w-full'": 22,
+        "MAIN id='content' class='shell-content shell-main relative z-10 mx-auto w-full px-4 pb-28 pt-4 sm:px-6 lg:pb-16 lg:pt-5'": 1,
+        "DL class='home-pulse__stats'": 22,
+        "ASIDE id='app-sidebar' class='side-panel compact-dock glass-floating'": 2,
+        "DIV class='compact-dock__brand'": 1,
+        "DIV class='shell-root relative z-10'": 6,
+        "DIV class='shell-header sticky top-0 z-30 px-3 pt-3 lg:px-4 lg:pt-4'": 12,
+        "BUTTON class='btn btn-sm btn-quiet'": 5,
+        "BUTTON class='btn btn-lg btn-warm'": 5,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--small'": 2,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--medium'": 2,
+        "SPAN class='parallax-stars__layer parallax-stars__layer--large'": 2,
+        "DIV class='notice notice-neutral'": 4,
+        "DIV class='home-pulse__grid'": 4,
+        "SPAN class='home-pulse__wave-art'": 3,
+        "DIV class='stream-slot relative z-10'": 20,
+        "DIV class='home-composer'": 1
+      },
+      "samples": [
+        {
+          "scale": 1.25,
+          "width": 1152,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 1000,
+              "height": 1895
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 166,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 676,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 676,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 676,
+              "height": 775
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 304,
+              "height": 890
+            }
+          }
+        },
+        {
+          "scale": 1.5,
+          "width": 960,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 912,
+              "height": 2585
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 165,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 912,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 912,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 912,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 912,
+              "height": 753
+            }
+          }
+        },
+        {
+          "scale": 1.75,
+          "width": 823,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 775,
+              "height": 2599
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 165,
+              "height": 44
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 775,
+              "height": 65
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 775,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 775,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 775,
+              "height": 753
+            }
+          }
+        },
+        {
+          "scale": 1,
+          "width": 1440,
+          "nodes": {
+            ".home-stage": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "block",
+              "visibility": "visible",
+              "width": 1200,
+              "height": 1841
+            },
+            ".home-pulse__name": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 188,
+              "height": 52
+            },
+            ".home-pulse__stats": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 876,
+              "height": 68
+            },
+            ".home-composer": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "grid",
+              "visibility": "visible",
+              "width": 876,
+              "height": 339
+            },
+            ".home-stream": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 876,
+              "height": 701
+            },
+            ".home-body__rail": {
+              "present": true,
+              "same": true,
+              "opacity": "1",
+              "display": "flex",
+              "visibility": "visible",
+              "width": 304,
+              "height": 890
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
