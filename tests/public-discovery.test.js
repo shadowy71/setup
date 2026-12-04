@@ -271,6 +271,7 @@ describe('guest sign-in prompts preserve the destination and intended action', (
     const eventIndex = read('app/(shell)/(public)/campus/events/page.js');
     expect(eventIndex).not.toContain('<GuestActionPrompt');
     expect(eventIndex).not.toContain('Sign in to submit an event');
+    expect(eventIndex).not.toContain('>Submit an event</LinkButton>');
     const signInLink = read('components/auth/SignInLink.js');
     expect(signInLink).toContain('safeNextPath');
     expect(signInLink).toContain('usePathname');
