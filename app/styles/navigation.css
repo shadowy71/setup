@@ -710,6 +710,17 @@
   }
 }
 
+/* Keep roughly six rows in view; the sheet itself can still scroll on short
+   screens, while the destinations have their own touch/keyboard scroll area. */
+.mobile-menu-list {
+  max-height: min(20.75rem, 45vh);
+  max-height: min(20.75rem, 45dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.mobile-menu-list:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
 /* Animated List feel, scoped to the existing mobile sheet. Links remain
    visible and focusable even when an observer or motion is unavailable. */
 .mobile-menu-list__items > * {

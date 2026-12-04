@@ -34,8 +34,8 @@ function AnimatedMenuList({ children }) {
 
   useEffect(() => {
     const list = ref.current;
-    const scroller = list?.closest('[role="dialog"]');
-    if (!list || !scroller) return undefined;
+    const scroller = list;
+    if (!scroller) return undefined;
     const rows = [...list.querySelectorAll(':scope > .mobile-menu-list__items > *')];
     const updateEdges = () => {
       list.dataset.topFade = String(scroller.scrollTop > 2);
@@ -45,7 +45,7 @@ function AnimatedMenuList({ children }) {
     scroller.addEventListener('scroll', updateEdges, { passive: true });
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateEdges);
     resize?.observe(scroller);
-    resize?.observe(list);
+    resize?.observe(list.querySelector('.mobile-menu-list__items'));
     const observer = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((entries) => {
       for (const entry of entries) entry.target.classList.toggle('mobile-menu-list__item--edge', entry.intersectionRatio < 0.5);
     }, { root: scroller, threshold: [0, 0.5] });
@@ -68,7 +68,7 @@ function AnimatedMenuList({ children }) {
     next?.scrollIntoView?.({ block: 'nearest', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
 
-  return <div ref={ref} className="mobile-menu-list" onKeyDown={onKeyDown}>
+  return <div ref={ref} className="mobile-menu-list" role="region" aria-label="Menu options" tabIndex={0} onKeyDown={onKeyDown}>
     <div className="mobile-menu-list__fade mobile-menu-list__fade--top" aria-hidden="true" />
     <div className="mobile-menu-list__items flex flex-col gap-1">{children}</div>
     <div className="mobile-menu-list__fade mobile-menu-list__fade--bottom" aria-hidden="true" />
@@ -121,7 +121,7 @@ export function MobileMenuBody({
 
   return (
     <>
-      <div className="mt-3"><AnimatedMenuList>
+      <div className="mt-3"><AnimatedMenuList key="menu">
         <button
           type="button"
           onClick={() => {
@@ -202,7 +202,7 @@ export function MobileMenu({
           institutional={institutional}
           onNavigate={close}
           onCreate={() => setView('create')}
-        /> : <div className="mt-3"><AnimatedMenuList>
+        /> : <div className="mt-3"><AnimatedMenuList key="create">
           <button type="button" onClick={() => setView('menu')} className="btn btn-ghost btn-sm self-start">Back to menu</button>
           {createItems.map((item) => <SheetLink key={item.href} href={item.href} icon={item.icon} label={item.label} onNavigate={close} />)}
         </AnimatedMenuList></div>}
