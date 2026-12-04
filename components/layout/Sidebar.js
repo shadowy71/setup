@@ -101,7 +101,7 @@ export function Sidebar({ user = null, unreadNotifications = 0, canModerate = fa
     ...(canAdmin ? [ROUTES.admin] : []),
   ]);
   const active = (href) => current === href;
-  if (compact && !mobile) return <CompactDock primary={primary} secondary={secondary} current={current} timetableHref={timetableHref} canModerate={canModerate} canAdmin={canAdmin} createItems={createItems} onNavigate={onNavigate} user={user} />;
+  if (compact) return <CompactDock primary={primary} secondary={secondary} current={current} timetableHref={timetableHref} canModerate={canModerate} canAdmin={canAdmin} createItems={createItems} onNavigate={onNavigate} user={user} />;
 
   return (
     <aside id="app-sidebar" aria-label="Campus navigation" role={mobile ? "dialog" : undefined} aria-modal={mobile ? "true" : undefined} tabIndex={-1} className="side-panel glass-floating fixed inset-y-3 left-3 z-50 flex w-[15.5rem] flex-col overflow-y-auto" onClick={(event) => {

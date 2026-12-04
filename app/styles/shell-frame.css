@@ -60,7 +60,7 @@
 .sidebar-toggle { flex: none; }
 .sidebar-toggle:active { transform: scale(.96); }
 @media (min-width: 1024px) {
-  :root .app-frame .shell-root { padding-left: 0; transition: padding-left 200ms ease; }
+  :root .app-frame .shell-root { padding-left: 0; }
   :root .app-frame[data-sidebar-open='true'] .shell-root { padding-left: 17rem; }
 }
 @media (prefers-reduced-motion: reduce) {

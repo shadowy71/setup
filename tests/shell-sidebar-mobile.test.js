@@ -28,5 +28,7 @@ describe('mobile sidebar', () => {
     expect(node.querySelector('#app-sidebar').dataset.compact).toBe('false');
     await act(async () => { isMobile = true; listener(); });
     expect(host().hidden).toBe(true); expect(node.querySelector('.sidebar-backdrop')).toBeNull();
+    await act(async () => { isMobile = false; listener(); });
+    expect(node.querySelector('#app-sidebar').dataset.compact).toBe('false');
   });
 });

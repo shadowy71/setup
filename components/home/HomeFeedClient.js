@@ -23,6 +23,7 @@ import {
 } from '@/components/home/homeFeedCache';
 import { useLiveFeed } from '@/components/layout/LiveFeedProvider';
 import {
+  feedDedupeKey,
   feedPostIds,
   findRemovedFeedPostIds,
   isCampusFeedEligible,
@@ -188,6 +189,9 @@ export function HomeFeedClient({
   // the rendered window: a locally held post would otherwise inflate the offset
   // and skip an older post at the page boundary.
   const serverRowsRef = useRef(0);
+  const moreRequestRef = useRef(null);
+  const sentinelRef = useRef(null);
+  const sentinelArmed = useRef(true);
   // Full poll snapshots, keyed by post id. They bridge optimistic voting and
   // the first authorized response that actually contains the committed vote.
   const pollOverlaysRef = useRef(new Map());
@@ -200,7 +204,11 @@ export function HomeFeedClient({
   }, []);
 
   const refresh = useCallback(async (force = false) => {
+    if (moreRequestRef.current) await moreRequestRef.current.catch(() => {});
     const cached = readHomeFeedCache(userId);
+    if (cached?.payload?.loadedServerRows != null) {
+      serverRowsRef.current = Math.max(serverRowsRef.current, cached.payload.loadedServerRows);
+    }
     // A page is served from memory only while nothing has changed to invalidate it
     // — a publish, a delete, a moderation action or a live event from another
     // student moves the shell's revision, which is what makes the difference
@@ -309,7 +317,12 @@ export function HomeFeedClient({
         const trending = Array.isArray(payload.trending) && !payload.trendingUnavailable
           ? payload.trending
           : previousTrending;
-        const next = writeHomeFeedCache(userId, { ...payload, trending, feed: overlaid.feed }, feedRevision());
+        const previousPayload = readHomeFeedCache(userId)?.payload;
+        // The head refresh updates rows and totals, not the pagination frontier.
+        const page = previousPayload?.page && serverRowsRef.current > Number(payload.page?.offset || 0) + payload.feed.length
+          ? { ...previousPayload.page, total: payload.page?.total ?? previousPayload.page.total }
+          : payload.page;
+        const next = writeHomeFeedCache(userId, { ...payload, page, loadedServerRows: serverRowsRef.current, trending, feed: overlaid.feed }, feedRevision());
         setSnapshot(next);
         setError(false);
         return next;
@@ -529,49 +542,66 @@ export function HomeFeedClient({
    * scrolling had reset the feed.
    */
   const loadMore = useCallback(async () => {
-    if (!canPageBack || loadingMore) return;
-    // Read the loaded pages off the snapshot rather than the render-local `feed`, so this
-    // callback's identity follows the data instead of changing on every render.
-    const loaded = snapshot?.feed || [];
-    // Cursor over server rows, not over the rendered window: held/optimistic entries
-    // must not push the offset past a row the server has not skipped yet, or an older
-    // post would be missed at the page boundary.
-    const cursor = Math.max(0, serverRowsRef.current);
+    if (!canPageBack || moreRequestRef.current) return;
+    // Lock synchronously before any await or observer callback can fire again.
+    let release;
+    const lock = new Promise((resolve) => { release = resolve; });
+    moreRequestRef.current = lock;
     setLoadingMore(true);
     setLoadMoreError(false);
     try {
+      // Serialize page requests with head revalidation; merge against the latest
+      // cache rather than the render-time snapshot, which may now be stale.
+      if (requestRef.current) await requestRef.current.catch(() => {});
+      const current = readHomeFeedCache(userId)?.payload || snapshot;
+      if (!current?.page?.hasMore || current?.feedUnavailable) return;
+      const loaded = current.feed || [];
+      const cursor = Math.max(0, serverRowsRef.current, current.loadedServerRows || 0);
+      const revisionAtStart = feedRevision();
       const response = await fetchEssentialFeed(`/api/home/feed?offset=${cursor}`, {
-        cache: 'no-store',
-        headers: { Accept: 'application/json' },
+        cache: 'no-store', headers: { Accept: 'application/json' },
       });
       if (!response.ok) throw new Error('Home feed page request failed.');
       const payload = await response.json();
-      if (!payload?.ok || payload.unavailable) throw new Error('Home feed page response was invalid.');
-      if (Array.isArray(payload.feed) && payload.page) {
-        serverRowsRef.current = Math.max(
-          serverRowsRef.current,
-          Number(payload.page.offset) + payload.feed.length,
-        );
-      }
+      if (!payload?.ok || payload.unavailable || !Array.isArray(payload.feed) || !payload.page || Number(payload.page.offset) !== cursor) throw new Error('Home feed page response was invalid.');
+      if (revisionAtStart !== feedRevision()) throw new Error('Feed changed while loading; retry after refresh.');
+      serverRowsRef.current = Math.max(serverRowsRef.current, cursor + payload.feed.length);
+      const latest = readHomeFeedCache(userId)?.payload || current;
       const overlaid = reconcileFeedPollOverlays(
-        mergeFeedPages(loaded, payload.feed),
-        pollOverlaysRef.current,
-        feedPostIds(payload.feed),
+        mergeFeedPages(latest.feed || loaded, payload.feed), pollOverlaysRef.current, feedPostIds(payload.feed),
       );
       for (const id of overlaid.settled) pollOverlaysRef.current.delete(id);
-      const next = {
-        ...(snapshot || payload),
-        feed: overlaid.feed,
-        page: payload.page,
-      };
+      const next = { ...latest, feed: overlaid.feed, page: payload.page, loadedServerRows: serverRowsRef.current };
       writeHomeFeedCache(userId, next, feedRevision());
-      setSnapshot(next);
+      if (mountedRef.current) setSnapshot(next);
     } catch {
-      setLoadMoreError(true);
+      if (mountedRef.current) setLoadMoreError(true);
     } finally {
-      setLoadingMore(false);
+      moreRequestRef.current = null;
+      release();
+      if (mountedRef.current) setLoadingMore(false);
     }
-  }, [canPageBack, feedRevision, loadingMore, snapshot, userId]);
+  }, [canPageBack, feedRevision, snapshot, userId]);
+
+  // One bottom sentinel; a fresh intersection is required for each automatic
+  // request. An always-visible sentinel cannot drain the feed in a loop.
+  const loadMoreRef = useRef(loadMore);
+  useEffect(() => { loadMoreRef.current = loadMore; }, [loadMore]);
+  useEffect(() => {
+    const target = sentinelRef.current;
+    if (!target || feedMode !== 'for-you' || !canPageBack || loadMoreError || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) sentinelArmed.current = true;
+        else if (sentinelArmed.current) {
+          sentinelArmed.current = false;
+          void loadMoreRef.current();
+        }
+      }
+    }, { rootMargin: '200px' });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [feedMode, canPageBack, loadMoreError]);
 
   return (
     <>
@@ -634,7 +664,7 @@ export function HomeFeedClient({
                   {feed.map((item, index) => {
                     const post = item.post || null;
                     return (
-                      <StreamSlot key={`${item.type}-${item.id}`} kind={item.type} order={index} newlyCreated={Boolean(newPostId && String(post?.id) === newPostId)}>
+                      <StreamSlot key={feedDedupeKey(item)} kind={item.type} order={index} newlyCreated={Boolean(newPostId && String(post?.id) === newPostId)}>
                         <StreamItem
                           item={item}
                           post={post}
@@ -659,6 +689,7 @@ export function HomeFeedClient({
                 </div>
               ) : null}
 
+              {canPageBack ? <div ref={sentinelRef} aria-hidden="true" /> : null}
               {canPageBack || loadMoreError ? (
                 <div className="flex flex-col items-start gap-2">
                   {loadMoreError ? (
