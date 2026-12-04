@@ -10,6 +10,7 @@ export function ShellFrame({ children, ...props }) {
   const [open, setOpen] = useState(false);
   const [mobile, setMobile] = useState(null);
   const frameRef = useRef(null);
+  const desktopOpen = useRef(false);
   const contentRef = useRef(null);
   const pathname = usePathname();
 
@@ -27,7 +28,7 @@ export function ShellFrame({ children, ...props }) {
     const media = window.matchMedia('(max-width: 1023px)');
     const sync = () => {
       setMobile(media.matches);
-      setOpen(false);
+      setOpen(media.matches ? false : desktopOpen.current);
     };
     sync();
     media.addEventListener('change', sync);
@@ -75,10 +76,10 @@ export function ShellFrame({ children, ...props }) {
           above the content column. A `z-10` here would create a stacking
           context and bury the fixed rail under `.shell-root`. */}
       <div className="sidebar-host relative" hidden={mobile !== false && !open}>
-        <Sidebar {...props} compact={mobile === false && !open} mobile={mobile} onClose={() => { setOpen(false); Array.from(frameRef.current?.querySelectorAll('.sidebar-toggle') || []).find((button) => button.getClientRects().length)?.focus(); }} onNavigate={() => { if (mobile) setOpen(false); }} />
+        <Sidebar {...props} compact={!open} mobile={mobile} onClose={() => { setOpen(false); Array.from(frameRef.current?.querySelectorAll('.sidebar-toggle') || []).find((button) => button.getClientRects().length)?.focus(); }} onNavigate={() => { if (mobile) setOpen(false); }} />
       </div>
       <div className="shell-root relative z-10">
-        <ShellHeader {...props} sidebarOpen={open} onToggleSidebar={() => setOpen((value) => !value)} />
+        <ShellHeader {...props} sidebarOpen={open} onToggleSidebar={() => setOpen((value) => { const next = !value; if (mobile === false) desktopOpen.current = next; return next; })} />
         <main ref={contentRef} id="content" className="shell-content shell-main relative z-10 mx-auto w-full px-4 pb-28 pt-4 sm:px-6 lg:pb-16 lg:pt-5">
           {children}
         </main>

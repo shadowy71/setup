@@ -119,7 +119,8 @@ describe('collapsed desktop dock', () => {
     expect(html).toContain('data-dock-label="Notifications"');
     expect(html).toContain('4 unread');
   });
-  it('does not activate the dock in the mobile sidebar', () => {
-    expect(render(Sidebar, { compact: true, mobile: true })).not.toContain('compact-dock');
+  it('retains the compact dock while hidden at the mobile breakpoint', () => {
+    expect(render(Sidebar, { compact: true, mobile: true })).toContain('compact-dock');
+    expect(render(Sidebar, { compact: false, mobile: true })).not.toContain('compact-dock');
   });
 });

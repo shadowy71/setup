@@ -217,13 +217,13 @@ describe('the Home surface around those pages', () => {
     // The cursor follows server-delivered rows (offset + page length), not the rendered
     // window — a locally held post must not push the offset past an older server row.
     expect(loadMore).toContain('/api/home/feed?offset=${cursor}');
-    expect(loadMore).toContain('const cursor = Math.max(0, serverRowsRef.current);');
+    expect(loadMore).toContain('const cursor = Math.max(0, serverRowsRef.current, current.loadedServerRows || 0);');
     expect(loadMore).toContain('serverRowsRef.current = Math.max(');
-    expect(loadMore).toContain('mergeFeedPages(loaded, payload.feed)');
-    expect(loadMore).toContain('const loaded = snapshot?.feed || [];');
+    expect(loadMore).toContain('mergeFeedPages(latest.feed || loaded, payload.feed)');
+    expect(loadMore).toContain('const loaded = current.feed || [];');
     expect(loadMore).toContain('writeHomeFeedCache(userId, next, feedRevision())');
     // A failed page leaves the loaded entries alone — it must not fall back to page one.
-    expect(loadMore).toMatch(/catch \{\s*setLoadMoreError\(true\);/);
+    expect(loadMore).toMatch(/catch \{\s*if \(mountedRef\.current\) setLoadMoreError\(true\);/);
   });
 
   it('shows the server-side total in the "Posts in feed" stat, not just the loaded page', () => {
