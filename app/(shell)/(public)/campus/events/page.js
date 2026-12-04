@@ -1,3 +1,4 @@
+import styles from './events-signage.module.css';
 import { EventGallery } from '@/components/campus/EventGallery';
 import Link from 'next/link';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -8,13 +9,11 @@ import { listPublishedEvents } from '@/lib/data/public-cache';
 import { listPublicClubOptions, mapPublicClubSlugs } from '@/lib/data/public';
 import { EVENT_CATEGORIES, ROUTES, PAGE_SIZE } from '@/lib/constants';
 import { publicMetadata } from '@/lib/seo';
-import { returnToHref } from '@/lib/auth/return-to';
 import { PageHeader, EmptyState, Notice, LinkButton, Card, Badge } from '@/components/ui';
 import { ContentCard } from '@/components/content/ContentCard';
 import { EventCalendar } from '@/components/campus/EventCalendar';
 import { EventReviewActions, EventWithdrawAction } from '@/components/campus/EventSubmissionActions';
 import { categoryLabel, monthGrid, parseMonthParam } from '@/components/campus/eventMeta';
-import { GuestActionPrompt } from '@/components/auth/GuestActionPrompt';
 import { formatDate, formatTime } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
@@ -151,19 +150,14 @@ export default async function EventsPage({ searchParams }) {
     return `/campus/events?${query.toString()}`;
   };
 
-  const guestNext = `/campus/events${view !== 'agenda' || past || club || category || source || day || offset ? `?${new URLSearchParams({ view, ...(past ? { when: 'past' } : {}), ...(club ? { club } : {}), ...(category ? { category } : {}), ...(source ? { source } : {}), ...(day ? { day } : {}), ...(offset ? { offset: String(offset) } : {}) }).toString()}` : ''}`;
-
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
+        className={styles.header}
         title="Events"
         description="The campus activity calendar — official events and reviewed student-organized events. Browsing is open to everyone; registration requires a Campus+ account."
         back={{ href: viewer ? ROUTES.campus : ROUTES.clubs, label: viewer ? 'Campus' : 'Clubs' }}
-        action={
-          viewer
-            ? (canSubmit ? <LinkButton href="/campus/events/new" size="sm" icon="plus">Submit an event</LinkButton> : null)
-            : <LinkButton href={returnToHref(guestNext, 'submit_event')} size="sm" icon="lock" tone="accent">Sign in to submit an event</LinkButton>
-        }
+        action={viewer && canSubmit ? <LinkButton href="/campus/events/new" size="sm" icon="plus">Submit an event</LinkButton> : null}
       />
 
       <Card className="event-view-controls flex flex-wrap items-center gap-1 p-2">
@@ -187,18 +181,6 @@ export default async function EventsPage({ searchParams }) {
       <FilterBar current={{ ...current, month: params?.month || '' }} clubs={clubs} />
 
       {unavailable ? <Notice tone="warning" icon="flag">Events could not be loaded right now.</Notice> : null}
-
-      {!viewer ? (
-        <GuestActionPrompt
-          title="Everyone can see what’s happening"
-          description="The calendar, filters and event pages are public. Sign in to register for eligible events, submit an event or see your own submissions."
-          next={guestNext}
-          intent="submit_event"
-          actionLabel="Sign in with Google"
-          linkLabel="Browse clubs instead"
-          linkHref={ROUTES.clubs}
-        />
-      ) : null}
 
       {/* Staff-only: never rendered, fetched or cached for a guest. */}
       {viewer && canReview && submissions.items.length ? (

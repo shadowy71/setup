@@ -22,6 +22,16 @@ describe('mobile menu', () => {
     await act(async () => root.render(React.createElement(MobileMenu)));
     await act(async () => node.querySelector('[aria-label="Open menu"]').click());
     const list = node.querySelector('.mobile-menu-list');
+    expect(list.getAttribute('role')).toBe('region');
+    expect(list.getAttribute('aria-label')).toBe('Menu options');
+    expect(list.tabIndex).toBe(0);
+    Object.defineProperties(list, { scrollHeight: { configurable: true, value: 1000 }, clientHeight: { configurable: true, value: 300 }, scrollTop: { configurable: true, writable: true, value: 200 } });
+    list.dispatchEvent(new Event('scroll'));
+    expect(list.dataset.topFade).toBe('true');
+    expect(list.dataset.bottomFade).toBe('true');
+    list.scrollTop = 700;
+    list.dispatchEvent(new Event('scroll'));
+    expect(list.dataset.bottomFade).toBe('false');
     const controls = [...list.querySelectorAll('a[href], button:not(:disabled)')];
     controls[0].focus();
     const down = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true });
