@@ -157,7 +157,6 @@ export default async function EventsPage({ searchParams }) {
         title="Events"
         description="The campus activity calendar — official events and reviewed student-organized events. Browsing is open to everyone; registration requires a Campus+ account."
         back={{ href: viewer ? ROUTES.campus : ROUTES.clubs, label: viewer ? 'Campus' : 'Clubs' }}
-        action={viewer && canSubmit ? <LinkButton href="/campus/events/new" size="sm" icon="plus">Submit an event</LinkButton> : null}
       />
 
       <Card className="event-view-controls flex flex-wrap items-center gap-1 p-2">

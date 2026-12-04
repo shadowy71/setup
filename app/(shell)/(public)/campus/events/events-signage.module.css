@@ -1,4 +1,4 @@
-/* Scoped to the Events index: keep the shared header typography and actions,
+/* Scoped to the Events index: keep the shared header typography,
    while borrowing the soft architectural signage treatment. */
 :global(.event-page-theme) :global(.page-head).header {
   background: linear-gradient(90deg, rgb(228 235 233 / .42), rgb(228 235 233 / .16)), url('/images/events/campus-signage.webp') center 48% / cover no-repeat;
@@ -6,9 +6,22 @@
   color: #192f31;
 }
 :global(.event-page-theme) :global(.page-head).header::before { display: none; }
-:global(.event-page-theme) :global(.page-head).header h1 { color: #192f31; text-shadow: 0 1px 8px #e4ebe9; }
-:global(.event-page-theme) :global(.page-head).header :global(.t-secondary),
-:global(.event-page-theme) :global(.page-head).header > a { color: #263f3d; text-shadow: 0 1px 8px #e4ebe9, 0 0 4px #e4ebe9; }
+/* A quiet, opaque text surface keeps contrast predictable over every part of
+   the photo without washing out the rest of the illustration. */
+:global(.event-page-theme) :global(.page-head).header > div > div:first-child {
+  max-width: 42rem;
+  padding: .65rem .85rem;
+  border-radius: .75rem;
+  background: rgb(228 235 233 / .94);
+}
+:global(.event-page-theme) :global(.page-head).header h1 { color: #192f31; }
+:global(.event-page-theme) :global(.page-head).header :global(.t-secondary) { color: #263f3d; }
+:global(.event-page-theme) :global(.page-head).header > a {
+  color: #263f3d;
+  padding: .25rem .5rem;
+  border-radius: .5rem;
+  background: rgb(228 235 233 / .94);
+}
 :global(.event-page-theme) :global(.page-head).header > a:hover { color: #192f31; }
 @media (max-width: 600px) {
   :global(.event-page-theme) :global(.page-head).header {
