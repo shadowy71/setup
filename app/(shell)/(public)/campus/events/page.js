@@ -1,4 +1,3 @@
-import styles from './events-signage.module.css';
 import { EventGallery } from '@/components/campus/EventGallery';
 import Link from 'next/link';
 import { getCurrentUser } from '@/lib/auth/session';
@@ -153,7 +152,6 @@ export default async function EventsPage({ searchParams }) {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
-        className={styles.header}
         title="Events"
         description="The campus activity calendar — official events and reviewed student-organized events. Browsing is open to everyone; registration requires a Campus+ account."
         back={{ href: viewer ? ROUTES.campus : ROUTES.clubs, label: viewer ? 'Campus' : 'Clubs' }}
