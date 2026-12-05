@@ -16,11 +16,9 @@ import {
 } from '@/lib/constants';
 import { publicMetadata } from '@/lib/seo';
 import { hasVerifiedRecruitment } from '@/lib/discovery/public';
-import { returnToHref } from '@/lib/auth/return-to';
 import { Button, EmptyState, LinkButton, Notice, PageHeader, SectionHeader } from '@/components/ui';
 import { Icon } from '@/components/ui/icons';
 import { ClubCard } from '@/components/clubs/ClubCard';
-import { GuestActionPrompt } from '@/components/auth/GuestActionPrompt';
 import { ShareButton } from '@/components/social/ShareButton';
 
 export const dynamic = 'force-dynamic';
@@ -123,17 +121,12 @@ export default async function ClubsPage({ searchParams }) {
     return query ? `${ROUTES.clubs}?${query}` : ROUTES.clubs;
   };
 
-  const currentHref = hrefWith({});
   const headerAction = viewer ? (
     <div className="flex flex-wrap gap-2">
       <LinkButton href={ROUTES.clubRequest} icon="plus" variant="secondary">Request a club</LinkButton>
       {canCreate ? <LinkButton href={ROUTES.clubNew} icon="plus" tone="accent">Create with admin</LinkButton> : null}
     </div>
-  ) : (
-    <LinkButton href={returnToHref(currentHref, 'request_club')} icon="lock" tone="accent" size="sm">
-      Sign in to request a club
-    </LinkButton>
-  );
+  ) : null;
 
   return (
     <div className="campus-experience campus-experience--clubs flex flex-col gap-4">
@@ -202,16 +195,6 @@ export default async function ClubsPage({ searchParams }) {
       ) : null}
 
       {directory.unavailable ? <Notice tone="warning" icon="flag">Clubs could not be loaded right now. Try again in a moment.</Notice> : null}
-
-      {!viewer ? (
-        <GuestActionPrompt
-          title="Looking around? No account needed."
-          description="Everything in this directory is public. Sign in with your institutional Google account when you want to join a club, message its members or follow its announcements."
-          next={currentHref}
-          intent="join"
-          actionLabel="Sign in with Google"
-        />
-      ) : null}
 
       <SectionHeader
         title={category ? `${category} clubs` : q ? `Clubs matching “${q}”` : 'Club directory'}

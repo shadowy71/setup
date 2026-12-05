@@ -262,12 +262,15 @@ describe('guest sign-in prompts preserve the destination and intended action', (
     expect(prompt).not.toMatch(/action=\{/);
     expect(prompt).toContain('data-testid="guest-action-prompt"');
     for (const file of [
-      'app/(shell)/(public)/clubs/page.js',
       'app/(shell)/(public)/c/[slug]/page.js',
       'app/(shell)/(public)/campus/events/[id]/page.js',
     ]) {
       expect(read(file), `${file} needs a guest prompt`).toContain('<GuestActionPrompt');
     }
+    const clubsIndex = read('app/(shell)/(public)/clubs/page.js');
+    expect(clubsIndex).not.toContain('<GuestActionPrompt');
+    expect(clubsIndex).not.toContain('Sign in to request a club');
+    expect(clubsIndex).toContain('Request a club</LinkButton>');
     const eventIndex = read('app/(shell)/(public)/campus/events/page.js');
     expect(eventIndex).not.toContain('<GuestActionPrompt');
     expect(eventIndex).not.toContain('Sign in to submit an event');
