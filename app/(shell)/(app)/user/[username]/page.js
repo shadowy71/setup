@@ -7,7 +7,7 @@ import { getPublicProfile, getProfileCounts, isBlockingProfile } from '@/lib/dat
 import { getPostsByAuthor } from '@/lib/data/feed';
 import { LiveFeedSync } from '@/components/social/LiveFeedSync';
 import { ROUTES, USERNAME_REGEX } from '@/lib/constants';
-import { Badge, Card, EmptyState, IdentityMark, PageHeader, StaffDot } from '@/components/ui';
+import { Badge, EmptyState, IdentityMark, PageHeader, StaffDot } from '@/components/ui';
 import { ShareButton } from '@/components/social/ShareButton';
 import { PostCard } from '@/components/posts/PostCard';
 import { LinkifiedText } from '@/components/content/LinkifiedText';
@@ -15,6 +15,7 @@ import { ProfileActions } from '@/components/profile/ProfileActions';
 import { FollowButton } from '@/components/profile/FollowButton';
 import { formatDate } from '@/lib/utils';
 import { ProfileAchievements } from '@/components/profile/ProfileAchievements';
+import { CampusProfileCard } from '@/components/profile/profile-card/CampusProfileCard';
 
 /**
  * Public profile (spec §12).
@@ -84,7 +85,7 @@ export default async function UserProfilePage({ params }) {
         }
       />
 
-      <Card className="p-4">
+      <CampusProfileCard name={name} username={profile.username}>
         <div className="flex items-start gap-4">
           <IdentityMark name={name} username={profile.username} size={48} tone="accent" square={false} />
           <div className="min-w-0">
@@ -147,7 +148,7 @@ export default async function UserProfilePage({ params }) {
             ) : null}
           </div>
         </div>
-      </Card>
+      </CampusProfileCard>
 
       <ProfileAchievements db={supabase} profileId={profile.id} owner={isSelf} moderator={can(actor, 'moderate_all')} />
 

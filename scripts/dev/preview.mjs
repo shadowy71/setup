@@ -47,17 +47,17 @@ const sessionSetCookie = session.cookies.map(
   ({ name, value }) => `${name}=${value}; Path=/; SameSite=Lax; Max-Age=${400 * 24 * 60 * 60}`,
 );
 
-/** Does this request already carry a Supabase session of its own? */
-function hasSession(req) {
-  const cookie = req.headers.cookie || '';
-  return sessionCookieNames.some((name) => new RegExp(`(?:^|;\\s*)${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}=`).test(cookie));
+// Always replace old harness cookies: reseeding the disposable database invalidates
+// previous sessions, and a browser may still hold one from an earlier preview.
+function withoutHarnessCookies(cookieHeader) {
+  return (cookieHeader || '').split(';').map((cookie) => cookie.trim())
+    .filter((cookie) => cookie && !sessionCookieNames.some((name) => cookie.startsWith(`${name}=`)))
+    .join('; ');
 }
 
 const server = http.createServer((req, res) => {
-  const signedIn = hasSession(req);
   const headers = { ...req.headers, host: APP.host };
-  if (signedIn) headers.cookie = req.headers.cookie;
-  else headers.cookie = [req.headers.cookie, sessionCookies].filter(Boolean).join('; ');
+  headers.cookie = [withoutHarnessCookies(req.headers.cookie), sessionCookies].filter(Boolean).join('; ');
 
   const upstream = http.request(
     {
@@ -82,7 +82,7 @@ const server = http.createServer((req, res) => {
       // Give the browser its own copy of the session, so client components read
       // exactly the session the server does.
       const setCookie = upstreamResponse.headers['set-cookie'] || [];
-      out['set-cookie'] = signedIn ? setCookie : [...setCookie, ...sessionSetCookie];
+      out['set-cookie'] = [...setCookie, ...sessionSetCookie];
 
       res.writeHead(upstreamResponse.statusCode || 502, out);
       upstreamResponse.pipe(res);

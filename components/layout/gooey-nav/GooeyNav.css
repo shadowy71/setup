@@ -1,0 +1,3 @@
+/* React Bits GooeyNav transition, scoped to the existing mobile dock. */
+.bottom-dock-goo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; visibility: hidden; pointer-events: none; fill: var(--color-accent); opacity: .32; }
+@media (prefers-reduced-motion: reduce) { .bottom-dock-goo { display: none; } }
