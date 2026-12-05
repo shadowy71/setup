@@ -17,6 +17,17 @@ describe('event page presentation', () => {
     expect(page).toContain('name="category"');
     expect(page).toContain('name="source"');
   });
+  it('keeps image headers only on Campus and Communities', () => {
+    const css = readFileSync('app/styles/experience-pages.css', 'utf8');
+    const section = css.split('/* Illustrated signage')[1].split('/* Surfaces have')[0];
+    expect(section).toContain('.campus-experience--campus');
+    expect(section).toContain('.campus-experience--communities');
+    expect(section).toContain('campus-atrium.webp');
+    for (const page of ['explore', 'clubs', 'market']) {
+      expect(section).not.toContain(`.campus-experience--${page}`);
+    }
+    expect(section).not.toContain('campus-market.webp');
+  });
   it('restores the original timetable navigation buttons', () => {
     const layout = readFileSync('app/timetable/layout.js', 'utf8');
     expect(layout).toContain('mt-8 flex flex-wrap gap-3 text-sm font-semibold');
