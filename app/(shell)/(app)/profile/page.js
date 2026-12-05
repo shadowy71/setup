@@ -6,11 +6,12 @@ import { getProfileCounts } from '@/lib/data/profiles';
 import { getPostsByAuthor } from '@/lib/data/feed';
 import { LiveFeedSync } from '@/components/social/LiveFeedSync';
 import { ROUTES } from '@/lib/constants';
-import { PageHeader, LinkButton, EmptyState, Badge, Card, IdentityMark, StaffDot, Notice, TiltCard } from '@/components/ui';
+import { PageHeader, LinkButton, EmptyState, Badge, IdentityMark, StaffDot, Notice } from '@/components/ui';
 import { PostCard } from '@/components/posts/PostCard';
 import { LinkifiedText } from '@/components/content/LinkifiedText';
 import { formatDate } from '@/lib/utils';
 import { ProfileAchievements } from '@/components/profile/ProfileAchievements';
+import { CampusProfileCard } from '@/components/profile/profile-card/CampusProfileCard';
 
 export const metadata = { title: 'Your profile' };
 
@@ -54,10 +55,7 @@ export default async function ProfilePage() {
         }
       />
 
-      {/* Your own card is one of the few surfaces that gets the interactive
-          depth — a single, featured object rather than a scrolling list. */}
-      <TiltCard intensity="soft">
-      <Card className="card-elevated p-4 sm:p-5">
+      <CampusProfileCard name={name} username={profile.username} elevated>
         <div className="flex items-start gap-4">
           <IdentityMark name={name} username={profile.username} size={48} tone="accent" square={false} />
           <div className="min-w-0">
@@ -91,8 +89,7 @@ export default async function ProfilePage() {
             </p>
           </div>
         </div>
-      </Card>
-      </TiltCard>
+      </CampusProfileCard>
 
       <Notice tone="neutral" icon="shield">
         Your institutional email and account details are private. Other students only ever see your

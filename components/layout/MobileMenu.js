@@ -14,7 +14,9 @@
  * header bell and the sidebar show. The menu never queries it.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import OptionWheel from '@/components/layout/option-wheel/OptionWheel';
 import Link from 'next/link';
 import { ROUTES } from '@/lib/constants';
 import { Icon } from '@/components/ui/icons';
@@ -99,6 +101,63 @@ function SheetLink({ href, icon, label, unread = null, onNavigate, documentNavig
   );
 }
 
+// These destinations mirror the existing Campus hub and Explore sections.
+const CAMPUS_WHEEL = [
+  { label: 'Campus overview', href: ROUTES.campus },
+  { label: 'Noticeboard', href: ROUTES.noticeboard },
+  { label: 'Events', href: ROUTES.events },
+  { label: 'Clubs', href: ROUTES.clubs },
+  { label: 'Lost & found', href: ROUTES.lostFound },
+  { label: 'Housing', href: '/campus/housing' },
+  { label: 'Rides', href: '/campus/rides' },
+  { label: 'Team finder', href: ROUTES.teams },
+  { label: 'Study finder', href: ROUTES.study, institutionalOnly: true },
+  { label: 'Campus utilities', href: '/campus/utilities' },
+];
+const EXPLORE_WHEEL = [
+  { label: 'Explore overview', href: ROUTES.explore },
+  { label: 'Clubs', href: ROUTES.clubs },
+  { label: 'Events', href: ROUTES.events },
+  { label: 'Resources', href: '/explore/resources' },
+  { label: 'Projects', href: '/explore/projects' },
+  { label: 'Opportunities', href: '/explore/opportunities' },
+  { label: 'Communities', href: ROUTES.communities },
+];
+
+function MenuWheel({ primary, timetableHref, institutional, canModerate, canAdmin, onNavigate }) {
+  const router = useRouter();
+  const [group, setGroup] = useState('menu');
+  const [selected, setSelected] = useState(2);
+  const items = useMemo(() => {
+    if (group === 'campus') return CAMPUS_WHEEL.filter((item) => institutional || !item.institutionalOnly);
+    if (group === 'explore') return EXPLORE_WHEEL;
+    return [...primary.map((item) => ({ ...item, group: item.href === ROUTES.campus ? 'campus' : item.href === ROUTES.explore ? 'explore' : undefined })),
+      { label: 'Gigs', href: ROUTES.gigs }, { label: 'Messages', href: ROUTES.chat },
+      ...(institutional ? [{ label: 'Study finder', href: ROUTES.study }] : []),
+      { label: 'Notifications', href: ROUTES.notifications }, { label: 'Settings', href: ROUTES.settings },
+      ...(canModerate ? [{ label: 'Moderation', href: ROUTES.moderator }] : []),
+      ...(canAdmin ? [{ label: 'Admin', href: ROUTES.admin }] : [])];
+  }, [group, primary, institutional, canModerate, canAdmin]);
+  const labels = useMemo(() => items.map((item) => item.label), [items]);
+  const activate = (index) => {
+    const item = items[index]; if (!item) return;
+    if (item.group) { setSelected(0); setGroup(item.group); return; }
+    onNavigate();
+    if (item.href === timetableHref) window.location.assign(item.href);
+    else router.push(item.href);
+  };
+  const current = items[selected] || items[0];
+  return <section className="mobile-menu-wheel" aria-label="Wheel navigation">
+    <div className="mobile-menu-wheel__heading">
+      {group !== 'menu' ? <button type="button" className="mobile-menu-wheel__back" onClick={() => { setSelected(2); setGroup('menu'); }}>← Back to menu</button> : <span>Navigate Campus+</span>}
+      <span className="mobile-menu-wheel__context">{group === 'menu' ? 'MENU' : group.toUpperCase()} <span aria-hidden="true">·</span> {String(selected + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
+    </div>
+    <OptionWheel key={group} items={labels} defaultSelected={group === 'menu' ? 2 : 0} fade={0.13} minOpacity={0.35} ariaLabel={group === 'menu' ? 'Menu destinations' : `${group} destinations`} onChange={(index) => setSelected(index)} onActivate={activate} />
+    <p className="mobile-menu-wheel__hint"><span aria-hidden="true">↕</span> Swipe to explore <span aria-hidden="true">·</span> Tap to open</p>
+    {current?.group ? <button type="button" className="mobile-menu-wheel__action" onClick={() => activate(selected)}>Open {current.label} options →</button> : current ? <Link href={current.href} className="mobile-menu-wheel__action" onClick={onNavigate}>{current.label} →</Link> : null}
+  </section>;
+}
+
 /**
  * The menu's contents, separated from the sheet chrome so it can be rendered
  * and asserted on directly (tests, and any future inline variant).
@@ -117,11 +176,12 @@ export function MobileMenuBody({
   const unread = formatUnread(unreadNotifications);
   const close = onNavigate;
   const timetableHref = getTimetableHref(user?.division);
-  const primary = primaryNavigation(timetableHref);
+  const primary = useMemo(() => primaryNavigation(timetableHref), [timetableHref]);
 
   return (
     <>
-      <div className="mt-3"><AnimatedMenuList key="menu">
+      <MenuWheel primary={primary} timetableHref={timetableHref} institutional={institutional} canModerate={canModerate} canAdmin={canAdmin} onNavigate={onNavigate} />
+      <details className="mobile-menu-wheel__fallback mt-3"><summary>All destinations &amp; quick actions</summary><AnimatedMenuList key="menu">
         <button
           type="button"
           onClick={() => {
@@ -149,7 +209,7 @@ export function MobileMenuBody({
         <SheetLink href={ROUTES.settings} icon="settings" label="Settings" onNavigate={close} />
         {canModerate ? <SheetLink href={ROUTES.moderator} icon="shield" label="Moderation" onNavigate={close} /> : null}
         {canAdmin ? <SheetLink href={ROUTES.admin} icon="eye" label="Admin" onNavigate={close} /> : null}
-      </AnimatedMenuList></div>
+      </AnimatedMenuList></details>
 
       {user ? (
         <div className="mt-4 border-t border-line pt-3">
@@ -191,7 +251,7 @@ export function MobileMenu({
         <Icon name="dots" size={20} />
       </button>
 
-      <Sheet open={open} onClose={close} title={view === 'create' ? 'Create' : 'Menu'} size="sm">
+      <Sheet open={open} onClose={close} title={view === 'create' ? 'Create' : 'Menu'} size="sm" className="mobile-menu-sheet">
         {view === 'menu' ? <MobileMenuBody
           user={user}
           unreadNotifications={unreadNotifications}

@@ -762,3 +762,36 @@
   .mobile-menu-list__items > *, .mobile-menu-list__fade { transition: none; }
   .mobile-menu-list__items > .mobile-menu-list__item--edge { transform: none; opacity: 1; }
 }
+
+/* React Bits wheel sits inside the existing mobile sheet; the ordinary links
+   remain available as a keyboard/screen-reader and no-gesture alternative. */
+.mobile-menu-wheel { margin-top: .85rem; }
+.mobile-menu-wheel__heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; color: var(--color-muted); font-size: .7rem; font-weight: 700; letter-spacing: .06em; }
+.mobile-menu-wheel__context { color: var(--color-accent-text); font-size: .62rem; letter-spacing: .1em; font-variant-numeric: tabular-nums; }
+.mobile-menu-wheel__back { color: var(--color-ink); cursor: pointer; letter-spacing: normal; }
+.mobile-menu-wheel__hint { display: flex; gap: .4rem; align-items: center; margin: .25rem 0 .7rem; color: var(--color-muted); font-size: .7rem; }
+.mobile-menu-wheel__hint span:first-child { color: var(--color-accent-text); font-size: .95rem; }
+.mobile-menu-wheel__action { display: inline-flex; align-items: center; justify-content: center; min-height: 2.65rem; padding: .55rem 1rem; border: 1px solid color-mix(in oklab, var(--color-accent) 32%, var(--color-rule)); border-radius: var(--radius-md); color: var(--color-ink); background: color-mix(in oklab, var(--color-accent) 12%, var(--color-paper-3)); font-size: .8rem; font-weight: 650; text-decoration: none; }
+.mobile-menu-wheel__action:hover { color: var(--color-ink); text-decoration: none; background: color-mix(in oklab, var(--color-accent) 20%, var(--color-paper-3)); }
+.mobile-menu-wheel__action:focus-visible, .mobile-menu-wheel__back:focus-visible, .mobile-menu-wheel__fallback summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.mobile-menu-wheel__fallback summary { cursor: pointer; color: var(--color-muted); font-size: .75rem; font-weight: 600; }
+.mobile-menu-wheel__fallback summary:hover { color: var(--color-ink); }
+
+/* Slightly lighter glass only for the mobile menu; keep an opaque fallback
+   when blur is unavailable or reduced transparency is requested. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root .dialog.mobile-menu-sheet {
+    background-color: color-mix(in srgb, var(--color-paper-2) 76%, transparent);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root .dialog.mobile-menu-sheet {
+    background-color: var(--color-paper-2);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root .dialog.mobile-menu-sheet { background-color: var(--color-paper-2); }
+}

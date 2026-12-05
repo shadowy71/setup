@@ -1,0 +1,20 @@
+/* Adapted from React Bits OptionWheel: https://reactbits.dev/ */
+.option-wheel { position: relative; width: 100%; height: min(20rem, 42dvh); min-height: 13rem; overflow: hidden; cursor: grab; user-select: none; touch-action: none; isolation: isolate; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent); }
+.option-wheel:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; border-radius: var(--radius-md); }
+.option-wheel--dragging { cursor: grabbing; }
+/* A quiet illuminated marker follows the central, selected position. */
+.option-wheel::before {
+  content: ''; position: absolute; top: 50%; left: .25rem; right: .25rem; height: 2.8rem;
+  transform: translateY(-50%); border-radius: .85rem; pointer-events: none; z-index: -1;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 23%, transparent);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-accent) 14%, transparent), color-mix(in oklab, var(--color-accent) 3%, transparent) 70%, transparent);
+}
+.option-wheel::after {
+  content: ''; position: absolute; top: 50%; left: .27rem; width: 3px; height: 1.25rem;
+  transform: translateY(-50%); border-radius: 3px; background: var(--color-accent); pointer-events: none;
+}
+.option-wheel--right::after { left: auto; right: .27rem; }
+.option-wheel__item { position: absolute; top: 50%; left: var(--ow-inset); max-width: calc(100% - var(--ow-inset) - 1rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ow-font-size); line-height: 1.4; font-weight: 400; transform-origin: left center; cursor: pointer; color: color-mix(in srgb, var(--ow-active-color) calc(var(--ow-p, 0) * 100%), var(--ow-text-color)); }
+.option-wheel--right .option-wheel__item { left: auto; right: var(--ow-inset); transform-origin: right center; }
+.option-wheel__item--selected { font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .option-wheel__item { filter: none !important; } }

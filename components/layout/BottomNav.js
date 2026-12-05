@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useRef } from 'react';
+import GooeyNav from '@/components/layout/gooey-nav/GooeyNav';
 import { MOBILE_NAV, ROUTES } from '@/lib/constants';
 import { Icon } from '@/components/ui/icons';
 import { GlassSurface } from '@/components/ui';
@@ -23,6 +25,9 @@ import { MessageUnreadBadge } from '@/components/layout/MessageUnreadBadge';
  */
 export function BottomNav() {
   const pathname = usePathname();
+  const dockRef = useRef(null);
+  const gooRef = useRef(null);
+  const activeIndex = MOBILE_NAV.findIndex((item) => isActivePath(pathname, item.href));
 
   return (
     <div className="bottom-dock fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
@@ -34,8 +39,9 @@ export function BottomNav() {
       >
         {/* The gutter is the focus ring's room: 2px offset + 2px ring, plus
             breathing space, so the dock's rounded clip never eats it. */}
-        <div className="flex w-full items-stretch px-1.5 py-1.5">
-          {MOBILE_NAV.map((item) => {
+        <div ref={dockRef} className="relative flex w-full items-stretch px-1.5 py-1.5">
+          <GooeyNav ref={gooRef} containerRef={dockRef} activeIndex={activeIndex} />
+          {MOBILE_NAV.map((item, index) => {
             // Same rule as the desktop rail: the tab is current on its own
             // path and any child of it (`/chat/123` → Chat).
             const active = isActivePath(pathname, item.href);
@@ -47,6 +53,7 @@ export function BottomNav() {
                 // Keep the other dock warmups; do not fetch those assets here.
                 prefetch={item.href === ROUTES.home ? false : undefined}
                 aria-current={active ? 'page' : undefined}
+                onClick={(event) => { if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) gooRef.current?.move(index); }}
                 className="tab-item rounded-2xl"
               >
                 {/* The five destinations and their dimensions stay unchanged.
