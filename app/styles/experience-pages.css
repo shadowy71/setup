@@ -56,19 +56,16 @@
 }
 :is(.campus-experience:not(.campus-experience--map), .event-page-theme) .t-eyebrow { color: color-mix(in oklab, var(--experience-accent) 70%, var(--color-ink)); letter-spacing: .16em; }
 
-/* Illustrated signage, scoped to the top-level discovery headers only. The
+/* Illustrated signage, scoped to the Communities and Campus headers. The
    imagery is decorative; existing titles, links, and actions remain real UI. */
-:root :is(.campus-experience--explore, .campus-experience--clubs, .campus-experience--communities, .campus-experience--campus, .campus-experience--market) > .page-head {
+:root :is(.campus-experience--communities, .campus-experience--campus) > .page-head {
   background: linear-gradient(90deg, rgb(239 242 236 / .55), rgb(239 242 236 / .24)), url('/images/discovery/campus-atrium.webp') center 52% / cover no-repeat;
   border-color: #cbd9d6;
 }
-:root .campus-experience.campus-experience--market > .page-head {
-  background: linear-gradient(90deg, rgb(239 242 236 / .64), rgb(239 242 236 / .24)), url('/images/discovery/campus-market.webp') center 52% / cover no-repeat;
-}
-:root :is(.campus-experience--explore, .campus-experience--clubs, .campus-experience--communities, .campus-experience--campus, .campus-experience--market) > .page-head::before { display: none; }
-:root :is(.campus-experience--explore, .campus-experience--clubs, .campus-experience--communities, .campus-experience--campus, .campus-experience--market) > .page-head :is(h1, .t-secondary, .t-eyebrow) { color: #102927; }
+:root :is(.campus-experience--communities, .campus-experience--campus) > .page-head::before { display: none; }
+:root :is(.campus-experience--communities, .campus-experience--campus) > .page-head :is(h1, .t-secondary, .t-eyebrow) { color: #102927; }
 @media (max-width: 600px) {
-  :root :is(.campus-experience--explore, .campus-experience--clubs, .campus-experience--communities, .campus-experience--campus, .campus-experience--market) > .page-head { background-position: center, 62% center; }
+  :root :is(.campus-experience--communities, .campus-experience--campus) > .page-head { background-position: center, 62% center; }
 }
 
 /* Surfaces have restrained lift and material contrast, not a universal glass slab. */
