@@ -10,6 +10,7 @@ describe('event page presentation', () => {
     }
     expect(css).toContain('.event-page-theme) .page-head');
     expect(css).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+    expect(page).not.toContain('events-signage.module.css');
     expect(page).toContain('className="event-filter-grid"');
     expect(page).toContain('<details className="event-filters">');
     expect(page).toContain('{activeCount} active');
@@ -17,13 +18,12 @@ describe('event page presentation', () => {
     expect(page).toContain('name="category"');
     expect(page).toContain('name="source"');
   });
-  it('keeps image headers only on Campus and Communities', () => {
+  it('keeps the image header only on Campus', () => {
     const css = readFileSync('app/styles/experience-pages.css', 'utf8');
     const section = css.split('/* Illustrated signage')[1].split('/* Surfaces have')[0];
     expect(section).toContain('.campus-experience--campus');
-    expect(section).toContain('.campus-experience--communities');
     expect(section).toContain('campus-atrium.webp');
-    for (const page of ['explore', 'clubs', 'market']) {
+    for (const page of ['explore', 'clubs', 'market', 'communities']) {
       expect(section).not.toContain(`.campus-experience--${page}`);
     }
     expect(section).not.toContain('campus-market.webp');
