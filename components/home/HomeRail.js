@@ -3,6 +3,7 @@ import { ROUTES, TRENDING_FULL_SCALE } from '@/lib/constants';
 import { RailCard, Badge } from '@/components/ui';
 import { formatCalendarBadge, formatDate, formatTime } from '@/lib/utils';
 import { activityBarPercentages } from '@/lib/social/activity-scale';
+import { EventCountdown } from '@/components/home/EventCountdown';
 
 /**
  * The contextual column: five small destinations, five different treatments.
@@ -146,6 +147,7 @@ export function HomeRail({ events = [], notices = [], trending = [], marketplace
                       {formatTime(event.start_time)}
                       {event.location ? ` · ${event.location}` : ''}
                     </span>
+                    <EventCountdown date={event.starts_on} time={event.start_time} />
                     {event.is_official ? (
                       <span className="mt-1 block">
                         <Badge tone="accent">Official</Badge>

@@ -28,7 +28,7 @@ export function PublicShell({ eyebrow = null, title = null, description = null, 
         <div className="mt-7 flex items-start gap-3">
           <CollegeCrest size={44} />
           <p className="text-2xs leading-relaxed text-muted-soft">
-            Campus+ is an unofficial student project for PCCOE, not affiliated with or endorsed by the college.{' '}
+            Campus+ is an unofficial student project for PCCOE.{' '}
             <Link href={ROUTES.legal} className="font-semibold text-muted underline underline-offset-2 hover:text-ink">
               Legal &amp; Institutional Independence
             </Link>

@@ -643,5 +643,14 @@
 
 @media (prefers-reduced-motion: no-preference) {
   :root .home-stage .stream-slot[data-newly-created='true'] { animation: home-new-post 220ms ease-out both; }
-  @keyframes home-new-post { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes home-new-post { from { opacity: .88; } to { opacity: 1; } }
+}
+
+/* Small, readable additions to Home; no motion for reduced-motion users. */
+:root .home-stage .home-event-countdown { display: inline-block; color: var(--color-accent-ink); font-size: .7rem; font-weight: 600; }
+:root .home-stage .home-feed-empty .empty-art { transform-origin: 50% 70%; }
+@media (prefers-reduced-motion: no-preference) {
+  :root .home-stage .stream-slot[data-older-entry='true']:not([data-newly-created='true']) { animation: home-new-post 220ms ease-out both; }
+  :root .home-stage .home-feed-empty .empty-art { animation: home-empty-settle 420ms ease-out both; }
+  @keyframes home-empty-settle { from { transform: translateY(3px); } to { transform: translateY(0); } }
 }

@@ -114,7 +114,7 @@ export function FollowingFeed({ currentUserId, canModerate }) {
       {busy && !page ? <p role="status" className="text-sm text-muted">Loading your Following feed…</p> : null}
       {error ? <div><Notice tone="warning" icon="flag">The Following feed could not be loaded.</Notice><Button variant="secondary" size="sm" onClick={() => { void load(retryRef.current.offset, { refresh: retryRef.current.refresh }); }}>Try again</Button></div> : null}
       {page && !posts.length && !busy && !error ? (
-        <EmptyState icon="sparkle" title="Your Following feed is empty." description="Follow students and discover what they're sharing on campus." action={<Link href="/explore" className="text-xs font-semibold text-accent-ink hover:underline">Explore →</Link>} />
+        <EmptyState className="home-feed-empty" icon="sparkle" title="Your Following feed is empty." description="Follow students and discover what they're sharing on campus." action={<Link href="/explore" className="text-xs font-semibold text-accent-ink hover:underline">Explore →</Link>} />
       ) : null}
       <div className="home-stream">
         {posts.map((post, index) => (
