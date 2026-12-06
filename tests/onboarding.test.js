@@ -161,7 +161,8 @@ describe('guided profile form', () => {
     // year at their own college, bio and the rules. The institutional trio
     // (branch / year / division) and the privacy toggle are gone.
     expect(visitorHtml).toContain('STEP 1 / 6');
-    expect(studentHtml).toContain('STEP 1 / 8');
+    // Division is added to the count only after First Year is selected.
+    expect(studentHtml).toContain('STEP 1 / 7');
 
     // No institutional question may reach a visitor at any step.
     expect(visitorHtml).not.toContain('Which branch are you in?');

@@ -126,4 +126,38 @@ describe('onboarding interaction', () => {
     expect(container.querySelector('textarea')).not.toBeNull();
     expect(JSON.parse(localStorage.getItem('campus:onboarding:v1:test-account:visitor')).values.visitor_college_name).toBe('My College');
   });
+  it.each(['Second Year', 'Third Year', 'Final Year'])('skips division for %s and returns to year on Back', async (year) => {
+    localStorage.setItem('campus:onboarding:v1:test-account:student', JSON.stringify({ step: 3, values: { display_name: 'Campus Person', username: 'campus_person' } }));
+    await mount('student');
+    await click(`input[name="year"][value="${year}"]`);
+    await click('button[type="submit"]');
+    expect(container.textContent).toContain('Anything you’d like to share?');
+    await click('.onboarding-back');
+    expect(container.textContent).toContain('What year are you in?');
+  });
+
+  it('asks First Year for a division, clears it if the year changes, and skips it if year is skipped', async () => {
+    localStorage.setItem('campus:onboarding:v1:test-account:student', JSON.stringify({ step: 3, values: { display_name: 'Campus Person', username: 'campus_person' } }));
+    await mount('student');
+    await click('input[name="year"][value="First Year"]');
+    expect(container.querySelector('[role="progressbar"]').getAttribute('aria-valuemax')).toBe('8');
+    await click('button[type="submit"]');
+    expect(container.textContent).toContain('Do you have a division?');
+    await click('input[name="division"][value="A"]');
+    await click('.onboarding-back');
+    await click('input[name="year"][value="Second Year"]');
+    expect(JSON.parse(localStorage.getItem('campus:onboarding:v1:test-account:student')).values.division).toBe('');
+    await click('.onboarding-skip');
+    expect(container.textContent).toContain('Anything you’d like to share?');
+    await click('.onboarding-back');
+    expect(container.textContent).toContain('What year are you in?');
+  });
+
+  it('restores an old non-first-year division draft without showing the division step', async () => {
+    localStorage.setItem('campus:onboarding:v1:test-account:student', JSON.stringify({ step: 4, values: { display_name: 'Campus Person', username: 'campus_person', year: 'Final Year', division: 'A' } }));
+    await mount('student');
+    expect(container.textContent).toContain('Anything you’d like to share?');
+    expect(JSON.parse(localStorage.getItem('campus:onboarding:v1:test-account:student')).values.division).toBe('');
+  });
+
 });

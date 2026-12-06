@@ -32,6 +32,7 @@
 .onboarding-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .onboarding-option i { flex: 0 0 14px; width: 14px; height: 14px; border: 1px solid var(--login-muted); border-radius: 50%; }
 .onboarding-option.is-selected i { border: 4px solid var(--login-link); background: var(--login-surface); }
+.onboarding-option__note { display: block; margin-top: 3px; color: var(--login-secondary-text); font-size: 11px; line-height: 1.3; }
 .onboarding-option--detail { align-items: flex-start; min-height: 96px; }
 .onboarding-option--detail strong, .onboarding-option--detail small { display: block; }
 .onboarding-option--detail small { color: var(--login-secondary-text); margin-top: 7px; font-size: 12px; line-height: 1.4; }

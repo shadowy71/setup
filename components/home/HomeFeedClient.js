@@ -14,6 +14,8 @@ import { HomePulse, HomeZone } from '@/components/home/HomePulse';
 import { StreamItem, StreamSlot } from '@/components/home/StreamItem';
 import { HomeRail } from '@/components/home/HomeRail';
 import { FollowingFeed } from '@/components/home/FollowingFeed';
+import { SavedFeed } from '@/components/home/SavedFeed';
+import { RecentPostsCarousel } from '@/components/home/carousel/RecentPostsCarousel';
 import {
   clearHomeFeedCache,
   patchHomeFeedCache,
@@ -160,8 +162,9 @@ export function HomeFeedClient({
   useEffect(() => {
     try {
       // Restore a non-sensitive per-tab preference after hydration.
+      const stored = sessionStorage.getItem(`campus:feed-mode:${userId}`);
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (sessionStorage.getItem(`campus:feed-mode:${userId}`) === 'following') setFeedMode('following');
+      if (stored === 'following' || stored === 'saved') setFeedMode(stored);
     } catch {}
   }, [userId]);
   const chooseFeed = (mode) => {
@@ -644,6 +647,7 @@ export function HomeFeedClient({
             >
               {snapshot && feed.length === 0 && !unavailable ? (
                 <EmptyState
+                  className="home-feed-empty"
                   icon="sparkle"
                   title="Nothing on the feed yet"
                   description={canPost
@@ -658,6 +662,8 @@ export function HomeFeedClient({
               ) : null}
 
               {showInitialLoading ? <FeedSkeleton /> : null}
+
+              {feed.length ? <RecentPostsCarousel feed={feed} /> : null}
 
               {feed.length ? (
                 <div className="home-stream">
@@ -717,7 +723,7 @@ export function HomeFeedClient({
                   More on Explore →
                 </Link>
               ) : null}
-            </section> : <FollowingFeed currentUserId={currentUserId} canModerate={canModerate} />}
+            </section> : feedMode === 'saved' ? <SavedFeed userId={currentUserId} feed={feed} /> : <FollowingFeed currentUserId={currentUserId} canModerate={canModerate} />}
 
             {afterFeed}
           </div>

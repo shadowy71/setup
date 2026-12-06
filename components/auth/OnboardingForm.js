@@ -40,7 +40,7 @@ const TEXT_STEP_PLACEHOLDER = {
   username: 'your_username',
   visitor_college_name: 'College Name',
 };
-const SAMPLE = { ...INITIAL, display_name: 'Asha Patil', username: 'asha_p', branch: 'Computer Engineering', year: 'Second Year', division: 'O', bio: 'Always curious and up for a good campus conversation.' };
+const SAMPLE = { ...INITIAL, display_name: 'Asha Patil', username: 'asha_p', branch: 'Computer Engineering', year: 'Second Year', division: '', bio: 'Always curious and up for a good campus conversation.' };
 /**
  * Both flows in one list. Each question is tagged with the account type that
  * should see it, so the ordering, progress bar and validation stay identical
@@ -106,7 +106,9 @@ export function OnboardingForm({ storageId = 'preview', preview = false, account
         for (const key of Object.keys(INITIAL)) {
           if (typeof saved.values[key] === typeof INITIAL[key]) restored[key] = saved.values[key];
         }
+        if (!isVisitor && restored.year !== 'First Year') restored.division = '';
         let index = Math.min(steps.length - 1, Math.max(0, Number.isInteger(saved.step) ? saved.step : 0));
+        if (steps[index]?.field === 'division' && restored.year !== 'First Year') index += 1;
         for (let i = 0; i < index; i += 1) if (fieldError(steps[i].field, restored, isVisitor)) { index = i; break; }
         // Synchronize this account-scoped browser draft after hydration.
         // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -131,12 +133,19 @@ export function OnboardingForm({ storageId = 'preview', preview = false, account
   }, [fieldErrors, steps]);
 
   const current = steps[step];
-  const update = (field, value) => { setValues((previous) => ({ ...previous, [field]: value })); setLocalError(''); };
+  const visibleSteps = steps.map((item, index) => ({ ...item, index })).filter((item) => item.field !== 'division' || values.year === 'First Year');
+  const visibleIndex = Math.max(0, visibleSteps.findIndex((item) => item.index === step));
+  const update = (field, value) => { setValues((previous) => ({ ...previous, [field]: value, ...(field === 'year' && value !== 'First Year' ? { division: '' } : {}) })); setLocalError(''); };
   const move = (index) => { setLocalError(''); setStep(index); };
+  const moveForward = (skipYear = false) => {
+    const skipDivision = current.field === 'year' && (skipYear || values.year !== 'First Year');
+    move(step + (skipDivision ? 2 : 1));
+  };
+  const moveBack = () => { move(step - (current.field === 'bio' && !isVisitor && values.year !== 'First Year' ? 2 : 1)); };
   const next = () => {
     const problem = fieldError(current.field, values, isVisitor);
     if (problem) { setLocalError(problem); return; }
-    if (step < steps.length - 1) { move(step + 1); return; }
+    if (step < steps.length - 1) { moveForward(); return; }
     // Visitors are validated against the shorter contract; the server action
     // validates the same way before calling complete_profile().
     const all = validate(values, isVisitor ? visitorOnboardingSchema : onboardingSchema);
@@ -166,12 +175,12 @@ export function OnboardingForm({ storageId = 'preview', preview = false, account
         </header>
         {preview && <nav className="onboarding-demo-nav" aria-label="Preview each question">
           <span>EXPLORE THE DEMO</span>
-          <div>{steps.map((item, index) => <button key={item.field} type="button" aria-current={!finished && step === index ? 'step' : undefined} onClick={() => { setFinished(false); move(index); }}>{STEP_LABELS[item.field] || item.field}</button>)}</div>
+          <div>{visibleSteps.map((item) => <button key={item.field} type="button" aria-current={!finished && step === item.index ? 'step' : undefined} onClick={() => { setFinished(false); move(item.index); }}>{STEP_LABELS[item.field] || item.field}</button>)}</div>
         </nav>}
         <section className="onboarding-content" aria-label="Profile setup">
-          <div className="onboarding-topline"><span>{preview ? 'SAMPLE DEMO · NO ACCOUNT NEEDED' : 'YOUR CAMPUS+ PROFILE'}</span><span>{finished ? 'ALL DONE' : `STEP ${step + 1} / ${steps.length}`}</span></div>
-          <div className="onboarding-progress" role="progressbar" aria-label="Profile setup progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={finished ? steps.length : step + 1}>
-            {steps.map((item, i) => <span key={item.field} className={i <= step || finished ? 'is-active' : ''} />)}
+          <div className="onboarding-topline"><span>{preview ? 'SAMPLE DEMO · NO ACCOUNT NEEDED' : 'YOUR CAMPUS+ PROFILE'}</span><span>{finished ? 'ALL DONE' : `STEP ${visibleIndex + 1} / ${visibleSteps.length}`}</span></div>
+          <div className="onboarding-progress" role="progressbar" aria-label="Profile setup progress" aria-valuemin={1} aria-valuemax={visibleSteps.length} aria-valuenow={finished ? visibleSteps.length : visibleIndex + 1}>
+            {visibleSteps.map((item, i) => <span key={item.field} className={i <= visibleIndex || finished ? 'is-active' : ''} />)}
           </div>
           {finished ? <div className="onboarding-question"><p className="onboarding-eyebrow">THAT’S A WRAP</p><h1>You’re ready to find your place.</h1><p className="onboarding-copy">This is a preview—nothing was saved to an account.</p><button className="onboarding-button onboarding-primary" type="button" onClick={() => { setValues(SAMPLE); setStep(0); setFinished(false); }}>Try it again <span aria-hidden="true">↗</span></button></div> : (
             <form onSubmit={(event) => { event.preventDefault(); next(); }} noValidate>
@@ -187,7 +196,7 @@ export function OnboardingForm({ storageId = 'preview', preview = false, account
                   {current.field === 'display_name' && <p className="onboarding-hint" id="onboarding-hint">This name will be visible on your profile.</p>}
                   {current.field === 'visitor_college_name' && <p className="onboarding-hint" id="onboarding-hint">Shown on your profile. You can change it in Settings.</p>}
                   {current.field === 'visitor_year' && <p className="onboarding-hint" id="onboarding-hint">Shown on your profile as your year at your own college.</p>}
-                  {options && <fieldset className={`onboarding-options ${current.field === 'division' ? 'onboarding-options--division' : ''}`} aria-labelledby="onboarding-question" aria-describedby="onboarding-description"><legend className="sr-only">{current.title}</legend>{options.map((option) => <label className={`onboarding-option ${values[current.field] === option ? 'is-selected' : ''}`} key={option}><input type="radio" name={current.field} value={option} checked={values[current.field] === option} onChange={() => update(current.field, option)} /><span>{option}</span><i aria-hidden="true" /></label>)}</fieldset>}
+                  {options && <fieldset className={`onboarding-options ${current.field === 'division' ? 'onboarding-options--division' : ''}`} aria-labelledby="onboarding-question" aria-describedby="onboarding-description"><legend className="sr-only">{current.title}</legend>{options.map((option) => <label className={`onboarding-option ${values[current.field] === option ? 'is-selected' : ''}`} key={option}><input type="radio" name={current.field} value={option} checked={values[current.field] === option} onChange={() => update(current.field, option)} /><span>{option}{current.field === 'year' && option === 'First Year' ? <small className="onboarding-option__note">(Dept, of A.S.&amp;H.)</small> : null}</span><i aria-hidden="true" /></label>)}</fieldset>}
                   {current.field === 'bio' && <><textarea aria-labelledby="onboarding-question" aria-describedby="onboarding-description" value={values.bio} maxLength={LIMITS.bio.max} rows={4} placeholder="A few words about you…" onChange={(event) => update('bio', event.target.value)} /><p className="onboarding-hint">{values.bio.length} / {LIMITS.bio.max} characters</p></>}
                   {current.field === 'show_branch_year' && <fieldset className="onboarding-options" aria-labelledby="onboarding-question"><legend className="sr-only">Profile visibility</legend>{[[true, 'Show on my profile', 'Let other students see my branch and year.'], [false, 'Keep them private', 'I can change this later in Settings.']].map(([value, label, detail]) => <label key={label} className={`onboarding-option onboarding-option--detail ${values.show_branch_year === value ? 'is-selected' : ''}`}><input type="radio" name="visibility" checked={values.show_branch_year === value} onChange={() => update('show_branch_year', value)} /><span><strong>{label}</strong><small>{detail}</small></span><i aria-hidden="true" /></label>)}</fieldset>}
                   {current.field === 'accept_rules' && <label className={`onboarding-agreement ${values.accept_rules ? 'is-selected' : ''}`}><input type="checkbox" checked={values.accept_rules} onChange={(event) => update('accept_rules', event.target.checked)} /><span>I agree to keep Campus+ respectful: no harassment, no spam, no impersonation.</span></label>}
@@ -197,8 +206,8 @@ export function OnboardingForm({ storageId = 'preview', preview = false, account
                 </div>
               </div>
               <div className="onboarding-actions">
-                <button type="button" className="onboarding-button onboarding-back" disabled={step === 0 || pending || !ready} onClick={() => move(step - 1)}>← <span>Back</span></button>
-                <div className="onboarding-forward">{current.optional && <button type="button" className="onboarding-skip" disabled={pending || !ready} onClick={() => { update(current.field, ''); move(step + 1); }}>Skip for now</button>}<button type="submit" className="onboarding-button onboarding-primary" disabled={pending || !ready}>{pending ? 'Saving…' : step === steps.length - 1 ? 'Create profile' : 'Continue'} <span aria-hidden="true">→</span></button></div>
+                <button type="button" className="onboarding-button onboarding-back" disabled={step === 0 || pending || !ready} onClick={moveBack}>← <span>Back</span></button>
+                <div className="onboarding-forward">{current.optional && <button type="button" className="onboarding-skip" disabled={pending || !ready} onClick={() => { update(current.field, ''); moveForward(current.field === 'year'); }}>Skip for now</button>}<button type="submit" className="onboarding-button onboarding-primary" disabled={pending || !ready}>{pending ? 'Saving…' : step === steps.length - 1 ? 'Create profile' : 'Continue'} <span aria-hidden="true">→</span></button></div>
               </div>
             </form>
           )}

@@ -1,6 +1,7 @@
 import { ROUTES } from '@/lib/constants';
 import { ContentCard } from '@/components/content/ContentCard';
 import { PostCard } from '@/components/posts/PostCard';
+import { EventCountdown } from '@/components/home/EventCountdown';
 import { formatCalendarBadge, formatDate, formatTime } from '@/lib/utils';
 
 /**
@@ -79,7 +80,7 @@ export function StreamItem({ item, post, currentUserId, canModerate, onPollVote 
         title={item.title}
         description={item.body}
         official={item.isOfficial}
-        emphasis={<EventStamp meta={meta} />}
+        emphasis={<span className="flex flex-col items-end gap-1"><EventStamp meta={meta} /><EventCountdown date={meta.starts_on} time={meta.start_time} /></span>}
         meta={[
           meta.start_time ? formatTime(meta.start_time) : null,
           meta.location || null,
@@ -184,6 +185,7 @@ export function StreamSlot({ kind, children, order = 0, newlyCreated = false }) 
       className="stream-slot relative z-10"
       data-kind={kindOf(kind)}
       data-newly-created={newlyCreated || undefined}
+      data-older-entry={order >= 10 || undefined}
       style={{ '--stream-order': String(Math.min(order, 8)) }}
     >
       {children}

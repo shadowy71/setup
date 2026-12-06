@@ -7,6 +7,7 @@ import { IdentityLine } from '@/components/identity/IdentityLine';
 import { GifAttachment } from '@/components/media/GifPicker';
 import { ReactionBar } from '@/components/posts/ReactionBar';
 import { PostActions } from '@/components/posts/PostActions';
+import { SavePostButton } from '@/components/posts/SavePostButton';
 import { PollBlock } from '@/components/posts/PollBlock';
 import { PostAttachments } from '@/components/posts/PostAttachments';
 import { PostTextEditor } from '@/components/posts/PostTextEditor';
@@ -171,6 +172,7 @@ export function PostCard({
             reactedByMe={reactions.mine}
             canReact={Boolean(currentUserId) && !isDeleted}
           />
+          {!isDeleted && !isHidden ? <SavePostButton postId={post.id} userId={currentUserId} /> : null}
           <Link
             href={ROUTES.post(post.id)}
             prefetch={false}

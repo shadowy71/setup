@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { CollegeCrest } from '@/components/brand/Brand';
 import { PLATFORM, ROUTES } from '@/lib/constants';
 
-/** Public discovery content and its institutional disclaimer; the shared
+/** Public discovery content and its footer; the shared
  * optional application frame supplies navigation and account controls. */
 export function PublicFrame({ children }) {
   return (
@@ -13,9 +13,7 @@ export function PublicFrame({ children }) {
         <div className="flex items-start gap-3">
           <CollegeCrest size={40} />
           <p className="max-w-[75ch] text-2xs leading-relaxed text-muted">
-            Campus+ is an unofficial student project for {PLATFORM.collegeName}, not affiliated
-            with or endorsed by the college. Club and event pages are public; joining, RSVPs, messages and
-            administration require an institutional Campus+ account.
+            Campus+ is an unofficial student project for {PLATFORM.collegeName}.
           </p>
         </div>
         <p className="flex flex-wrap gap-x-5 gap-y-2 text-2xs">

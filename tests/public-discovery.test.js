@@ -501,3 +501,13 @@ describe('the database migration is narrow and documented', () => {
     expect(probe).toContain('anon cannot call the authenticated-only global_search()');
   });
 });
+
+describe('public footer copy', () => {
+  it('omits the removed affiliation and account-access sentence from shared frames', () => {
+    for (const file of ['components/layout/PublicFrame.js', 'components/layout/PublicShell.js']) {
+      const source = read(file).replace(/\s+/g, ' ');
+      expect(source).not.toMatch(/not affiliated with or endorsed by the college/i);
+      expect(source).not.toMatch(/Club and event pages are public; joining, RSVPs/i);
+    }
+  });
+});
