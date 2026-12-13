@@ -1579,3 +1579,15 @@
 @media (max-width: 1023px), (hover: none) and (pointer: coarse) {
   body:has(.tt-shell) .background-beams__svg { animation: none; }
 }
+
+/* The repeated schedule rows and selector tiles are static layered surfaces:
+   keep the tint and highlight, without a separate backdrop blur per card. */
+:root .tt-shell :is(.tt-item, .tt-tile, .tt-tab) {
+  background-color: color-mix(in oklab, var(--cp-bg-elevated) 88%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root .tt-shell :is(.tt-item--now, .tt-tab[aria-pressed='true']) {
+  background-color: color-mix(in oklab, var(--cp-selected-bg) 90%, var(--cp-bg-elevated));
+}
+.tt-jump--session { margin-top: .75rem; }

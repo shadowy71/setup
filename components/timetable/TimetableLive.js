@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/icons';
 import { VerifyBadge } from '@/components/timetable/EventText';
 import { CAMPUS_TIME_ZONE, defaultTimetableDay, getCampusTime, resolveDaySelection, timetableDayFor } from '@/lib/timetable/clock';
@@ -13,8 +13,7 @@ import { TIMETABLE_SOURCE } from '@/lib/timetable/meta';
  * The live half of a division timetable.
  *
  * Since this has to know the time, it is the one client component on the
- * page — and it owns the only timer: one `setInterval` for the clock, cleared
- * on unmount. Everything time-dependent (which day is on screen, the NOW/NEXT
+ * page. A small clock child owns the only timer, cleared on unmount. Everything time-dependent (which day is on screen, the NOW/NEXT
  * status, the date) is derived from `Asia/Kolkata`, so the schedule never
  * disagrees with the institute's wall clock, and it keeps moving while the
  * page stays open: at a period boundary the NOW badge moves to the next
@@ -75,6 +74,47 @@ function describeStatus(status) {
     default:
       return '';
   }
+}
+
+function scrollToSession(target, force) {
+  if (!target) return;
+  const rect = target.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const height = viewport?.height || window.innerHeight || document.documentElement.clientHeight;
+  const offset = viewport?.offsetTop || 0;
+  if (!force && !shouldScrollToSession({ top: rect.top - offset, bottom: rect.bottom - offset }, height)) return;
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
+  try {
+    target.scrollIntoView({ block: 'center', behavior: sessionScrollBehavior(reducedMotion) });
+  } catch {
+    // Older browsers may not accept the options dictionary.
+    target.scrollIntoView();
+  }
+}
+
+// Only the small clock re-renders each second; the schedule changes by minute.
+function LiveClock({ initialNow, onTick }) {
+  const [clock, setClock] = useState(() => new Date(initialNow));
+  useEffect(() => {
+    const tick = () => {
+      const current = new Date();
+      setClock(current);
+      onTick(current);
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    const onVisibility = () => { if (!document.hidden) tick(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisibility); };
+  }, [onTick]);
+  const parts = getCampusTime(clock);
+  return (
+    <div className="tt-clock">
+      <span className="tt-clock__time"><time dateTime={parts.iso}>{parts.hourMinute12}<span className="tt-clock__seconds">:{parts.secondLabel}</span><span className="tt-clock__meridiem">{parts.meridiem}</span></time></span>
+      <span className="tt-clock__date">{parts.dateLabel}</span>
+      <span className="tt-clock__zone">IST · {CAMPUS_TIME_ZONE}</span>
+    </div>
+  );
 }
 
 function EventRow({ event, ongoing, next, itemRef }) {
@@ -167,6 +207,16 @@ export default function TimetableLive({
   children,
 }) {
   const [now, setNow] = useState(() => new Date(initialNow));
+  const [clockReady, setClockReady] = useState(false);
+  const clockMinuteRef = useRef(null);
+  const onClockTick = useCallback((current) => {
+    const minute = Math.floor(current.getTime() / 60000);
+    if (clockMinuteRef.current === minute) return;
+    const firstTick = clockMinuteRef.current === null;
+    clockMinuteRef.current = minute;
+    setNow(current);
+    if (firstTick) setClockReady(true);
+  }, []);
   // Always a weekday: the page passes one, and a caller that passes nothing
   // still gets the weekend preview rather than an empty page.
   const [selected, setSelected] = useState(initialDay ?? defaultTimetableDay(null));
@@ -176,15 +226,17 @@ export default function TimetableLive({
   const didAutoScrollRef = useRef(false);
   const interactedRef = useRef(false);
 
-  // The one timer. Recreated only on mount; always cleared on unmount.
+  // Cancel automatic movement only when the reader actually starts scrolling.
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    // Never pull the page away once the reader has started navigating it.
     const markInteraction = () => { interactedRef.current = true; };
-    for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(type, markInteraction, { passive: true });
+    const onKeyDown = (event) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) markInteraction();
+    };
+    for (const type of ['wheel', 'touchmove']) window.addEventListener(type, markInteraction, { passive: true });
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.clearInterval(timer);
-      for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.removeEventListener(type, markInteraction);
+      for (const type of ['wheel', 'touchmove']) window.removeEventListener(type, markInteraction);
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, []);
 
@@ -281,7 +333,7 @@ export default function TimetableLive({
   // after layout (two frames), never on the clock tick, and does nothing if
   // the session is already fully on screen or the selected day is not today.
   useEffect(() => {
-    if (didAutoScrollRef.current || interactedRef.current || !isToday) return undefined;
+    if (!clockReady || didAutoScrollRef.current || interactedRef.current || !isToday) return undefined;
     const target = ongoingRef.current || nextRef.current;
     if (!target) return undefined;
 
@@ -289,15 +341,12 @@ export default function TimetableLive({
       frame = window.requestAnimationFrame(() => {
         didAutoScrollRef.current = true;
         if (interactedRef.current) return;
-        const rect = target.getBoundingClientRect();
-        if (!shouldScrollToSession(rect, window.innerHeight)) return;
-        const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-        target.scrollIntoView({ block: 'center', behavior: sessionScrollBehavior(reducedMotion) });
+        scrollToSession(target, false);
       });
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [isToday, status?.ongoing?.id, status?.next?.id]);
+  }, [clockReady, isToday, status?.ongoing?.id, status?.next?.id]);
 
   // Another weekday is a preview, not a live claim: name its first academic
   // session in words instead of borrowing the NOW/NEXT badges. The page also
@@ -331,17 +380,7 @@ export default function TimetableLive({
           </p>
         </div>
 
-        <div className="tt-clock">
-          <span className="tt-clock__time">
-            <time dateTime={parts.iso}>
-              {parts.hourMinute12}
-              <span className="tt-clock__seconds">:{parts.secondLabel}</span>
-              <span className="tt-clock__meridiem">{parts.meridiem}</span>
-            </time>
-          </span>
-          <span className="tt-clock__date">{parts.dateLabel}</span>
-          <span className="tt-clock__zone">IST · {CAMPUS_TIME_ZONE}</span>
-        </div>
+        <LiveClock initialNow={initialNow} onTick={onClockTick} />
 
         {offlineSlot}
       </header>
@@ -382,6 +421,12 @@ export default function TimetableLive({
         {isToday ? <span className="tt-dayhead__today">Today</span> : null}
         {dayNote ? <p className="tt-dayhead__note">{dayNote}</p> : null}
       </div>
+
+      {isToday && (status?.ongoing || status?.next) ? (
+        <button type="button" className="tt-jump tt-jump--session" onClick={() => scrollToSession(ongoingRef.current || nextRef.current, true)}>
+          {status.ongoing ? 'Jump to current class' : 'Jump to next class'}
+        </button>
+      ) : null}
 
       {isToday && status ? (
         <p className="tt-status" role="status">
