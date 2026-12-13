@@ -63,7 +63,8 @@ describe('first-profile onboarding lifecycle', () => {
     expect(html).toContain('What should we call you?');
     expect(html).toContain('role="progressbar"');
     expect(html).toContain('login-ghost-layer');
-    expect(html).toContain('not affiliated with');
+    expect(html).toContain('Independent student project.');
+    expect(html).not.toContain('not affiliated with');
   });
 
   it.each([

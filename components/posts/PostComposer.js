@@ -5,7 +5,7 @@ import { useFormAction } from '@/lib/forms';
 import { createPost } from '@/lib/actions/social';
 import { LIMITS } from '@/lib/constants';
 import { Button, Field, IdentityMark, Input, Notice, Textarea } from '@/components/ui';
-import { GifPicker } from '@/components/media/GifPicker';
+import { DeferredGifPicker as GifPicker } from '@/components/media/DeferredGifPicker';
 import { DraftAttachments } from '@/components/posts/DraftAttachments';
 import { uploadPostFiles } from '@/lib/media/post-upload';
 import { getPostDraft, putPostDraft, deletePostDraft } from '@/lib/media/post-draft-store';

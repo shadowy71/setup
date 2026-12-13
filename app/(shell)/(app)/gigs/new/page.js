@@ -110,7 +110,7 @@ export default async function NewGigPage() {
       <PageHeader
         title="Post a Gig"
         eyebrow="Student work board"
-        description="Offer a service — tutoring, repairs, design, coding help. Text only, and the whole campus can see it."
+        description="Offer a service — tutoring, repairs, design, coding help. The whole campus can see it."
         back={{ href: ROUTES.gigs, label: 'Gigs' }}
       />
 

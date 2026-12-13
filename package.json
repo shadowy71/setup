@@ -29,7 +29,7 @@
     "perf:serve": "node scripts/dev/perf/serve.mjs",
     "perf:measure": "node scripts/dev/perf/measure.mjs",
     "perf:smoke": "node scripts/dev/perf/smoke.mjs",
-    "verify": "npm run lint && npm run sw:check && npm run verify:db && npm run audit:db && npm run test",
+    "verify": "npm run lint && npm run typecheck:critical && npm run sw:check && npm run verify:db && npm run audit:db && npm run test",
     "verify:security": "node scripts/verify-security.mjs",
     "backup:worker": "node scripts/backup/worker.mjs",
     "backup:snapshot": "node scripts/backup/snapshot.mjs",
@@ -46,7 +46,8 @@
     "verify:feed": "node scripts/dev/feed-refresh-check.mjs",
     "verify:homefeed": "node scripts/dev/home-feed-depth-check.mjs",
     "verify:viewport": "node scripts/dev/mobile-fit-check.mjs",
-    "club-logos:register": "node scripts/register-club-logos.mjs"
+    "club-logos:register": "node scripts/register-club-logos.mjs",
+    "typecheck:critical": "tsc -p tsconfig.critical.json"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.4.0",
@@ -78,6 +79,7 @@
     "playwright": "^1.64.0",
     "pngjs": "^7.0.0",
     "tailwindcss": "^4.3.3",
+    "typescript": "5.9.3",
     "vitest": "^5.0.3"
   },
   "allowScripts": {

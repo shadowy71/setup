@@ -149,7 +149,7 @@ export default function LegalPage() {
 
           <Section id="purpose" index={2} title="Purpose & intended audience">
             <P>
-              Campus+ exists to give students of one campus a shared, text-first place for everyday student
+              Campus+ exists to give students of one campus a shared place for everyday student
               life. The features that exist in the current implementation are:
             </P>
             <List
@@ -221,8 +221,8 @@ export default function LegalPage() {
               <strong className="text-ink">The college crest on the sign-in screen.</strong> The current
               sign-in screen displays the college crest once, at a small size, directly beside the
               independence disclosure and clearly separate from the Campus+ wordmark. The stated intention is
-              limited contextual identification: to show which institution the words “not affiliated with,
-              operated by, or endorsed by PCCOE or PCET” refer to. That intention is recorded here honestly,
+              limited contextual identification: to show the institution the project is intended for.
+              That intention is recorded here honestly,
               with its limits stated just as plainly:
             </P>
             <List
@@ -248,7 +248,7 @@ export default function LegalPage() {
             <P>
               Independence is disclosed where it matters most: on the sign-in screen, before authentication,
               beside the sign-in controls, in reading-size text on mobile and desktop. It reads:
-              “Independent student project — not affiliated with, operated by, or endorsed by PCCOE or PCET”,
+              “Independent student project”,
               followed by a link to this page labelled “Legal &amp; Institutional Independence”. The sign-in
               brand area additionally carries the label “Unofficial student project”.
             </P>

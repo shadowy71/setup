@@ -131,7 +131,7 @@ export default async function UtilitiesPage({ searchParams }) {
       </section>
 
       <p className="pb-2 text-center text-2xs text-muted">
-        Text-only by design: Campus+ does not embed third-party maps or documents.
+        Campus+ does not embed third-party maps or documents.
       </p>
     </div>
   );

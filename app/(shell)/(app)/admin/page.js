@@ -654,7 +654,7 @@ export default async function AdminPage({ searchParams }) {
               submitLabel="Save entry"
               successMessage="Campus information saved."
               resetOnSuccess
-              encTypeNote="Campus+ is text only: no photos, files or map widgets. Locations are described in words."
+              encTypeNote="Locations are described in words."
               fields={[
                 { name: 'title', label: 'Title', required: true, maxLength: 140 },
                 { name: 'description', label: 'Description', type: 'textarea', maxLength: 4000 },

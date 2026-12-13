@@ -4,7 +4,7 @@ import { cn, relativeTime, truncate } from '@/lib/utils';
 import { Badge, OfficialBadge } from '@/components/ui';
 import { Icon } from '@/components/ui/icons';
 import { IdentityLine } from '@/components/identity/IdentityLine';
-import { GifAttachment } from '@/components/media/GifPicker';
+import { GifAttachment } from '@/components/media/GifAttachment';
 import { ReactionBar } from '@/components/posts/ReactionBar';
 import { PostActions } from '@/components/posts/PostActions';
 import { SavePostButton } from '@/components/posts/SavePostButton';
@@ -79,14 +79,15 @@ export function PostCard({
       data-kind={post.kind}
       aria-label={kindLabel || 'Post'}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
         <IdentityLine
+          className="w-full sm:w-auto sm:flex-1 [&_time]:whitespace-nowrap"
           username={post.author_username}
           displayName={post.author_display_name}
           isStaff={post.author_is_staff}
           timestamp={post.created_at}
         />
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex max-w-full flex-wrap items-center gap-1.5 sm:shrink-0 sm:justify-end">
           {showFollow && !isOwner && currentUserId && post.author_id && post.author_username && post.following_by_me !== undefined ? (
             <FollowButton currentUserId={currentUserId} profileId={post.author_id} username={post.author_username} initialFollowing={post.following_by_me === true} unavailable={post.following_by_me === null} />
           ) : null}

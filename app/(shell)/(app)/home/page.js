@@ -1,10 +1,9 @@
 import { requireUser } from '@/lib/auth/session';
-import { can, isInstitutional, isVisitor, toActor } from '@/lib/permissions/authorization';
+import { can, isInstitutional, toActor } from '@/lib/permissions/authorization';
 import { ROUTES } from '@/lib/constants';
 import { HomeFeedClient } from '@/components/home/HomeFeedClient';
 import { HomeAreas, HomeCoda } from '@/components/home/HomePulse';
 import { HomeFeatureTiles } from '@/components/home/HomeFeatureTiles';
-import { Notice } from '@/components/ui';
 
 export const metadata = {
   title: 'Home',
@@ -36,7 +35,6 @@ export default async function HomePage() {
   // External accounts can also read published Home posts. The noticeboard shortcut points at
   // a campus-internal surface, so it is not offered to them.
   const institutional = isInstitutional(actor);
-  const visitor = isVisitor(actor);
   const quickLinks = institutional
     ? QUICK_LINKS
     : QUICK_LINKS.filter((link) => link.href !== '/campus/noticeboard');
@@ -49,13 +47,6 @@ export default async function HomePage() {
 
   return (
     <div className="home-stage">
-      {visitor ? (
-        <Notice tone="neutral" icon="info">
-          You are signed in as a Visitor. You can read published Home posts and public content, follow clubs and events,
-          and manage your own profile. Publishing is disabled unless a Campus+ administrator
-          grants it to your account.
-        </Notice>
-      ) : null}
       <HomeFeedClient
         key={userId}
         user={homeUser}

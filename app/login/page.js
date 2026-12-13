@@ -113,7 +113,7 @@ export default async function LoginPage({ searchParams }) {
             <span className="login-fact">
               <Icon name="users" size={15} />
             </span>
-            <span>Text-first by design: posts, discussions, communities and messages.</span>
+            <span>Posts, discussions, communities and messages in one place.</span>
           </li>
         </ul>
 

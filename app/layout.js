@@ -6,11 +6,10 @@ import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import localFont from 'next/font/local';
+import { EarlyDocumentScripts } from '@/components/layout/EarlyDocumentScripts';
 import { PLATFORM } from '@/lib/constants';
 import { shouldUseVercelTelemetry } from '@/lib/vercel-telemetry';
-import { THEME_PREHYDRATION_SCRIPT } from '@/lib/theme';
 import { SITE_URL } from '@/lib/seo';
-import { HOME_INSTALL_CAPTURE_SCRIPT } from '@/lib/install/home-install';
 
 /* Hallmark Lumen's exact faces, self-hosted for reproducible production and
    offline rendering. The variables override the generated token fallbacks on
@@ -68,9 +67,8 @@ export const metadata = {
     default: `${PLATFORM.name} — ${PLATFORM.collegeName}`,
     template: `%s · ${PLATFORM.name}`,
   },
-  description: `${PLATFORM.tagline} An unofficial, text-first platform for ${PLATFORM.collegeName} students.`,
+  description: `${PLATFORM.tagline} An unofficial platform for ${PLATFORM.collegeName} students.`,
   applicationName: PLATFORM.name,
-  // No images, no social preview cards: Campus+ is text-first and stores no media.
   // Indexable public pages override this explicitly (lib/seo.js#publicMetadata).
   robots: { index: false, follow: false },
   formatDetection: { telephone: false, email: false, address: false },
@@ -89,8 +87,7 @@ export default function RootLayout({ children }) {
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
         <meta name="theme-color" content="#14181E" suppressHydrationWarning />
-        <script id="campusplus-theme">{THEME_PREHYDRATION_SCRIPT}</script>
-        <script id="campusplus-install-capture">{HOME_INSTALL_CAPTURE_SCRIPT}</script>
+        <EarlyDocumentScripts />
       </head>
       <body className={`${bodyFont.variable} ${displayFont.variable} ${microFont.variable} min-h-svh bg-canvas text-ink antialiased`}>
         <ThemeChrome />

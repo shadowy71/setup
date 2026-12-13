@@ -41,7 +41,24 @@ const nextConfig = {
       { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
     ];
     if (process.env.NODE_ENV === 'production') {
-      headers.push({ key: 'X-Frame-Options', value: 'DENY' });
+      headers.push(
+        { key: 'X-Frame-Options', value: 'DENY' },
+        // Deliberately omit includeSubDomains until every subdomain is audited.
+        { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+        // Enforce structural protections without breaking Next inline scripts or
+        // third-party checkout while the stricter policy is evaluated.
+        { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'" },
+        // Report-only until nonce-based Next.js scripts, inline styles and all
+        // integrations have been validated in a production-like environment.
+        { key: 'Content-Security-Policy-Report-Only', value: [
+          "default-src 'self'", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'",
+          "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://va.vercel-scripts.com https://vercel.live",
+          "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https:",
+          "font-src 'self' data:", "connect-src 'self' https: wss:",
+          "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com",
+          "media-src 'self' blob: https:", "form-action 'self'",
+        ].join('; ') },
+      );
     }
     return [
       { source: '/:path*', headers },

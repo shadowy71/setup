@@ -183,7 +183,7 @@ export function Sidebar({ user = null, unreadNotifications = 0, canModerate = fa
         <div className="flex items-start gap-3 px-2 pt-3">
           <CollegeCrest size={44} />
           <p className="text-2xs leading-relaxed text-muted-soft">
-            Unofficial student project. Not affiliated with PCCOE.
+            Unofficial student project.
           </p>
         </div>
       </div>

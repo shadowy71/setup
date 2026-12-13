@@ -113,8 +113,10 @@ describe('sign-in independence disclosure', () => {
 
   it('shows the disclosure in reading size beside the controls, linked to /legal', () => {
     expect(notice).toContain(
-      'Independent student project — not affiliated with, operated by, or endorsed by PCCOE or PCET.',
+      'Independent student project.',
     );
+    expect(notice).not.toContain('not affiliated with');
+    expect(page).not.toContain('Independent student project — not affiliated with');
     expect(notice).toContain('Legal &amp; Institutional Independence');
     expect(notice).toContain('href={ROUTES.legal}');
     expect(notice).toContain('text-[0.8125rem]');

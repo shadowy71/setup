@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { ROUTES } from '@/lib/constants';
 import { ContentCard } from '@/components/content/ContentCard';
 import { PostCard } from '@/components/posts/PostCard';
@@ -67,7 +68,7 @@ function NoticeMeta({ item }) {
   );
 }
 
-export function StreamItem({ item, post, currentUserId, canModerate, onPollVote = null, reactions = { count: 0, mine: false } }) {
+function StreamItemContent({ item, post, currentUserId, canModerate, onPollVote = null, reactions = { count: 0, mine: false } }) {
   const kind = kindOf(item.type);
 
   if (kind === 'event') {
@@ -176,6 +177,16 @@ export function StreamItem({ item, post, currentUserId, canModerate, onPollVote 
     />
   );
 }
+
+// The parent updates while pages load and while the install/toast state changes.
+// Preserve card state and skip work when the immutable row and its inputs did not change.
+export const StreamItem = memo(StreamItemContent, (before, after) => (
+  before.item === after.item && before.post === after.post &&
+  before.currentUserId === after.currentUserId && before.canModerate === after.canModerate &&
+  before.onPollVote === after.onPollVote &&
+  (before.reactions?.count ?? 0) === (after.reactions?.count ?? 0) &&
+  (before.reactions?.mine ?? false) === (after.reactions?.mine ?? false)
+));
 
 /** The wrapper that gives each entry its kind — the marker colour and the type
  * scale are derived from it in CSS, so the components stay presentation-free. */

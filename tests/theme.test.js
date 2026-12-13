@@ -72,7 +72,8 @@ describe('two-theme appearance architecture', () => {
     const layout = read('app/layout.js');
     expect(layout).toContain('<html lang="en" data-theme="dark" suppressHydrationWarning>');
     expect(layout).toContain('<meta name="theme-color" content="#14181E" suppressHydrationWarning />');
-    expect(layout).toContain('THEME_PREHYDRATION_SCRIPT');
+    expect(layout).toContain('<EarlyDocumentScripts />');
+    expect(read('components/layout/EarlyDocumentScripts.js')).toContain('THEME_PREHYDRATION_SCRIPT');
     expect(layout).toContain('<ThemeChrome />');
     expect(read('components/layout/ThemeChrome.js')).toContain('syncThemeChrome');
     expect(layout).not.toContain('campusplus-device-colors');

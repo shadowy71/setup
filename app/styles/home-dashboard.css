@@ -452,7 +452,6 @@
 :root .home-stage .home-composer { transition: grid-template-rows 240ms cubic-bezier(.22, 1, .36, 1), margin-bottom 240ms cubic-bezier(.22, 1, .36, 1), opacity 180ms ease; }
 :root .home-stage .home-composer__collapse { min-height: 0; overflow: hidden; }
 :root .home-stage .home-composer__content { position: relative; padding: 1.25rem 0; }
-:root .home-stage .home-composer[data-scroll-hidden='true'] { grid-template-rows: 0fr; margin-bottom: -0.75rem; opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   :root .home-stage .home-composer { transition: none; }
 }

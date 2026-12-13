@@ -4,7 +4,7 @@
   position: fixed;
   z-index: 50;
   inset: 12px auto 12px 12px;
-  width: min(15.5rem, calc(100vw - 24px));
+  width: min(15.5rem, calc(100% - 24px));
   display: flex;
   flex-direction: column;
   overflow: hidden auto;

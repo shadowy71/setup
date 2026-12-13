@@ -190,13 +190,7 @@ describe('what the guide is allowed to claim', () => {
   });
 
   it('does not describe a feature the repository does not have', () => {
-    // The absence has to be *said* ("no uploads, no image feed"), so what must be
-    // absent is any affirmative claim that a thing exists. These are the shapes a
-    // invented feature would take in prose.
     for (const forbidden of [
-      /you can (upload|post a photo|share a file|attach)/i,
-      /photo (album|sharing|upload)/i,
-      /upload (a|your|files|images)/i,
       /\b(stories|reels|shorts)\b/i,
       /AI recommend|personalis|personaliz|curated for you/i,
       /paid promotion|advertis[ei]ment (can|is|will)|buy a placement|promote a post/i,
@@ -206,9 +200,7 @@ describe('what the guide is allowed to claim', () => {
     ]) {
       expect(words, String(forbidden)).not.toMatch(forbidden);
     }
-    // And the denials themselves have to be on the page, or "we lack these things"
-    // has quietly been edited out and the copy above is no longer checked.
-    expect(words).toMatch(/No uploads and no image feed/);
+    expect(words).not.toMatch(/no uploads|no image feed|only media in the product/i);
     expect(words).toMatch(/nothing is sponsored/);
     expect(words).toMatch(/No recommendations, no advertising/);
   });

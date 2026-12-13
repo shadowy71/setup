@@ -13,9 +13,8 @@ export const metadata = { title: 'Notifications' };
  * student only ever reads their own rows; `notify_user()` is the only writer.
  */
 export default async function NotificationsPage({ searchParams }) {
-  const user = await requireUser();
+  const [user, params] = await Promise.all([requireUser(), searchParams]);
   const supabase = await getServerClient();
-  const params = await searchParams;
   const offset = Math.max(0, Number.parseInt(params?.offset || '0', 10) || 0);
   const limit = PAGE_SIZE.notifications;
 

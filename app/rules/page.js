@@ -16,7 +16,6 @@ export default function RulesPage() {
     ['Be honest', 'No impersonation, no fake listings, no scams, no academic dishonesty.'],
     ['Respect privacy', 'Do not share someone else\u2019s personal information, screenshots of DMs or Random identities.'],
     ['Moderation stays moderation', 'Do not repost content that moderators removed.'],
-    ['Text stays text', 'Campus+ is text-first by design. No file or image uploads.'],
   ];
 
   return (

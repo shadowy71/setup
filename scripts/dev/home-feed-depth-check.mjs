@@ -98,7 +98,10 @@ page.on('pageerror', (error) => pageErrors.push(error.message));
 const slots = () => page.$$eval('.home-stream .stream-slot', (els) => els.map((el) => el.dataset.kind || ''));
 const railCount = () =>
   page.evaluate(() => {
-    const match = /(\d+)\s+entries/.exec(document.body.innerText || '');
+    // The feed heading says either "N entries" or "N of M entries";
+    // the second number is the total, not the loaded window.
+    const text = document.querySelector('.home-zone__count')?.textContent || '';
+    const match = /^(\d+)(?:\s+of\s+\d+)?\s+entr(?:y|ies)\s*$/.exec(text.trim());
     return match ? Number(match[1]) : null;
   });
 const showMore = () => page.locator('button', { hasText: 'Show more' }).first();
@@ -288,7 +291,13 @@ await check('nothing in the run threw in the page', async () => {
   return 'no page errors';
 });
 
-await page.screenshot({ path: path.join(SHOTS, 'home-after-write.png'), fullPage: false });
+try {
+  await page.screenshot({ path: path.join(SHOTS, 'home-after-write.png'), fullPage: false, timeout: 10_000 });
+} catch (error) {
+  // A software-rendered screenshot can stall even after every page assertion
+  // completed. Record the missing evidence rather than losing the test report.
+  log('note', 'optional screenshot unavailable', error.message.split('\n')[0]);
+}
 await browser.close();
 
 report.page = PAGE;

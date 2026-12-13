@@ -5,14 +5,8 @@ import { notFound } from 'next/navigation';
 import { requireUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
 import { can, toActor } from '@/lib/permissions/authorization';
-import {
-  getCommunityBySlug,
-  getCommunityMembership,
-  listCommunityMembers,
-  listJoinRequests,
-  getCommunityChatConversation,
-} from '@/lib/data/campus';
-import { getCommunityPosts } from '@/lib/data/feed';
+import { getCommunityBySlug } from '@/lib/data/campus';
+import { loadCommunityPageData } from '@/lib/data/community-page';
 import { ROUTES } from '@/lib/constants';
 import { PageHeader, Badge, Notice, EmptyState, Card, StaffDot } from '@/components/ui';
 import { Icon } from '@/components/ui/icons';
@@ -56,11 +50,9 @@ export default async function CommunityPage({ params }) {
   const isStaff = can(actor, 'moderate_communities') || can(actor, 'moderate_all');
   if (community.status !== 'published' && !isStaff && community.created_by !== user.profile.id) notFound();
 
-  const [membership, members, chat] = await Promise.all([
-    getCommunityMembership(supabase, community.id, user.profile.id),
-    listCommunityMembers(supabase, community.id, { limit: 40 }),
-    getCommunityChatConversation(supabase, community.id),
-  ]);
+  const { membership, members, chat, posts, requests } = await loadCommunityPageData(
+    supabase, community, user.profile.id, isStaff,
+  );
 
   const isMember = membership?.status === 'active';
   const isOwner = membership?.role === 'owner' || community.created_by === user.profile.id;
@@ -68,11 +60,6 @@ export default async function CommunityPage({ params }) {
   // Mirrors `can_post_in_community`: membership (or moderation power) plus the
   // platform-wide posting permission the home composer already gates on.
   const canPostHere = (isMember || isStaff) && can(actor, 'create_posts');
-
-  const [posts, requests] = await Promise.all([
-    getCommunityPosts(supabase, community.id, { limit: 20, currentProfileId: user.profile.id }),
-    canManage ? listJoinRequests(supabase, community.id) : Promise.resolve([]),
-  ]);
 
   const owner = members.find((member) => member.role === 'owner') || members[0] || null;
   const kindLabel = community.kind === 'study_group' ? 'Study group' : community.kind === 'club' ? 'Club' : 'Community';

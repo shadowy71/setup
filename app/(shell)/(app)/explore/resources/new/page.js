@@ -50,7 +50,7 @@ export default async function NewResourcePage() {
         <h2 className="text-sm font-semibold">Contribution policy</h2>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-2xs text-muted">
           <li>Share links you have the right to share — no pirated material or paywalled content.</li>
-          <li>Resources are text-first: a working link plus a short note about what it is.</li>
+          <li>Include a working link and a short note about the resource.</li>
           <li>Student submissions stay labelled community — staff approval never makes them official.</li>
           <li>Flag broken or inappropriate entries with the report link on the resource page.</li>
         </ul>

@@ -35,7 +35,7 @@ export const LOGO_PLATE = false;
  * The crest belongs exactly where the product states who it is *for*: the
  * sign-in brand area, the sidebar's affiliation line and the public footer.
  * It always renders next to the words that keep the positioning honest —
- * "unofficial student project" / "not affiliated with PCCOE" — so it reads as
+ * "unofficial student project" — so it reads as
  * context rather than endorsement.
  *
  * The supplied crest is `public/brand/pccoe-crest.webp` (300x300, opaque

@@ -4,6 +4,7 @@ import { HomeFeedNavigation } from '@/components/home/HomeFeedNavigation';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { HOME_FEED_PAGE_SIZE, HOME_FEED_RECONCILE_LIMIT, ROUTES } from '@/lib/constants';
 import { Button, CascadeLoader, EmptyState, Notice, Toast, WordLoader } from '@/components/ui';
@@ -13,8 +14,13 @@ import { HomeInstallCard } from '@/components/install/HomeInstallCard';
 import { HomePulse, HomeZone } from '@/components/home/HomePulse';
 import { StreamItem, StreamSlot } from '@/components/home/StreamItem';
 import { HomeRail } from '@/components/home/HomeRail';
-import { FollowingFeed } from '@/components/home/FollowingFeed';
-import { SavedFeed } from '@/components/home/SavedFeed';
+
+const FollowingFeed = dynamic(() => import('@/components/home/FollowingFeed').then((module) => module.FollowingFeed), {
+  loading: () => <p role="status">Loading following posts…</p>,
+});
+const SavedFeed = dynamic(() => import('@/components/home/SavedFeed').then((module) => module.SavedFeed), {
+  loading: () => <p role="status">Loading saved posts…</p>,
+});
 import { RecentPostsCarousel } from '@/components/home/carousel/RecentPostsCarousel';
 import {
   clearHomeFeedCache,

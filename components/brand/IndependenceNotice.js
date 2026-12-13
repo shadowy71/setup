@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
  * in reading-size text, next to the controls — never in a tooltip, a collapsed
  * menu or footnote-sized print. The college crest (when configured in
  * `Brand.js`) appears once, small and secondary, purely to identify the
- * institution the disclaimer refers to; it is never combined with the Campus+
+ * institution the project is intended for; it is never combined with the Campus+
  * wordmark and never presented as evidence of affiliation or permission.
  *
  * This component is the single place that placement lives, so removing or
@@ -24,7 +24,7 @@ export function IndependenceNotice({ className = '' }) {
       <CollegeCrest size={44} className="mt-0.5 shrink-0" />
       <div className="min-w-0">
         <p className="text-[0.8125rem] leading-relaxed text-ink">
-          Independent student project — not affiliated with, operated by, or endorsed by PCCOE or PCET.
+          Independent student project.
         </p>
         <Link
           href={ROUTES.legal}

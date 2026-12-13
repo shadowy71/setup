@@ -70,18 +70,19 @@ describe('no artificial intelligence anywhere (spec §2)', () => {
 describe('controlled media and storage boundaries', () => {
   it('limits image rendering to approved media surfaces', () => {
     const GIF_SURFACE = path.join('components', 'media', 'GifPicker.js');
+    const GIF_ATTACHMENT_SURFACE = path.join('components', 'media', 'GifAttachment.js');
     // Future upload previews must be limited to the reviewed storage component.
     const BRAND_SURFACE = path.join('components', 'brand', 'Brand.js');
     // Locally generated QR data URLs only; never user-provided or remote media.
     const EVENT_QR_SURFACE = path.join('components', 'media', 'EventQr.js');
     const imageUsers = grep([...appFiles, ...componentFiles], /<img[\s>]|from 'next\/image'|from "next\/image"/);
-    const allowed = [BRAND_SURFACE, GIF_SURFACE, EVENT_QR_SURFACE, path.join('components', 'clubs', 'ClubLogo.js'), path.join('components', 'storage', 'FileUpload.js'), path.join('components', 'storage', 'ProfileAvatar.js'), path.join('components', 'posts', 'PostAttachments.js'), path.join('components', 'posts', 'DraftAttachments.js'), path.join('components', 'marketplace', 'MarketplaceGallery.js'), path.join('components', 'campus', 'LostFoundGallery.js'), path.join('components', 'campus', 'HousingGallery.js'), path.join('components', 'campus', 'RideGallery.js'), path.join('components', 'campus', 'TeamGallery.js'), path.join('components', 'campus', 'ProjectGallery.js'), path.join('components', 'campus', 'GigGallery.js'), path.join('components', 'campus', 'AchievementGallery.js'), path.join('components', 'campus', 'NoticeGallery.js'), path.join('components', 'campus', 'EventGallery.js'), path.join('components', 'campus', 'SpaceGallery.js')];
+    const allowed = [BRAND_SURFACE, GIF_SURFACE, GIF_ATTACHMENT_SURFACE, EVENT_QR_SURFACE, path.join('components', 'clubs', 'ClubLogo.js'), path.join('components', 'storage', 'FileUpload.js'), path.join('components', 'storage', 'ProfileAvatar.js'), path.join('components', 'posts', 'PostAttachments.js'), path.join('components', 'posts', 'DraftAttachments.js'), path.join('components', 'marketplace', 'MarketplaceGallery.js'), path.join('components', 'campus', 'LostFoundGallery.js'), path.join('components', 'campus', 'HousingGallery.js'), path.join('components', 'campus', 'RideGallery.js'), path.join('components', 'campus', 'TeamGallery.js'), path.join('components', 'campus', 'ProjectGallery.js'), path.join('components', 'campus', 'GigGallery.js'), path.join('components', 'campus', 'AchievementGallery.js'), path.join('components', 'campus', 'NoticeGallery.js'), path.join('components', 'campus', 'EventGallery.js'), path.join('components', 'campus', 'SpaceGallery.js')];
     expect(imageUsers.filter((file) => !allowed.includes(file))).toEqual([]);
     expect(imageUsers).toContain(BRAND_SURFACE);
     expect(imageUsers).toContain(GIF_SURFACE);
-    // That single surface must point at the validated provider hosts.
-    const picker = read(GIF_SURFACE);
-    expect(picker).toMatch(/giphy/i);
+    // The display surface documents support for the historical provider.
+    const attachment = read(GIF_ATTACHMENT_SURFACE);
+    expect(attachment).toMatch(/giphy/i);
   });
 
   it('restricts file pickers to the designated reusable upload component', () => {
