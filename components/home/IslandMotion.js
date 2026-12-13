@@ -9,8 +9,8 @@
  *     the amplitude is a couple of pixels and it is applied with a transform —
  *     never layout;
  *   - React must not re-render, let alone re-render per frame: the value is
- *     written straight to CSS custom properties on one wrapper element and read
- *     by each island as `--pointer-x` / `--pointer-y`;
+ *     written to the small island surfaces themselves, not inherited through
+ *     the full (potentially very long) feed;
  *   - it is off for touch, for `prefers-reduced-motion`, and on narrow screens;
  *   - the animation frame loop stops itself the moment the pointer value has
  *     settled, so an idle page is not burning frames on a decoration.
@@ -37,10 +37,17 @@ export function IslandMotion({ children }) {
     const current = { x: 0, y: 0 };
     const target = { x: 0, y: 0 };
     let frame = 0;
+    let islands = [];
+    const touched = new Set();
 
     const write = () => {
-      host.style.setProperty('--pointer-x', current.x.toFixed(3));
-      host.style.setProperty('--pointer-y', current.y.toFixed(3));
+      const x = current.x.toFixed(3);
+      const y = current.y.toFixed(3);
+      for (const island of islands) {
+        island.style.setProperty('--pointer-x', x);
+        island.style.setProperty('--pointer-y', y);
+        touched.add(island);
+      }
     };
 
     const tick = () => {
@@ -65,6 +72,9 @@ export function IslandMotion({ children }) {
 
     const onPointerMove = (event) => {
       if (!enabled()) return;
+      // Rail islands can arrive after the feed; refresh only on pointer input.
+      islands = Array.from(host.querySelectorAll('.island'));
+      if (!islands.length) return;
       // Normalised against the viewport, not the element: no layout read runs
       // inside a pointer handler, which is what keeps this free on scroll.
       target.x = Math.max(-1, Math.min(1, (event.clientX / window.innerWidth) * 2 - 1));
@@ -87,8 +97,10 @@ export function IslandMotion({ children }) {
       document.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('blur', onPointerLeave);
       if (frame) cancelAnimationFrame(frame);
-      host.style.removeProperty('--pointer-x');
-      host.style.removeProperty('--pointer-y');
+      for (const island of touched) {
+        island.style.removeProperty('--pointer-x');
+        island.style.removeProperty('--pointer-y');
+      }
     };
   }, []);
 

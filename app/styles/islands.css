@@ -43,9 +43,8 @@
    Layout hooks
    -------------------------------------------------------------------------- */
 
-/* The pointer-depth host. `display: contents` keeps the grid and the reading
-   order untouched — the element exists only to carry --pointer-x/--pointer-y,
-   and custom properties inherit through it like any other element. */
+/* The pointer-depth host preserves the grid and reading order; values are
+   applied to individual islands rather than inherited by the full feed. */
 .island-motion {
   display: contents;
 }

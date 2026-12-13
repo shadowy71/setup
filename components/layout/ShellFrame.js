@@ -16,7 +16,9 @@ export function ShellFrame({ children, ...props }) {
 
   useEffect(() => {
     const content = contentRef.current;
-    if (!content || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return undefined;
+    // Home can be thousands of pixels tall; its own small components animate.
+    // Do not composite the entire growing feed just for a route fade.
+    if (!content || pathname === '/home' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return undefined;
     const animation = content.animate(
       [{ opacity: 0.94 }, { opacity: 1 }],
       { duration: 160, easing: 'ease-out' },

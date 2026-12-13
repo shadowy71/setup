@@ -37,10 +37,15 @@ describe('Home layout refinement', () => {
     expect(css).toMatch(/\.home-stage \.rail-island\s*\{[^}]*background-color: color-mix\([^}]*glass-surface-tint[^}]*\);[^}]*backdrop-filter: var\(--glass-surface-blur\);/);
     // The composer form: floating-tier glass.
     expect(css).toMatch(/\.home-stage \.home-composer__content > form\s*\{[^}]*background-color: color-mix\([^}]*glass-floating-tint[^}]*\);[^}]*backdrop-filter: var\(--glass-floating-blur\);/);
-    // The collapsed trigger is a well, not a plate.
-    expect(css).toMatch(/\.home-stage \.home-composer__open\s*\{[^}]*background-color: var\(--cp-glass-well-tint\);[^}]*box-shadow: var\(--glass-well-shadow\);/);
     expect(css).toMatch(/\.home-stage \.stream-card\s*\{[^}]*border-radius: var\(--radius-md\);/);
     expect(css).toMatch(/\.home-stage \.feature-tile\s*\{[^}]*border-radius: var\(--radius-xs\);/);
+  });
+
+  it('avoids a filtered layer spanning the growing feed and removes collapse styles', () => {
+    expect(css).not.toContain('home-composer__collapse');
+    expect(css).not.toContain('home-composer__open');
+    expect(css).toMatch(/\.home-body__main::after\s*\{[^}]*box-shadow:/);
+    expect(css).not.toMatch(/\.home-body__main::after\s*\{[^}]*filter:/);
   });
 
   it('uses a layered 1px fade between major sections and between present rail modules', () => {

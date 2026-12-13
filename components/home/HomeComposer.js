@@ -28,11 +28,11 @@ export function HomeComposer({ canPost = true, authorName, authorUsername, onCre
   }, [compose, canPost]);
   return (
     <div className="home-composer" ref={root}>
-      <div className="home-composer__collapse"><div className="home-composer__content">
-      {!canPost ? <Notice tone="neutral" icon="lock">Your account cannot publish posts right now.</Notice> : (
-        <PostComposer authorName={authorName} authorUsername={authorUsername} onCreated={onCreated} defaultKind={requestedKind?.kind || 'post'} requestedKind={requestedKind} />
-      )}
-      </div></div>
+      <div className="home-composer__content">
+        {!canPost ? <Notice tone="neutral" icon="lock">Your account cannot publish posts right now.</Notice> : (
+          <PostComposer authorName={authorName} authorUsername={authorUsername} onCreated={onCreated} defaultKind={requestedKind?.kind || 'post'} requestedKind={requestedKind} />
+        )}
+      </div>
     </div>
   );
 }
