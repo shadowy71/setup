@@ -13,6 +13,7 @@ describe('home composer scroll behavior', () => {
     globalThis.IS_REACT_ACT_ENVIRONMENT = true; node = document.createElement('div'); document.body.appendChild(node); root = createRoot(node);
     await act(async () => root.render(React.createElement(HomeComposer)));
     const composer = node.querySelector('.home-composer');
+    expect(composer.querySelector('.home-composer__collapse, .home-composer__open')).toBeNull();
     for (const y of [160, 600, 100, 900, 0]) {
       await act(async () => { Object.defineProperty(window, 'scrollY', { value: y, configurable: true }); window.dispatchEvent(new Event('scroll')); window.dispatchEvent(new Event('resize')); });
       expect(node.querySelector('.home-composer')).toBe(composer);
