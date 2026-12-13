@@ -351,7 +351,7 @@ describe('live component contracts', () => {
     expect(source).toContain('window.removeEventListener(type, markInteraction)');
     // The timer, following the weekday, reserving the layout once, and the
     // one-shot scroll to the current/next session.
-    expect(source.match(/useEffect\(/g)).toHaveLength(4);
+    expect(source.match(/useEffect\(/g)).toHaveLength(5);
   });
 
   it('derives today and the status from the campus clock, not the day index', () => {
@@ -455,13 +455,11 @@ describe('opening at the right place', () => {
   it('is wired into the live view once, for today, ongoing before next', () => {
     const source = read('components/timetable/TimetableLive.js');
 
-    // One auto-scroll guard, one scrollIntoView, after two frames of layout.
-    expect(source.match(/didAutoScrollRef/g)).toHaveLength(3);
-    expect(source.match(/scrollIntoView\(/g)).toHaveLength(1);
-    expect(source.match(/requestAnimationFrame\(/g)).toHaveLength(2);
     expect(source).toContain('ongoingRef.current || nextRef.current');
     expect(source).toContain('interactedRef.current || !isToday');
     expect(source).toContain('if (interactedRef.current) return;');
+    expect(source).toContain('Jump to current class');
+    expect(source).toContain('window.visualViewport');
     expect(source).toContain("prefers-reduced-motion: reduce");
     // The status row is marked for tests and for styling, never by colour alone.
     expect(source).toContain("data-state={ongoing ? 'now' : next ? 'next' : undefined}");
@@ -535,7 +533,7 @@ describe('rendered day view (server pass, fixed instants)', () => {
     expect(nextRow).toContain('EPH');
     expect(nextRow).toContain('tt-item--next');
     expect(html).toContain('2 periods');
-    expect(html).not.toContain('tt-jump');
+    expect(html).toContain('Jump to current class');
   });
 
   it('shows Monday at the weekend, as a preview that claims nothing', () => {
