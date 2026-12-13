@@ -4,7 +4,7 @@ import { cn, relativeTime, truncate } from '@/lib/utils';
 import { Badge, OfficialBadge } from '@/components/ui';
 import { Icon } from '@/components/ui/icons';
 import { IdentityLine } from '@/components/identity/IdentityLine';
-import { GifAttachment } from '@/components/media/GifPicker';
+import { GifAttachment } from '@/components/media/GifAttachment';
 import { ReactionBar } from '@/components/posts/ReactionBar';
 import { PostActions } from '@/components/posts/PostActions';
 import { SavePostButton } from '@/components/posts/SavePostButton';

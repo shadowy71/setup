@@ -1,37 +1,23 @@
-# Campus+ UI and Home-feed performance patch
+# Campus+
 
-This change targets perceived loading time without putting personalized student data in a shared cache.
+Campus+ is a student-run campus platform for posts, communities, events, clubs, listings, messaging and timetables. It uses Next.js, React and Supabase (Postgres, Auth and Row Level Security).
 
-## What changes
+## Local development
 
-- **Home shell first:** the personalized Home page can render its greeting, composer, feature navigation, and feed skeleton without waiting for feed, events, and notice queries to finish.
-- **Ten-entry feed cache:** the browser keeps at most the newest ten unified Home-feed entries in memory, keyed by the signed-in student's profile ID. There is no `localStorage`, `sessionStorage`, or shared server cache.
-- **FIFO behavior:** each successful fresh response is newest-first and capped at ten. A new post moves to the head of the list, and older entries fall off the tail.
-- **Stale-while-refresh:** a cached feed paints immediately on a return visit; stale data remains visible while the feed request refreshes in the background.
-- **Post-create refresh:** after a successful post, the composer asks Home to fetch the latest data so the new entry appears and the cache rotates.
-- **Less duplicate Supabase work:** `getCampusFeed()` hydrates post authors, reactions, and poll state once with the current viewer ID. The old Home page rehydrated those same post rows again.
-- **Faster app-wide shell:** the unread notification count is removed from the server layout's critical path. It loads after hydration into a shared client provider and refreshes at most once per 20 seconds on navigation/focus.
-- **Private responses:** both API endpoints use `Cache-Control: private, no-store`; authentication and RLS still apply. The client cache is best-effort, per-tab memory only.
-- No new dependencies, schema changes, or migrations.
+1. Install Node.js 24 (`.nvmrc`) and run `npm ci`.
+2. Copy `.env.example` to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for your **development** Supabase project. Configure Google OAuth and its callback URLs in that project as needed. The example documents optional integrations and server-only secrets. Never commit `.env.local` or expose secret keys through `NEXT_PUBLIC_*`.
+3. Set up the schema from `supabase/migrations/` on a disposable development project. See `docs/DEPLOYMENT.md` and `supabase/` for setup; do not reset or push migrations to an existing project without reconciling its migration history first.
+4. Run `npm run dev` and open the local URL printed by Next.js. A database is needed for authenticated features; development-only preview routes provide sample data without a real account.
 
-## Trade-off and limits
+## Checks
 
-A first visit has no cached feed yet, so it shows a skeleton until the authenticated API response arrives. The cache improves repeat visits and avoids waiting to paint the Home shell; it does **not** make the first Supabase request itself faster. The in-memory cache is per browser tab and runtime. UI code is not persisted as HTML in storage, and sensitive feed data is not placed in a shared server cache.
+- `npm run verify` runs lint, service-worker consistency, migration validation against disposable embedded PostgreSQL, the database audit and tests.
+- `npm test` runs the Vitest suite; `npm run lint` runs ESLint.
+- `npm run build` checks the production build.
+- `npm run verify:security` probes a configured **live Supabase project**; review its target and permissions before running it. It is not run automatically in CI.
 
-## Apply
+Use Node 24 for these commands. See `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, and `docs/DEPLOYMENT.md` for architecture, security and deployment details. Never deploy or apply database changes without reviewing the target and authorization.
 
-From your local `sitemango/setup` checkout, unzip this bundle anywhere, then run:
+## Generated evidence and releases
 
-```bash
-bash /path/to/campus-home-new/apply.sh /path/to/setup
-```
-
-The script checks the expected source version and refuses to overwrite local modifications to the files it changes. After it applies:
-
-```bash
-npm run lint
-npm test
-npm run build
-```
-
-This patch was syntax-checked and its cache/apply behavior was smoke-tested against a fixture, but it has **not** been run against a full local checkout in this environment. Review the diff and run those project checks before deploying.
+New performance and local design-audit output is ignored; previously committed benchmark JSON and `.hallmark/log.json` remain as historical evidence referenced by `docs/performance/`. Do not treat benchmark fixtures as production data. Release tags should point to reviewed commits on main and be created only as part of an explicitly approved release.

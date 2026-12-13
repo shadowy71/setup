@@ -827,6 +827,8 @@
   position: relative;
 }
 
+/* Keep loaded cards painted during scrolling: skipping offscreen card content
+   can produce blank feed sections and delayed repaint on return. */
 .home-stream__head {
   display: flex;
   flex-wrap: wrap;

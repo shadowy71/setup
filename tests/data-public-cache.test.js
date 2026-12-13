@@ -159,7 +159,7 @@ describe('cache invalidation', () => {
       expect(start, `${name} is missing`).toBeGreaterThan(-1);
       const next = source.indexOf('export async function ', start + 1);
       const body = source.slice(start, next === -1 ? undefined : next);
-      expect(body, `${name} must revalidate PUBLIC_TAGS.${tag}`).toContain(`revalidateTag(PUBLIC_TAGS.${tag})`);
+      expect(body, `${name} must revalidate PUBLIC_TAGS.${tag}`).toContain(`revalidateTag(PUBLIC_TAGS.${tag}, { expire: 0 })`);
     }
   });
 });

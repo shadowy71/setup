@@ -62,8 +62,9 @@ export default async function EventPage({ params, searchParams }) {
   if (!UUID_REGEX.test(id)) notFound();
   const intent = readIntent(await searchParams);
 
-  const publicResult = await getPublicEventById(id);
-  const user = await getCurrentUser();
+  // The anonymous projection and session lookup are independent. The private
+  // event read and permission checks still wait for authenticated identity.
+  const [publicResult, user] = await Promise.all([getPublicEventById(id), getCurrentUser()]);
   const viewer = user?.profile ? user : null;
   const supabase = viewer ? await getServerClient() : null;
   const actor = viewer ? toActor(viewer) : null;
@@ -108,42 +109,33 @@ export default async function EventPage({ params, searchParams }) {
 
   let paymentEnabled = false;
   try { testRazorpayConfig(); paymentEnabled = true; } catch {}
-  let ticketSettings = null;
-  let ticket = null;
-  let ticketUnavailable = false;
-  let organizerProfile = null;
-  if (viewer && supabase) {
-    const [settingsResult, ticketResult] = await Promise.all([
-      supabase.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,external_price_paise,allow_external,custom_questions,form_layout').eq('event_id', event.id).maybeSingle(),
-      supabase.from('ticket_registrations').select('id,status,expires_at,original_price_paise,discount_paise,final_price_paise,registration_answers,custom_answers').eq('event_id', event.id).eq('user_id', viewer.profile.id).in('status', ['confirmed', 'pending_payment', 'expired']).order('created_at', { ascending: false }).limit(1).maybeSingle(),
-    ]);
-    ticketSettings = settingsResult.data; ticket = ticketResult.data;
-    ticketUnavailable = Boolean(settingsResult.error || ticketResult.error);
-    if (event.organizer) {
-      const { data } = await supabase
-        .from('public_profiles')
-        .select('id, username, display_name, is_staff')
-        .eq('username', String(event.organizer).replace(/^@/, '').toLowerCase())
-        .maybeSingle();
-      organizerProfile = data || null;
-    }
-  }
-
-  // Associated club: canonical slug, never a UUID, from the stored column.
-  let linkedClub = null;
-  if (event.club_id) {
-    const { item: publicClub } = await getPublicClubIdentityById(event.club_id);
-    linkedClub = publicClub;
-    if (!linkedClub && viewer && supabase) {
-      const found = await getCommunityById(supabase, event.club_id);
-      if (found && found.kind === 'club') linkedClub = found;
-    }
-  }
-
-  const canonicalPath = ROUTES.event(id);
   const publicEvent = publicResult.item?.status === 'published' ? publicResult.item : null;
+  // These reads do not depend on one another, but are deliberately started only
+  // after the draft visibility check above. All private reads remain RLS scoped.
+  const [ticketInfo, linkedClub, related] = await Promise.all([
+    (async () => {
+      if (!viewer || !supabase) return { ticketSettings: null, ticket: null, ticketUnavailable: false, organizerProfile: null };
+      const [settingsResult, ticketResult, organizerResult] = await Promise.all([
+        supabase.from('event_ticket_settings').select('registration_open,deadline,capacity,price_paise,external_price_paise,allow_external,custom_questions,form_layout').eq('event_id', event.id).maybeSingle(),
+        supabase.from('ticket_registrations').select('id,status,expires_at,original_price_paise,discount_paise,final_price_paise,registration_answers,custom_answers').eq('event_id', event.id).eq('user_id', viewer.profile.id).in('status', ['confirmed', 'pending_payment', 'expired']).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+        event.organizer
+          ? supabase.from('public_profiles').select('id, username, display_name, is_staff').eq('username', String(event.organizer).replace(/^@/, '').toLowerCase()).maybeSingle()
+          : Promise.resolve({ data: null }),
+      ]);
+      return { ticketSettings: settingsResult.data, ticket: ticketResult.data, ticketUnavailable: Boolean(settingsResult.error || ticketResult.error), organizerProfile: organizerResult.data || null };
+    })(),
+    (async () => {
+      if (!event.club_id) return null;
+      const { item: publicClub } = await getPublicClubIdentityById(event.club_id);
+      if (publicClub || !viewer || !supabase) return publicClub;
+      const found = await getCommunityById(supabase, event.club_id);
+      return found?.kind === 'club' ? found : null;
+    })(),
+    publicEvent ? listPublishedEvents({ limit: 100, upcoming: true }) : Promise.resolve({ items: [] }),
+  ]);
+  const { ticketSettings, ticket, ticketUnavailable, organizerProfile } = ticketInfo;
+  const canonicalPath = ROUTES.event(id);
   const start = publicEvent ? eventStartMs(publicEvent) : null;
-  const related = publicEvent ? await listPublishedEvents({ limit: 100, upcoming: true }) : { items: [] };
   const relatedEvents = upcomingRelatedEvents(related.items, id);
 
   return (

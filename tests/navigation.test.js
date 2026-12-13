@@ -106,7 +106,7 @@ describe('contextual navigation help', () => {
     expect(MOBILE_NAV).toHaveLength(5);
     const css = read('app/styles/navigation.css');
     expect(css).toContain('.sheet-destination .nav-help__trigger');
-    expect(css).toContain('width: min(18rem, calc(100vw - 1rem))');
+    expect(css).toContain('width: min(18rem, calc(100dvw - 1rem))');
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)/u);
   });
 });

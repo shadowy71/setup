@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { BLOCKED_STATUSES, getCurrentUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
-import { getCampusFeed, getTrendingPosts, hydratePosts } from '@/lib/data/feed';
+import { getTrendingPosts, hydratePosts } from '@/lib/data/feed';
+import { getCampusFeedWithFollowState } from '@/lib/data/home-feed';
 import {
   HOME_FEED_MAX_OFFSET,
   HOME_FEED_PAGE_SIZE,
@@ -104,7 +105,7 @@ async function serveFeed(request, { reconcile = false } = {}) {
       { data: notices, error: noticesError },
       trendingResult,
     ] = await Promise.all([
-      getCampusFeed(supabase, { limit: HOME_FEED_PAGE_SIZE, offset, currentProfileId: user.profile.id }),
+      getCampusFeedWithFollowState(supabase, { limit: HOME_FEED_PAGE_SIZE, offset, currentProfileId: user.profile.id }),
       visibility,
       supabase
         .from('posts')
@@ -128,16 +129,6 @@ async function serveFeed(request, { reconcile = false } = {}) {
         ? getTrendingPosts(supabase, { limit: TRENDING_RAIL_LIMIT, hours: TRENDING_WINDOW_HOURS })
         : Promise.resolve(null),
     ]);
-
-    // One viewer-scoped read for the page, never one request per card.
-    const authorIds = [...new Set(feed.map((item) => item.post?.author_id).filter((id) => id && id !== user.profile.id))];
-    if (authorIds.length) {
-      const { data: follows, error: followError } = await supabase.from('user_follows').select('followed_id').eq('follower_id', user.profile.id).in('followed_id', authorIds);
-      const following = new Set((follows || []).map((row) => row.followed_id));
-      for (const item of feed) if (item.post && item.post.author_id !== user.profile.id) {
-        item.post.following_by_me = followError ? null : following.has(item.post.author_id);
-      }
-    }
 
     const visible = new Set((visibleRows || []).map((row) => row.id));
     const payload = {

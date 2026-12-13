@@ -59,3 +59,8 @@ yarn-error.log*
 
 # Sandbox scratch — generated preview shots live in docs/previews/
 .arena/
+
+# Generated local benchmark and design-audit output. Existing tracked evidence
+# stays tracked for the historical reports that link to it.
+perf-results/
+.hallmark/

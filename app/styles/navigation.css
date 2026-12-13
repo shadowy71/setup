@@ -587,7 +587,7 @@
   }
 
   .nav-help__popover {
-    width: min(18rem, calc(100vw - 1rem));
+    width: min(18rem, calc(100dvw - 1rem));
     border: 1px solid var(--cp-border);
     background-color: var(--cp-bg-elevated);
     box-shadow: var(--shadow-float);
