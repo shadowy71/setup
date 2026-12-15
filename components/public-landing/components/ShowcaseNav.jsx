@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/components/public-landing/cn";
 import { Wordmark } from "./BrandMark";
+import { Icon } from "@/components/ui/icons";
+import { LANDING_THEME_KEY } from "@/lib/landing-theme";
 import { NAV, ROUTES, SECTION_TO_NAV } from "../data";
 import { usePrefersReducedMotion } from "../motion/reveal";
 import { usePageProgress } from "../motion/scroll";
@@ -64,6 +66,24 @@ export function ShowcaseNav() {
   const navProgressRef = usePageProgress();
   const go = useSmoothNav();
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState("light");
+  useEffect(() => {
+    const read = () => setTheme(document.documentElement.getAttribute("data-landing-theme") === "dark" ? "dark" : "light");
+    read();
+    const onStorage = (event) => {
+      if (event.key !== LANDING_THEME_KEY) return;
+      document.documentElement.setAttribute("data-landing-theme", event.newValue === "dark" ? "dark" : "light");
+      read();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+  const toggleTheme = () => {
+    const next = document.documentElement.getAttribute("data-landing-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-landing-theme", next);
+    setTheme(next);
+    try { window.localStorage.setItem(LANDING_THEME_KEY, next); } catch { /* preference remains active for this visit */ }
+  };
   const activeNav = SECTION_TO_NAV[active] ?? "";
   const listRef = useRef(null);
   const [bar, setBar] = useState(null);
@@ -167,6 +187,11 @@ export function ShowcaseNav() {
           </ul>
 
           <div className="ml-auto flex items-center gap-2 whitespace-nowrap lg:ml-0">
+            <button type="button" className="landing-theme-toggle" onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+              aria-pressed={theme === "dark"} title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}>
+              <Icon name={theme === "light" ? "moon" : "sun"} size={18} />
+            </button>
             <a
     href={ROUTES.login}
     data-magnet="26"
