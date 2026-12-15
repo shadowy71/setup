@@ -156,7 +156,7 @@ export function LiveFeedProvider({ userId, children }) {
       queue(eventType === 'INSERT' ? 'created' : 'changed', [postId]);
     };
 
-    (async () => {
+    const start = async () => {
       const { getBrowserClient } = await import('@/lib/supabase/client');
       client = getBrowserClient();
       if (!client) {
@@ -189,10 +189,16 @@ export function LiveFeedProvider({ userId, children }) {
       } catch {
         if (!cancelled) writeStatus('reconnecting');
       }
-    })();
+    };
+    // Let the first render and input work settle, but bound the delay so the
+    // subscribe-and-reconcile path still closes the initial live-update gap.
+    const idle = typeof window.requestIdleCallback === 'function';
+    const handle = idle ? window.requestIdleCallback(start, { timeout: 1000 }) : window.setTimeout(start, 200);
 
     return () => {
       cancelled = true;
+      if (idle) window.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
       removeChannel?.();
       authSubscription?.unsubscribe();
     };

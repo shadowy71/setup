@@ -319,7 +319,7 @@ describe('the subscription lives in the shell, never in a card', () => {
     // surfaces are told to re-read, so a post published mid-disconnect is not lost.
     expect(source).toMatch(/if \(next === 'SUBSCRIBED'\)[\s\S]*?deduper\.clear\(\);[\s\S]*?queue\('reconcile'\)/);
     expect(source).toMatch(/onAuthStateChange[\s\S]*?SIGNED_OUT[\s\S]*?removeChannel\?\.\(\)/);
-    expect(source).toMatch(/return \(\) => \{\s*\n\s*cancelled = true;\s*\n\s*removeChannel\?\.\(\);\s*\n\s*authSubscription\?\.unsubscribe\(\);/);
+    expect(source).toMatch(/return \(\) => \{\s*\n\s*cancelled = true;[\s\S]*?cancelIdleCallback\(handle\);[\s\S]*?clearTimeout\(handle\);[\s\S]*?removeChannel\?\.\(\);\s*\n\s*authSubscription\?\.unsubscribe\(\);/);
   });
 
   it('does not poll while the channel is live', () => {
