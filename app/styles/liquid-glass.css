@@ -290,6 +290,12 @@ body::after {
   backdrop-filter: var(--glass-surface-blur);
 }
 
+/* Avoid a separate backdrop capture for every scrolling feed row. */
+:root .stream-card {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* `card-flush` is the deliberate exception: a flush cell joins a neighbouring
    plate rather than floating, so it keeps no cast and no specular — but it is
    still translucent, or the column it lives in reads as a stack of slabs. */

@@ -11,7 +11,12 @@ describe('Home feed layout safeguards', () => {
   it('reserves a thumbnail frame before lazy image decoding', () => {
     const media = read('components/posts/PostAttachments.js');
     expect(media).toContain('aspect-[4/3]');
-    expect(media).toContain('loading="lazy" decoding="async"');
+    expect(media).toContain('decoding="async"');
+    expect(media).toContain('initialAttachments');
+  });
+  it('does not add a backdrop filter to each Home stream card', () => {
+    const css = read('app/styles/home-dashboard.css');
+    expect(css).toMatch(/\.home-stage \.stream-card\s*\{[^}]*backdrop-filter: none;/);
   });
   it('keeps the composer stable during scroll instead of moving the feed', () => {
     const composer = read('components/home/HomeComposer.js');

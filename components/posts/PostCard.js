@@ -143,7 +143,7 @@ export function PostCard({
           </div>
         ) : null}
 
-        {!isDeleted && !isHidden ? <PostAttachments postId={post.id} manage={Boolean(isOwner && (detail || manageAttachments))} /> : null}
+        {!isDeleted && !isHidden ? <PostAttachments postId={post.id} initialAttachments={post.attachment_summaries} manage={Boolean(isOwner && (detail || manageAttachments))} /> : null}
 
         {poll && !isDeleted ? (
           <PollBlock postId={post.id} poll={poll} canVote={Boolean(currentUserId)} onVoteChange={onPollVote} />

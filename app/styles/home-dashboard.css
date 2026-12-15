@@ -570,8 +570,8 @@
   background-color: color-mix(in oklab, var(--cp-glass-surface-tint) 62%, transparent);
   background-image: var(--glass-specular);
   box-shadow: inset 0 1px 0 color-mix(in oklab, var(--glass-surface-edge) 55%, transparent);
-  -webkit-backdrop-filter: var(--glass-surface-blur);
-  backdrop-filter: var(--glass-surface-blur);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 :root[data-theme='dark'] .home-stage .stream-card {
   background-color: color-mix(in oklab, var(--cp-glass-surface-tint) 72%, transparent);

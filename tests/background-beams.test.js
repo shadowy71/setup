@@ -80,8 +80,9 @@ describe('background beams ambience & quick navigation upgrades', () => {
     const tilesJsx = read('components/home/HomeFeatureTiles.js');
     const dashboard = read('app/styles/home-dashboard.css');
 
-    expect(tilesJsx).toContain('transition-all duration-200');
-    expect(tilesJsx).toContain('<Icon name={tile.icon} size={19} className="transition-all duration-200" />');
+    expect(tilesJsx).not.toContain('transition-all');
+    expect(tilesJsx).toContain('<Icon name={tile.icon} size={19}');
+    expect(dashboard).toContain('transition: transform 200ms ease, color 200ms ease');
 
     for (const tone of ['noticeboard', 'events', 'timetable', 'clubs', 'market', 'gigs']) {
       expect(dashboard).toContain(`:root[data-theme='dark'] .home-stage .feature-tile--${tone}`);

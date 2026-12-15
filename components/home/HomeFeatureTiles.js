@@ -72,11 +72,11 @@ export function HomeFeatureTiles({ division, institutional = true }) {
               href={tile.href}
               aria-label={tile.name}
               title={tile.name}
-              className={`feature-tile feature-tile--${tile.tone} transition-all duration-200`}
+              className={`feature-tile feature-tile--${tile.tone}`}
             >
               <span className="feature-tile__top" aria-hidden="true">
                 <span className="feature-tile__icon">
-                  <Icon name={tile.icon} size={19} className="transition-all duration-200" />
+                  <Icon name={tile.icon} size={19} />
                 </span>
                 <Icon name="arrowUpRight" size={15} className="feature-tile__arrow" />
               </span>

@@ -3,6 +3,7 @@ import { BLOCKED_STATUSES, getCurrentUser } from '@/lib/auth/session';
 import { getServerClient } from '@/lib/supabase/server';
 import { getTrendingPosts, hydratePosts } from '@/lib/data/feed';
 import { getCampusFeedWithFollowState } from '@/lib/data/home-feed';
+import { attachFeedSummaries } from '@/lib/storage/feed-attachments';
 import {
   HOME_FEED_MAX_OFFSET,
   HOME_FEED_PAGE_SIZE,
@@ -65,7 +66,7 @@ async function serveFeed(request, { reconcile = false } = {}) {
     const { data: rows, error } = await supabase.rpc('following_feed', { p_limit: HOME_FEED_PAGE_SIZE, p_offset: offset });
     if (error) return NextResponse.json({ ok: false, error: 'Following feed is temporarily unavailable.' }, { status: 503, headers: PRIVATE_HEADERS });
     try {
-      const posts = await hydratePosts(supabase, rows || [], { currentProfileId: user.profile.id });
+      const posts = await attachFeedSummaries(supabase, await hydratePosts(supabase, rows || [], { currentProfileId: user.profile.id }));
       return NextResponse.json({ ok: true, posts, page: { offset, limit: HOME_FEED_PAGE_SIZE, hasMore: posts.length === HOME_FEED_PAGE_SIZE && offset + posts.length < HOME_FEED_MAX_OFFSET } }, { headers: PRIVATE_HEADERS });
     } catch {
       return NextResponse.json({ ok: false, error: 'Following feed is temporarily unavailable.' }, { status: 503, headers: PRIVATE_HEADERS });
@@ -105,7 +106,12 @@ async function serveFeed(request, { reconcile = false } = {}) {
       { data: notices, error: noticesError },
       trendingResult,
     ] = await Promise.all([
-      getCampusFeedWithFollowState(supabase, { limit: HOME_FEED_PAGE_SIZE, offset, currentProfileId: user.profile.id }),
+      getCampusFeedWithFollowState(supabase, { limit: HOME_FEED_PAGE_SIZE, offset, currentProfileId: user.profile.id }).then(async (result) => {
+        const posts = result.items.map((item) => item.post).filter(Boolean);
+        const hydrated = await attachFeedSummaries(supabase, posts);
+        const byId = new Map(hydrated.map((post) => [post.id, post]));
+        return { ...result, items: result.items.map((item) => item.post ? { ...item, post: byId.get(item.post.id) || item.post } : item) };
+      }),
       visibility,
       supabase
         .from('posts')
