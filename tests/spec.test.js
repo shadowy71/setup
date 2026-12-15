@@ -76,7 +76,8 @@ describe('controlled media and storage boundaries', () => {
     // Locally generated QR data URLs only; never user-provided or remote media.
     const EVENT_QR_SURFACE = path.join('components', 'media', 'EventQr.js');
     const imageUsers = grep([...appFiles, ...componentFiles], /<img[\s>]|from 'next\/image'|from "next\/image"/);
-    const allowed = [BRAND_SURFACE, GIF_SURFACE, GIF_ATTACHMENT_SURFACE, EVENT_QR_SURFACE, path.join('components', 'clubs', 'ClubLogo.js'), path.join('components', 'storage', 'FileUpload.js'), path.join('components', 'storage', 'ProfileAvatar.js'), path.join('components', 'posts', 'PostAttachments.js'), path.join('components', 'posts', 'DraftAttachments.js'), path.join('components', 'marketplace', 'MarketplaceGallery.js'), path.join('components', 'campus', 'LostFoundGallery.js'), path.join('components', 'campus', 'HousingGallery.js'), path.join('components', 'campus', 'RideGallery.js'), path.join('components', 'campus', 'TeamGallery.js'), path.join('components', 'campus', 'ProjectGallery.js'), path.join('components', 'campus', 'GigGallery.js'), path.join('components', 'campus', 'AchievementGallery.js'), path.join('components', 'campus', 'NoticeGallery.js'), path.join('components', 'campus', 'EventGallery.js'), path.join('components', 'campus', 'SpaceGallery.js')];
+    // Public showcase media is limited to bundled demo screenshots and its curated photo catalogue.
+    const allowed = [path.join('components', 'public-landing', 'components', 'Photo.jsx'), path.join('components', 'public-landing', 'components', 'PrototypeShot.jsx'), BRAND_SURFACE, GIF_SURFACE, GIF_ATTACHMENT_SURFACE, EVENT_QR_SURFACE, path.join('components', 'clubs', 'ClubLogo.js'), path.join('components', 'storage', 'FileUpload.js'), path.join('components', 'storage', 'ProfileAvatar.js'), path.join('components', 'posts', 'PostAttachments.js'), path.join('components', 'posts', 'DraftAttachments.js'), path.join('components', 'marketplace', 'MarketplaceGallery.js'), path.join('components', 'campus', 'LostFoundGallery.js'), path.join('components', 'campus', 'HousingGallery.js'), path.join('components', 'campus', 'RideGallery.js'), path.join('components', 'campus', 'TeamGallery.js'), path.join('components', 'campus', 'ProjectGallery.js'), path.join('components', 'campus', 'GigGallery.js'), path.join('components', 'campus', 'AchievementGallery.js'), path.join('components', 'campus', 'NoticeGallery.js'), path.join('components', 'campus', 'EventGallery.js'), path.join('components', 'campus', 'SpaceGallery.js')];
     expect(imageUsers.filter((file) => !allowed.includes(file))).toEqual([]);
     expect(imageUsers).toContain(BRAND_SURFACE);
     expect(imageUsers).toContain(GIF_SURFACE);
@@ -326,6 +327,8 @@ describe('design system (spec §4)', () => {
     const CHROME_COLOUR_FILES = [path.join('app', 'layout.js'), path.join('lib', 'timetable', 'batch.js')];
     const LOCAL_COLOR_FILES = [path.join('lib', 'theme.js')];
     const offenders = allSource.filter((file) => {
+      // The isolated public showcase reproduces a supplied, independently scoped design.
+      if (file.startsWith(path.join('components', 'public-landing') + path.sep)) return false;
       if (CHROME_COLOUR_FILES.includes(file) || LOCAL_COLOR_FILES.includes(file)) return false;
       return /#[0-9a-fA-F]{3,8}\b/.test(read(file));
     });
