@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
 import { ROUTES } from '@/lib/constants';
@@ -13,21 +13,21 @@ import { formatUnread } from '@/lib/notifications/format';
 import { resolveActiveHref } from '@/lib/navigation/active';
 import { primaryNavigation } from '@/lib/navigation/primary';
 import { MessageUnreadBadge } from '@/components/layout/MessageUnreadBadge';
+import { createDockMotion } from '@/lib/navigation/dock-motion';
 
 // A vertical adaptation of the supplied MagnificationDock. Keep the real
 // anchors and Create menu rather than introducing a second navigation model.
 function CompactDock({ primary, secondary, current, timetableHref, canModerate, canAdmin, createItems, onNavigate, user }) {
   const [tooltip, setTooltip] = useState(null);
-  const reset = (panel) => panel.querySelectorAll('[data-dock-item]').forEach((item) => item.style.removeProperty('--dock-scale'));
-  const onPointerMove = (event) => {
-    if (event.pointerType === 'touch' || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-    const panel = event.currentTarget;
-    panel.querySelectorAll('[data-dock-item]').forEach((item) => {
-      const rect = item.getBoundingClientRect();
-      const influence = Math.max(0, 1 - Math.abs(event.clientY - (rect.top + rect.height / 2)) / 105);
-      item.style.setProperty('--dock-scale', (1 + 0.26 * influence).toFixed(3));
+  const motion = useRef(null);
+  useEffect(() => {
+    const controller = createDockMotion({
+      requestFrame: (callback) => window.requestAnimationFrame(callback),
+      cancelFrame: (id) => window.cancelAnimationFrame(id),
     });
-  };
+    motion.current = controller;
+    return () => { controller.dispose(); motion.current = null; };
+  }, []);
   const showTip = (event) => {
     const item = event.target.closest('[data-dock-label]');
     if (!item || !event.currentTarget.contains(item)) return;
@@ -51,7 +51,7 @@ function CompactDock({ primary, secondary, current, timetableHref, canModerate, 
   ];
   return <aside id="app-sidebar" aria-label="Campus navigation" className="side-panel compact-dock glass-floating"
     onClick={(event) => { if (event.target.closest('a[href]')) onNavigate?.(); }}
-    onPointerMove={onPointerMove} onPointerLeave={(event) => { reset(event.currentTarget); setTooltip(null); }}
+    onPointerMove={(event) => motion.current?.move(event.currentTarget, event.clientY, event.pointerType)} onPointerLeave={(event) => { motion.current?.leave(event.currentTarget); setTooltip(null); }}
     onPointerOver={showTip} onPointerOut={(event) => { if (event.target.closest('[data-dock-label]') && !event.relatedTarget?.closest?.('[data-dock-label]')) setTooltip(null); }} onFocus={showTip} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setTooltip(null); }}
     onScroll={() => setTooltip(null)}>
     <span className="side-panel__glow" aria-hidden="true" />

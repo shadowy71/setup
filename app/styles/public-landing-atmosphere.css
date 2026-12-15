@@ -2,3 +2,147 @@
    Avoid animating a full-viewport SVG and stars that cannot be seen here;
    the shared atmosphere remains unchanged on every other route. */
 body:has([data-platform]) .background-beams { visibility: hidden; }
+
+/* Landing-only theme bridge. Keep the showcase's sections, media, navigation
+   and scroll interactions intact while using the signed-in app's materials.
+   Separate semantic palettes preserve the contrast of light-on-dark photo
+   overlays and of the deliberately dark community/footer sections. */
+:root [data-platform] {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+:root[data-theme='light'] [data-platform] {
+  --color-ivory: #e9e3d9;
+  --color-paper: #f7f3ec;
+  --color-sand: #e2dacc;
+  --color-beige: #e9e3d9;
+  --color-dune: #cdc4b8;
+  --color-stone: #625c56;
+  --color-ink: #292725;
+  --color-charcoal: #1d232b;
+  --color-clay: #385d75;
+  --color-app: #14181e;
+  --color-app-card: #1d232b;
+  --color-app-line: #303945;
+  --color-app-mute: #a8a8a3;
+  --color-app-accent: #92c3ea;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+:root[data-theme='dark'] [data-platform] {
+  --color-ivory: #14181e;
+  --color-paper: #1d232b;
+  --color-sand: #29313b;
+  --color-beige: #1a222c;
+  --color-dune: #404c59;
+  --color-stone: #c3cbd5;
+  --color-ink: #f2f1ec;
+  --color-charcoal: #1d232b;
+  --color-clay: #9dcdf2;
+  --color-app: #14181e;
+  --color-app-card: #1d232b;
+  --color-app-line: #303945;
+  --color-app-mute: #a8a8a3;
+  --color-app-accent: #92c3ea;
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+
+/* The named dark sections and footer have their own stable contrast pair,
+   independent of the surrounding light/dark landing surface. */
+:root [data-platform] [data-nav-dark] {
+  --color-ink: #14181e;
+  --color-ivory: #f2f1ec;
+  --color-charcoal: #1d232b;
+  --color-clay: #9dcdf2;
+}
+
+/* The existing landing nav keeps its contents and behavior, but adopts the
+   signed-in shell's inset, rounded chrome instead of an editorial flat bar. */
+:root [data-platform] > header {
+  inset-inline: clamp(.75rem, 2vw, 1.5rem);
+  top: .75rem;
+  border: 1px solid var(--glass-floating-rim);
+  border-radius: var(--radius-lg);
+  background: var(--cp-glass-floating-tint);
+  color: var(--color-ink);
+  box-shadow: var(--glass-floating-shadow);
+}
+:root [data-platform] > header nav { max-width: 78rem; }
+:root [data-platform] .pressable { border-radius: var(--radius-md); }
+:root [data-platform] .paper { border: 1px solid var(--color-dune); border-radius: var(--radius-md); }
+:root [data-platform] .grade { filter: saturate(.85) contrast(.98); }
+
+/* In dark mode photographs still need a dark scrim and light text: those are
+   photographic overlays, not the inverted foreground/background pair. */
+:root[data-theme='dark'] [data-platform] #how .absolute.inset-0.bg-ink { background-color: #14181e; }
+:root[data-theme='dark'] [data-platform] #how .absolute.inset-0.text-ivory { color: #f2f1ec; }
+:root[data-theme='dark'] [data-platform] #how .absolute.inset-0.text-ivory li { --color-ivory: #f2f1ec; }
+:root[data-theme='dark'] [data-platform] #top .mix-blend-difference,
+:root[data-theme='dark'] [data-platform] #utilities .mix-blend-difference { color: #f2f1ec; }
+:root[data-theme='dark'] [data-platform] #utilities .absolute.text-ivory { color: #f2f1ec; }
+:root [data-platform] .landing-wordmark-accent { color: #385d75; }
+:root[data-theme='dark'] [data-platform] .landing-wordmark-accent,
+:root [data-platform] [data-nav-dark] .landing-wordmark-accent { color: #9dcdf2; }
+
+/* The community panels and footer participate in the light theme too. Their
+   original inverse palette is kept only in dark mode; otherwise a visitor
+   switching while viewing these sections would see no change. */
+:root[data-theme='light'] [data-platform] [data-nav-dark] {
+  --color-ink: #e2dacc;
+  --color-ivory: #292725;
+  --color-charcoal: #f7f3ec;
+  --color-clay: #385d75;
+}
+:root[data-theme='light'] [data-platform] [data-nav-dark] .landing-wordmark-accent { color: #385d75; }
+
+/* A tiny nonzero duration on every element turns the browser's default
+   `transition-property: all` into thousands of color transitions on a theme
+   change. Disable transitions outright in reduced-motion mode instead, so the
+   landing repaints immediately and the switch does not appear unresponsive. */
+@media (prefers-reduced-motion: reduce) {
+  :root [data-platform],
+  :root [data-platform] *,
+  :root [data-platform] *::before,
+  :root [data-platform] *::after { transition-property: none !important; }
+}
+
+/* The bars first meet, then spring into the cross. On close they untwist
+   before moving apart; neither line is replaced or remounted. */
+:root [data-platform] .landing-menu-label { min-width: 3.6em; text-align: right; }
+:root [data-platform] .landing-menu-icon {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+:root [data-platform] .landing-menu-icon__line {
+  position: absolute;
+  left: 2px;
+  width: 16px;
+  height: 1.5px;
+  transition: transform 220ms cubic-bezier(.22, 1, .36, 1) 160ms;
+}
+:root [data-platform] .landing-menu-icon__line::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: currentColor;
+  transform-origin: center;
+  transition: transform 180ms cubic-bezier(.4, 0, .2, 1);
+}
+:root [data-platform] .landing-menu-icon__line:first-child { top: 5.25px; }
+:root [data-platform] .landing-menu-icon__line:last-child { top: 13.25px; }
+:root [data-platform] button[aria-expanded='true'] .landing-menu-icon__line { transition: transform 200ms cubic-bezier(.4, 0, .2, 1); }
+:root [data-platform] button[aria-expanded='true'] .landing-menu-icon__line:first-child { transform: translateY(4px); }
+:root [data-platform] button[aria-expanded='true'] .landing-menu-icon__line:last-child { transform: translateY(-4px); }
+:root [data-platform] button[aria-expanded='true'] .landing-menu-icon__line::before { transition: transform 340ms cubic-bezier(.2, 1.55, .35, 1) 160ms; }
+:root [data-platform] button[aria-expanded='true'] .landing-menu-icon__line:first-child::before { transform: rotate(45deg); }
+:root [data-platform] button[aria-expanded='true'] .landing-menu-icon__line:last-child::before { transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) {
+  :root [data-platform] .landing-menu-icon__line,
+  :root [data-platform] .landing-menu-icon__line::before { transition: none; }
+}

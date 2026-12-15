@@ -17,7 +17,7 @@ export function Wordmark({ className, tone = "dark" }) {
   return <span className={cn("inline-flex items-center gap-2.5", className)}>
       <BrandMark tone={tone} />
       <span className="text-[15px] font-semibold tracking-[-0.02em]">
-        Campus<span className="text-clay">+</span>
+        Campus<span className="landing-wordmark-accent">+</span>
       </span>
     </span>;
 }

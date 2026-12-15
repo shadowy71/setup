@@ -33,3 +33,22 @@ describe('public landing', () => {
     expect(atmosphere).toContain('body:has([data-platform]) .background-beams');
   });
 });
+
+describe('landing theme integration', () => {
+  it('retains the showcase structure, links and interactions while using app theme tokens', () => {
+    const html = renderToStaticMarkup(React.createElement(PlatformPage));
+    for (const id of ['top', 'how', 'academic', 'community', 'marketplace', 'utilities', 'start']) {
+      expect(html).toContain(`id="${id}"`);
+    }
+    expect(html).toContain('href="/login"');
+    expect(html).toContain('href="/timetable"');
+    const css = fs.readFileSync('app/styles/public-landing-atmosphere.css', 'utf8');
+    expect(css).toContain(":root[data-theme='light'] [data-platform]");
+    expect(css).toContain(":root[data-theme='dark'] [data-platform]");
+    expect(css).toContain('--color-app-accent: #92c3ea');
+    expect(css).toContain('--font-display: var(--font-body)');
+    expect(css).toContain(":root[data-theme='light'] [data-platform] [data-nav-dark]");
+    expect(css).toContain('--color-ink: #e2dacc');
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*transition-property: none !important/);
+  });
+});

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/components/public-landing/cn";
 import { Wordmark } from "./BrandMark";
-import { Icon } from "./Icon";
 import { NAV, ROUTES, SECTION_TO_NAV } from "../data";
 import { usePrefersReducedMotion } from "../motion/reveal";
 import { usePageProgress } from "../motion/scroll";
@@ -187,8 +186,11 @@ export function ShowcaseNav() {
     aria-controls="platform-menu"
     className="flex items-center gap-2 rounded-full px-2.5 py-2 text-[13px] font-medium"
   >
-              <span className="eyebrow hidden sm:inline">{open ? "Close" : "Menu"}</span>
-              <Icon name={open ? "close" : "menu"} size={20} />
+              <span className="landing-menu-label eyebrow hidden sm:inline">{open ? "Close" : "Menu"}</span>
+              <span className="landing-menu-icon" aria-hidden="true">
+                <span className="landing-menu-icon__line" />
+                <span className="landing-menu-icon__line" />
+              </span>
               <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
             </button>
           </div>

@@ -178,6 +178,3 @@
     box-shadow: var(--shadow-float); padding: 0.35rem 0.55rem; white-space: nowrap; font-size: 0.75rem;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  :root .compact-dock__item, :root .compact-dock .btn.cp-btn.create-menu__trigger { transition: none; transform: none; }
-}
