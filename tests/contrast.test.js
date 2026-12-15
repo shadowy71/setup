@@ -332,6 +332,8 @@ describe('readability architecture guards', () => {
 
   it('does not introduce raw palette utilities or page-local color literals', () => {
     for (const file of [...walk('app'), ...walk('components')].filter((name) => /\.(js|jsx)$/.test(name))) {
+      // The public editorial reference is separately scoped from the application theme.
+      if (file.startsWith('components/public-landing/')) continue;
       if (file !== 'app/layout.js') expect(fs.readFileSync(file, 'utf8')).not.toMatch(/#[\da-f]{3,8}\b/i);
       expect(fs.readFileSync(file, 'utf8')).not.toMatch(/(?:text|bg|border|placeholder)-(?:white|black|gray|slate|zinc|neutral|stone|blue|red|green|amber)(?:\b|-)/);
     }

@@ -530,9 +530,9 @@ describe('one onboarding, not two', () => {
     expect(page).toContain('<OnboardingForm storageId=');
   });
 
-  it('reuses the sign-in experience at the root', () => {
+  it('shows the public landing while retaining sign-in and the authenticated home gate', () => {
     const root = read('app/page.js');
-    expect(root).toContain('<LoginPage searchParams={searchParams} />');
+    expect(root).toContain('<PlatformPage />');
     expect(root).toContain("redirect('/home')");
     expect(read('app/login/page.js')).toContain('<IndependenceNotice');
   });

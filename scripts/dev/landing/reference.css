@@ -1,0 +1,869 @@
+@import "tailwindcss";
+
+/* ───────────────────────── Campus+ editorial tokens ───────────────────────── */
+@theme {
+  --font-sans: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Landing Instrument Serif", "Iowan Old Style", Georgia, serif;
+
+  --color-ivory: #f4efe6;
+  --color-paper: #faf7f1;
+  --color-sand: #e7dcc8;
+  --color-beige: #efe6d6;
+  --color-dune: #d8c9b0;
+  --color-taupe: #a3937c;
+  --color-stone: #6f6556;
+  --color-charcoal: #2a2622;
+  --color-ink: #15130f;
+  --color-clay: #b45a34; /* restrained accent */
+  --color-moss: #5f6b4a; /* secondary muted accent */
+
+  /* Campus+ in-app palette (used inside device frames) */
+  --color-app: #0f0f11;
+  --color-app-card: #1b1b1f;
+  --color-app-line: #2a2a30;
+  --color-app-mute: #8d8d96;
+  --color-app-accent: #f2c46d;
+
+  --ease-editorial: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+@layer base {
+  html {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-ivory);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-clay);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ───────────────────────── Typography ───────────────────────── */
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 0.84;
+}
+.serif-accent {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+.eyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.caption {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+
+/* ───────────────────────── Photography ───────────────────────── */
+.grade {
+  filter: saturate(0.78) sepia(0.12) contrast(0.97) brightness(1.02);
+}
+.photo-img {
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-editorial);
+}
+.photo-img[data-loaded] {
+  opacity: 1;
+}
+
+/* ───────────────────────── Reveal (IntersectionObserver driven) ───────────────────────── */
+/* The reveal owns `translate` / `scale` / `rotate` (independent transform
+   properties, applied after `transform`), so an element can also carry a
+   scroll-driven `transform` — .drift, .px, .creep — without either one
+   overwriting the other. */
+[data-reveal] {
+  opacity: 0;
+  translate: var(--rx, 0) var(--ry, 48px);
+  scale: var(--rsc, 1);
+  rotate: var(--rr, 0deg);
+  transition:
+    opacity 1s var(--ease-editorial),
+    translate 1.2s var(--ease-editorial),
+    scale 1.2s var(--ease-editorial),
+    rotate 1.2s var(--ease-editorial);
+  transition-delay: var(--rd, 0ms);
+}
+[data-reveal][data-in] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  rotate: 0deg;
+}
+/* Mask reveal: the element is unveiled bottom-up while its content rises into place.
+   The observed element is the unclipped parent ([data-reveal-group]) — a fully
+   clipped element never intersects, so it could not trigger its own reveal.
+   The final inset is negative so drop shadows are not clipped once revealed. */
+.mask-reveal {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.5s var(--ease-editorial);
+}
+.mask-reveal > * {
+  transform: translate3d(0, 90px, 0) scale(1.04);
+  transform-origin: 50% 0;
+  transition: transform 1.7s var(--ease-editorial);
+}
+[data-in] > .mask-reveal {
+  clip-path: inset(-160px);
+}
+[data-in] > .mask-reveal > * {
+  transform: none;
+}
+/* Clip reveal for headline lines */
+.line-mask {
+  display: block;
+  overflow: clip;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+}
+.line-mask > span {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+  transition: transform 1.25s var(--ease-editorial);
+  transition-delay: var(--rd, 0ms);
+}
+[data-in] .line-mask > span,
+.line-mask[data-in] > span,
+[data-reveal-group][data-in] .line-mask > span {
+  transform: none;
+}
+/* the hero headline is above the fold: let it rise with the page paint */
+.line-mask[data-eager] > span {
+  transform: none;
+}
+
+/* ───────────────────────── Scroll-linked helpers ─────────────────────────
+   The shared engine (motion/scroll.ts) writes a single --p (0..1) per scene;
+   everything else is pure CSS. --k scales parallax distances down on small
+   screens.
+
+   .scene is what publishes --p: declaring it gives the subtree a neutral 0.5
+   even if the engine never runs. Everything below depends on --p being DEFINED,
+   and an undefined custom property does NOT degrade gracefully — it makes the
+   whole calc() invalid, and an invalid transform/opacity is dropped outright.
+   So a piece of choreography whose element sits outside every .scene is frozen
+   at its start pose rather than merely un-animated. Every element that reads
+   --p must have a .scene (or an engine ref) at or above it.                   */
+:root {
+  --k: 1;
+}
+@media (max-width: 1023px) {
+  :root {
+    --k: 0.5;
+  }
+}
+.scene {
+  --p: 0.5;
+}
+.px {
+  will-change: transform;
+  transform: translate3d(
+    calc((var(--p) - 0.5) * var(--sx, 0px) * var(--k)),
+    calc((var(--p) - 0.5) * var(--sy, 0px) * var(--k)),
+    0
+  );
+}
+
+/* ───────────────────────── Scroll text & tracks ─────────────────────────
+   Three small, composable pieces driven by the same --p the engine already
+   writes. Nothing here adds a listener, a loop or a React render.
+
+   .scrub       headline letters rise out of their own clip as the scene passes
+   .drift       an element floats at its own rate, in px, scaled by --k
+   .rule        a hairline that draws itself from the left as the scene arrives
+   .numeral     a section number that slides + fades on its own track            */
+
+/* Letters rise and turn into place. Glyphs are grouped into words because each
+   glyph is an inline-block, and a line of atomic glyphs may break between any
+   two letters — "what" / "s". A word is one unbreakable box, so wrapping
+   happens at spaces exactly as plain text does.
+   `line-height: inherit` + `vertical-align: baseline` keep the glyph's box
+   exactly as tall as the parent's strut, so the line box does not grow — the
+   headings keep the display metrics they have without this. No `will-change`
+   here: 69 permanent layers would be worse than the motion is worth. */
+.scrub-w {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.scrub-g {
+  /* computed per glyph: each letter carries its own --ss, so resolving this on
+     the wrapper would give every letter the same value and kill the stagger */
+  --sg: clamp(0, calc((var(--p) - var(--ss, 0.06)) / 0.4), 1);
+  display: inline-block;
+  line-height: inherit;
+  vertical-align: baseline;
+  /* keep hyphens and en/em dashes from offering a mid-word break */
+  white-space: nowrap;
+  transform-origin: 50% 92%;
+  transform:
+    translate3d(0, calc((1 - var(--sg, 0)) * 0.26em), 0)
+    rotate(calc((1 - var(--sg, 0)) * var(--sr, 5deg)))
+    scale(calc(0.93 + var(--sg, 0) * 0.07));
+  /* starts legible, not invisible: this is a settle, not an entrance */
+  opacity: calc(0.34 + var(--sg, 0) * 0.66);
+  transition: none;
+}
+
+/* A free-floating plane. Distance is in px so it reads the same at any size. */
+.drift {
+  transform: translate3d(
+    calc((var(--p) - 0.5) * var(--dx, 0px) * var(--k)),
+    calc((var(--p) - 0.5) * var(--dy, 0px) * var(--k)),
+    0
+  );
+}
+
+/* Hairline that draws in from one end as the scene settles. */
+.rule {
+  --rg: clamp(0, calc((var(--p) - var(--rs, 0.02)) / 0.3), 1);
+  transform: scaleX(var(--rg));
+  transform-origin: var(--ro, left center);
+}
+
+/* Numerals slide out from under their own line and lift on their own track. */
+.numeral {
+  --ng: clamp(0, calc((var(--p) - var(--ns, 0.02)) / 0.34), 1);
+  display: inline-block;
+  transform: translate3d(0, calc((1 - var(--ng)) * 0.5em), 0);
+  opacity: calc(0.05 + var(--ng) * 0.95);
+}
+
+/* A photograph that keeps a slow, continuous push while its scene is alive —
+   separate from .cine-cam (reveal) so the two never write the same transform. */
+.creep {
+  transform: scale(calc(1.02 + var(--p) * var(--cz, 0.06)))
+    translate3d(calc(var(--p) * var(--cx, 0px)), calc(var(--p) * var(--cy, 0px)), 0);
+}
+
+/* ───────────────────────── Cinematic photo engine ─────────────────────────
+   .cine        outer  : drift (parallax), entrance offset, rotational settling
+   .cine-frame  frame  : clip-path reveal
+   .cine-cam    camera : internal zoom + pan, independent of the frame
+   --r is the reveal progress (0..1) inside the window [--rs, --re] of the
+   scroll pass; --q = 1 - --r is "how much entrance is left".               */
+.cine {
+  --rs: 0.03;
+  --re: 0.36;
+  --r: clamp(0, calc((var(--p) - var(--rs)) / (var(--re) - var(--rs))), 1);
+  --q: calc(1 - var(--r));
+}
+.cine-self {
+  --p: 0.5;
+}
+.cine-float {
+  will-change: transform;
+  transform: translate3d(
+      calc((var(--p) - 0.5) * var(--fx, 0px) * var(--k) + var(--q) * var(--ex, 0px) * var(--k)),
+      calc((var(--p) - 0.5) * var(--fy, 0px) * var(--k) + var(--q) * var(--ey, 0px) * var(--k)),
+      0
+    )
+    rotate(calc(var(--rot, 0deg) + var(--q) * var(--er, 0deg)));
+}
+.cine-fade {
+  opacity: clamp(0, calc(var(--r) * 2.5), 1);
+}
+.cine-clip {
+  clip-path: inset(
+    calc(var(--q) * var(--ct, 0%)) calc(var(--q) * var(--cr, 0%)) calc(var(--q) * var(--cb, 0%))
+      calc(var(--q) * var(--cl, 0%))
+  );
+}
+.cine-cam {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  transform: translate3d(calc((var(--p) - 0.5) * var(--cx, 0%)), calc((var(--p) - 0.5) * var(--cy, 0%)), 0)
+    scale(calc(var(--z0, 1) + (var(--z1, 1) - var(--z0, 1)) * var(--p) + var(--q) * var(--zr, 0)));
+}
+/* crossfade preset (state driven) */
+.cine-xfade {
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-editorial);
+}
+.cine-xfade[data-active] {
+  opacity: 1;
+}
+
+/* CrossfadeStack: directional wipe between shots sharing a frame */
+.xfade-layer {
+  position: absolute;
+  inset: 0;
+  transition: clip-path 1.15s var(--ease-editorial);
+}
+.xfade-cam {
+  position: absolute;
+  inset: 0;
+  transition: transform 1.7s var(--ease-editorial);
+}
+.xfade-layer[data-state="active"] {
+  clip-path: inset(0);
+}
+.xfade-layer[data-state="before"] {
+  clip-path: inset(0 0 100% 0);
+}
+.xfade-layer[data-state="after"] {
+  clip-path: inset(100% 0 0 0);
+}
+.xfade-layer[data-state="before"] .xfade-cam {
+  transform: translate3d(0, -9%, 0) scale(1.1);
+}
+.xfade-layer[data-state="after"] .xfade-cam {
+  transform: translate3d(0, 9%, 0) scale(1.16);
+}
+.xfade[data-axis="x"] .xfade-layer[data-state="before"] {
+  clip-path: inset(0 100% 0 0);
+}
+.xfade[data-axis="x"] .xfade-layer[data-state="after"] {
+  clip-path: inset(0 0 0 100%);
+}
+.xfade[data-axis="x"] .xfade-layer[data-state="before"] .xfade-cam {
+  transform: translate3d(-9%, 0, 0) scale(1.1);
+}
+.xfade[data-axis="x"] .xfade-layer[data-state="after"] .xfade-cam {
+  transform: translate3d(9%, 0, 0) scale(1.16);
+}
+
+/* Hero: the phone advances toward the viewer as the page scrolls. The element
+   also carries .rm-static, whose reduced-motion rule cancels `transform` — that
+   rule has to out-specify this one, hence the media query below. */
+[data-advance] {
+  transform-origin: 50% 62%;
+}
+@media (min-width: 1024px) {
+  [data-advance] {
+    transform-origin: 50% 55%;
+  }
+}
+
+/* Carousel shots slide in from their own edge, the way the Community tiles do.
+   --d is the shot's signed distance from the live position (0 = on screen).
+   With --dir = 1 (scrolling forward) an upcoming shot waits fully off the right
+   edge and a passed one is carried fully off the left; --dir = -1 mirrors it,
+   so the same shot always enters from the side the reader is travelling toward.
+   Distance is *capped* on the far side: a shot three slides away would otherwise
+   be parked 300% away, and sliding it into its 20% drift cell would be a long
+   visible journey instead of an arrival. On a phone --d is 0 or ±1, which is
+   exactly one full-slide travel. */
+.car-slide {
+  --dv: clamp(-1, calc(var(--d, 0) * var(--dir, 1)), 1);
+  transform: translate3d(calc(var(--dv) * 100%), 0, 0);
+  transition: transform 1.15s var(--ease-editorial);
+}
+.car-slide[data-active] {
+  transform: none;
+}
+
+/* The photograph inside is its own camera: slow drift across its frame, and a
+   slight zoom that settles as the shot arrives. Never on the same element as
+   the slide travel, so the two never write the same transform. */
+.car-cam {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(calc(clamp(-1, var(--d, 0), 1) * -12%), 0, 0);
+  transition: transform 1.15s var(--ease-editorial);
+}
+.car-zoom {
+  transform: scale(1.16);
+  transition: transform 1.5s var(--ease-editorial);
+}
+[data-active] > .car-cam > .car-zoom {
+  transform: none;
+}
+/* while a finger is dragging, everything follows it directly */
+.car-drag .car-slide,
+.car-drag .car-cam,
+.car-drag .car-zoom {
+  transition: none;
+}
+
+/* A photograph being laid onto the page: slides in, rotates into its resting angle */
+@keyframes place {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--fx0, 36px), var(--fy0, 46px), 0) rotate(var(--fr0, 11deg)) scale(1.05);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(var(--rot, 0deg));
+  }
+}
+.place {
+  transform: rotate(var(--rot, 0deg));
+  animation: place 1.15s var(--ease-editorial) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Paper slips: drift up and rotate into place with scroll, each on its own offset */
+.paper {
+  --ri: clamp(0, calc((var(--p) - var(--s0, 0.1)) / 0.24), 1);
+  --qi: calc(1 - var(--ri));
+  will-change: transform;
+  transform-origin: 50% 12px;
+  opacity: clamp(0, calc(var(--ri) * 3), 1);
+  transform: translate3d(calc(var(--qi) * var(--ox, 0px) * var(--k)), calc(var(--qi) * 90px * var(--k)), 0)
+    rotate(calc(var(--rot, 0deg) + var(--qi) * var(--er, 8deg)));
+}
+
+/* Hero intro (does not gate the headline — LCP stays immediate) */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 60px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.intro-rise {
+  animation: rise 1.3s var(--ease-editorial) both;
+  animation-delay: var(--d, 0ms);
+}
+.intro-fade {
+  animation: fade 1.2s ease both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Hero shots: timed wipe on the frame + one-off camera push-in on the image */
+@keyframes wipe-in {
+  from {
+    clip-path: inset(var(--wt, 0%) var(--wr, 0%) var(--wb, 0%) var(--wl, 0%));
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.intro-wipe {
+  animation: wipe-in 1.5s var(--ease-editorial) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes push-in {
+  from {
+    transform: scale(1.38);
+  }
+  to {
+    transform: none;
+  }
+}
+.intro-kb {
+  animation: push-in 3.4s cubic-bezier(0.16, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes phone-in {
+  from {
+    opacity: 0;
+    transform: perspective(1500px) translate3d(0, 110px, 0) rotateX(18deg) rotateY(-22deg) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1500px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+  }
+}
+.phone-in {
+  animation: phone-in 1.9s var(--ease-editorial) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Slide title swap */
+@keyframes title-in {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+.title-in {
+  animation: title-in 0.9s var(--ease-editorial) both;
+}
+@keyframes soft-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.soft-in {
+  animation: soft-in 0.7s var(--ease-editorial) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─────────────────────── Pointer-reactive surfaces ───────────────────────
+   One shared pointer engine (motion/pointer.ts) writes a handful of CSS
+   variables to :root and to the hovered element. Everything below is a pure
+   CSS reaction, driven by attributes — no listeners per component. */
+
+/* 3D tilt + lift. Always on a dedicated wrapper: scroll transforms and
+   photographic layers keep theirs untouched. */
+[data-tilt] {
+  --tx: 0;
+  --ty: 0;
+  --td: 0;
+  --tilt: 6.2deg;
+  --tilt-y: 8.4deg;
+  --tilt-lift: 7px;
+  --tilt-z: 0;
+  transform:
+    perspective(1000px)
+    rotateX(calc(var(--ty) * var(--tilt) * -1))
+    rotateY(calc(var(--tx) * var(--tilt-y)))
+    translate3d(calc(var(--tx) * var(--tilt-lift) * -1), calc(var(--ty) * var(--tilt-lift) * -1), 0)
+    scale(calc(1 + var(--tilt-z)));
+  transform-style: preserve-3d;
+  transition: transform 140ms linear;
+}
+[data-tilt]:hover {
+  --tilt-z: 0.012;
+  will-change: transform;
+}
+/* large canvases tilt less so the horizon stays believable */
+[data-tilt="soft"] {
+  --tilt: 2.6deg;
+  --tilt-y: 3.4deg;
+  --tilt-lift: 4px;
+}
+[data-tilt="soft"]:hover {
+  --tilt-z: 0.004;
+}
+
+/* Ink wash that travels with the cursor across a photograph: a static
+   gradient moved by transform, so nothing repaints per frame. */
+[data-sheen]::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  height: 150%;
+  margin: -75% 0 0 -75%;
+  z-index: 12;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    38% 38% at 50% 50%,
+    rgba(255, 249, 236, 0.4),
+    rgba(255, 249, 236, 0.1) 45%,
+    transparent 70%
+  );
+  transform: translate(calc(var(--shx, 0) * 32%), calc(var(--shy, 0) * 32%));
+  mix-blend-mode: soft-light;
+  transition: opacity 0.55s var(--ease-editorial);
+}
+[data-sheen]:hover::after {
+  opacity: 1;
+  will-change: transform;
+}
+
+/* Magnetic attraction (the engine sets --mgx/--mgy from a coarse pass). */
+[data-magnet] {
+  --mgx: 0px;
+  --mgy: 0px;
+  --mgd: 0;
+  /* individual `translate` — composes with any other transform, and inline
+     elements shift without changing their box, so no reflow is triggered */
+  translate: var(--mgx) var(--mgy);
+  transition: translate 140ms linear;
+  will-change: auto;
+}
+[data-magnet]:hover {
+  will-change: translate;
+}
+
+/* Underline that rides the cursor along the word. */
+.ink-link {
+  position: relative;
+}
+.ink-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.14em;
+  height: 1px;
+  background: currentColor;
+  background-size: 34% 100%;
+  background-repeat: no-repeat;
+  background-position: var(--ux, 50%) 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s var(--ease-editorial);
+  opacity: 0.6;
+}
+.ink-link:hover::after,
+.ink-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ── Press: soft ink sheen on buttons ── */
+.pressable {
+  position: relative;
+  overflow: hidden;
+}
+.pressable::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: inherit;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(60% 130% at var(--sxp, 50%) 50%, rgba(255, 255, 255, 0.55), transparent 72%);
+  transition: opacity 0.45s var(--ease-editorial);
+}
+.pressable:hover::after {
+  opacity: 1;
+}
+.pressable:active {
+  scale: 0.985;
+}
+
+/* ── Photographic frames: lift, outline, warm — and the photo shifts inside
+      its own clip, so no transform ever lands on a scroll-animated layer ── */
+[data-hover-media] {
+  transition:
+    translate 0.7s var(--ease-editorial),
+    box-shadow 0.7s var(--ease-editorial),
+    outline-color 0.5s var(--ease-editorial),
+    outline-offset 0.5s var(--ease-editorial);
+  outline: 1px solid transparent;
+  outline-offset: 0;
+}
+[data-hover-media]:hover {
+  translate: 0 -5px;
+  box-shadow: 0 28px 48px -28px rgba(52, 38, 22, 0.55);
+  outline-color: color-mix(in srgb, var(--color-clay) 42%, transparent);
+  outline-offset: 6px;
+}
+[data-hover-media] .photo-img {
+  transition: opacity 0.9s var(--ease-editorial), filter 0.7s var(--ease-editorial);
+}
+[data-hover-media]:hover .photo-img {
+  filter: saturate(0.95) sepia(0.05) contrast(1.03) brightness(1.06);
+}
+
+/* ── Paper: a corner curls toward the cursor, added on top of `.paper` ── */
+.paper-lift {
+  transition: translate 0.55s var(--ease-editorial), rotate 0.55s var(--ease-editorial), box-shadow 0.55s var(--ease-editorial);
+}
+.paper-lift::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(315deg, rgba(21, 19, 15, 0.16), rgba(255, 255, 255, 0.5) 55%, transparent 70%);
+  transform-origin: 100% 100%;
+  transform: scale(0.9);
+  transition: transform 0.5s var(--ease-editorial), opacity 0.5s var(--ease-editorial);
+  opacity: 0;
+  pointer-events: none;
+}
+.paper-lift:hover {
+  translate: 0 -7px;
+  rotate: -0.6deg;
+  box-shadow: 0 30px 50px -26px rgba(52, 38, 22, 0.5);
+}
+.paper-lift:hover::after {
+  opacity: 1;
+  transform: scale(1.35);
+}
+
+/* ── Rows: a light sweeps the list while the row nudges ── */
+.scan-row {
+  position: relative;
+  transition: transform 0.4s var(--ease-editorial), background-color 0.35s ease;
+}
+.scan-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
+  transform: translateX(-60%);
+  transition: opacity 0.3s ease;
+}
+.scan-row:hover::after {
+  opacity: 1;
+  animation: scan-sweep 0.9s var(--ease-editorial);
+}
+@keyframes scan-sweep {
+  from {
+    transform: translateX(-70%);
+  }
+  to {
+    transform: translateX(70%);
+  }
+}
+
+/* ── Numerals: the section index leans and warms on hover ── */
+.numeral {
+  transition: color 0.4s var(--ease-editorial), letter-spacing 0.5s var(--ease-editorial);
+  cursor: default;
+}
+.numeral:hover {
+  letter-spacing: 0.06em;
+  color: var(--color-clay);
+}
+
+/* ── Eyebrows: the hairline under a section label warms and grows on hover.
+      Only colour and width change — the scroll-driven scaleX is untouched. ── */
+.eyebrow:hover .rule {
+  background-color: var(--color-clay);
+  width: 2.75rem;
+  transition: width 0.55s var(--ease-editorial), background-color 0.4s var(--ease-editorial);
+}
+
+/* Coarse pointers get no custom affordances at all. */
+@media (pointer: coarse) {
+  [data-tilt],
+  [data-magnet] {
+    transform: none !important;
+  }
+  [data-sheen]::after {
+    display: none !important;
+  }
+}
+
+/* ───────────────────────── Reduced motion ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+  }
+  [data-reveal],
+  .line-mask > span {
+    opacity: 1 !important;
+    transform: none !important;
+    translate: none !important;
+    scale: none !important;
+    rotate: none !important;
+  }
+  /* scroll-driven helpers: final state, no motion */
+  .scrub-g,
+  .drift,
+  .rule,
+  .numeral,
+  .creep {
+    transform: none !important;
+    opacity: 1 !important;
+    will-change: auto !important;
+  }
+  .px,
+  .rm-static {
+    transform: none !important;
+  }
+  /* transform-driven reveals/entrances must not leave content offset */
+  .cine-float,
+  .intro-kb,
+  .phone-in,
+  .place,
+  .title-in,
+  .soft-in,
+  .intro-rise {
+    transform: none !important;
+  }
+  .cine-clip,
+  .mask-reveal,
+  .intro-wipe {
+    clip-path: none !important;
+  }
+  .mask-reveal > *,
+  .cine-cam {
+    transform: none !important;
+  }
+  .cine-fade,
+  .rm-visible {
+    opacity: 1 !important;
+  }
+  .paper {
+    opacity: 1 !important;
+    transform: rotate(var(--rot, 0deg)) !important;
+  }
+  .cursor-trail {
+    display: none !important;
+  }
+  [data-tilt],
+  [data-magnet],
+  .paper-lift,
+  .scan-row,
+  .pressable:active {
+    transform: none !important;
+    translate: none !important;
+    rotate: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-sheen]::after {
+    display: none !important;
+  }
+  .ink-link::after {
+    -webkit-mask-image: none;
+    mask-image: none;
+    transform: none;
+    opacity: 0.4;
+  }
+}
+
+/* Adaptation: self-hosted type, and a root surface that cannot inherit the app theme. */
+@font-face { font-family: "Inter Tight"; src: url('/landing/fonts/inter-tight-latin-wght-normal.woff2') format('woff2'); font-style: normal; font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Inter Tight"; src: url('/landing/fonts/inter-tight-latin-wght-italic.woff2') format('woff2'); font-style: italic; font-weight: 100 900; font-display: swap; }
+[data-platform] { background: #f4efe6; color: #15130f; font-family: "Inter Tight", sans-serif; overflow-x: clip; }
+
+@font-face { font-family: "Landing Instrument Serif"; src: url('/landing/fonts/InstrumentSerif-Regular.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
