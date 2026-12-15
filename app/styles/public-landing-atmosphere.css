@@ -12,7 +12,10 @@ body:has([data-platform]) .background-beams { visibility: hidden; }
   --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
-:root[data-theme='light'] [data-platform] {
+:root[data-landing-theme='light'] [data-platform] {
+  --cp-glass-floating-tint: rgba(247, 243, 236, .85);
+  --glass-floating-rim: rgba(41, 39, 37, .12);
+  --glass-floating-shadow: 0 8px 28px rgba(41, 39, 37, .12);
   --color-ivory: #e9e3d9;
   --color-paper: #f7f3ec;
   --color-sand: #e2dacc;
@@ -30,7 +33,10 @@ body:has([data-platform]) .background-beams { visibility: hidden; }
   background: var(--color-ivory);
   color: var(--color-ink);
 }
-:root[data-theme='dark'] [data-platform] {
+:root[data-landing-theme='dark'] [data-platform] {
+  --cp-glass-floating-tint: rgba(29, 35, 43, .85);
+  --glass-floating-rim: rgba(242, 241, 236, .14);
+  --glass-floating-shadow: 0 8px 28px rgba(0, 0, 0, .25);
   --color-ivory: #14181e;
   --color-paper: #1d232b;
   --color-sand: #29313b;
@@ -76,26 +82,26 @@ body:has([data-platform]) .background-beams { visibility: hidden; }
 
 /* In dark mode photographs still need a dark scrim and light text: those are
    photographic overlays, not the inverted foreground/background pair. */
-:root[data-theme='dark'] [data-platform] #how .absolute.inset-0.bg-ink { background-color: #14181e; }
-:root[data-theme='dark'] [data-platform] #how .absolute.inset-0.text-ivory { color: #f2f1ec; }
-:root[data-theme='dark'] [data-platform] #how .absolute.inset-0.text-ivory li { --color-ivory: #f2f1ec; }
-:root[data-theme='dark'] [data-platform] #top .mix-blend-difference,
-:root[data-theme='dark'] [data-platform] #utilities .mix-blend-difference { color: #f2f1ec; }
-:root[data-theme='dark'] [data-platform] #utilities .absolute.text-ivory { color: #f2f1ec; }
+:root[data-landing-theme='dark'] [data-platform] #how .absolute.inset-0.bg-ink { background-color: #14181e; }
+:root[data-landing-theme='dark'] [data-platform] #how .absolute.inset-0.text-ivory { color: #f2f1ec; }
+:root[data-landing-theme='dark'] [data-platform] #how .absolute.inset-0.text-ivory li { --color-ivory: #f2f1ec; }
+:root[data-landing-theme='dark'] [data-platform] #top .mix-blend-difference,
+:root[data-landing-theme='dark'] [data-platform] #utilities .mix-blend-difference { color: #f2f1ec; }
+:root[data-landing-theme='dark'] [data-platform] #utilities .absolute.text-ivory { color: #f2f1ec; }
 :root [data-platform] .landing-wordmark-accent { color: #385d75; }
-:root[data-theme='dark'] [data-platform] .landing-wordmark-accent,
+:root[data-landing-theme='dark'] [data-platform] .landing-wordmark-accent,
 :root [data-platform] [data-nav-dark] .landing-wordmark-accent { color: #9dcdf2; }
 
 /* The community panels and footer participate in the light theme too. Their
    original inverse palette is kept only in dark mode; otherwise a visitor
    switching while viewing these sections would see no change. */
-:root[data-theme='light'] [data-platform] [data-nav-dark] {
+:root[data-landing-theme='light'] [data-platform] [data-nav-dark] {
   --color-ink: #e2dacc;
   --color-ivory: #292725;
   --color-charcoal: #f7f3ec;
   --color-clay: #385d75;
 }
-:root[data-theme='light'] [data-platform] [data-nav-dark] .landing-wordmark-accent { color: #385d75; }
+:root[data-landing-theme='light'] [data-platform] [data-nav-dark] .landing-wordmark-accent { color: #385d75; }
 
 /* A tiny nonzero duration on every element turns the browser's default
    `transition-property: all` into thousands of color transitions on a theme
@@ -146,3 +152,11 @@ body:has([data-platform]) .background-beams { visibility: hidden; }
   :root [data-platform] .landing-menu-icon__line,
   :root [data-platform] .landing-menu-icon__line::before { transition: none; }
 }
+
+:root [data-platform] .landing-theme-toggle {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem;
+  border: 1px solid currentColor; border-radius: 50%; color: inherit;
+  background: transparent; cursor: pointer;
+}
+:root [data-platform] .landing-theme-toggle:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+:root [data-platform] .landing-theme-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

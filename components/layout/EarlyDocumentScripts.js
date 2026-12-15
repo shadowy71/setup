@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { useServerInsertedHTML } from 'next/navigation';
 import { THEME_PREHYDRATION_SCRIPT } from '@/lib/theme';
+import { LANDING_THEME_SCRIPT } from '@/lib/landing-theme';
 import { HOME_INSTALL_CAPTURE_SCRIPT } from '@/lib/install/home-install';
 
 // Insert parser-executed scripts into the initial document only. React must not
@@ -15,6 +16,7 @@ export function EarlyDocumentScripts() {
     return (
       <>
         <script id="campusplus-theme">{THEME_PREHYDRATION_SCRIPT}</script>
+        <script id="campusplus-landing-theme">{LANDING_THEME_SCRIPT}</script>
         <script id="campusplus-install-capture">{HOME_INSTALL_CAPTURE_SCRIPT}</script>
       </>
     );

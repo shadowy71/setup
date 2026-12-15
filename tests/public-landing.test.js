@@ -43,12 +43,25 @@ describe('landing theme integration', () => {
     expect(html).toContain('href="/login"');
     expect(html).toContain('href="/timetable"');
     const css = fs.readFileSync('app/styles/public-landing-atmosphere.css', 'utf8');
-    expect(css).toContain(":root[data-theme='light'] [data-platform]");
-    expect(css).toContain(":root[data-theme='dark'] [data-platform]");
+    expect(css).toContain(":root[data-landing-theme='light'] [data-platform]");
+    expect(css).toContain(":root[data-landing-theme='dark'] [data-platform]");
     expect(css).toContain('--color-app-accent: #92c3ea');
     expect(css).toContain('--font-display: var(--font-body)');
-    expect(css).toContain(":root[data-theme='light'] [data-platform] [data-nav-dark]");
+    expect(css).toContain(":root[data-landing-theme='light'] [data-platform] [data-nav-dark]");
     expect(css).toContain('--color-ink: #e2dacc');
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*transition-property: none !important/);
+  });
+});
+
+
+describe('hero screenshot reliability', () => {
+  it('renders the local priority image visibly before hydration', () => {
+    const html = renderToStaticMarkup(React.createElement(PlatformPage));
+    const image = html.match(/<img[^>]*src="\/landing\/shots\/home-dark-720\.webp"[^>]*>/)?.[0];
+    expect(image).toBeTruthy();
+    expect(image).not.toContain('opacity-0');
+    expect(image).toContain('loading="eager"');
+    expect(fs.existsSync('public/landing/shots/home-dark-720.webp')).toBe(true);
+    expect(fs.existsSync('public/landing/shots/home-dark-1080.webp')).toBe(true);
   });
 });
