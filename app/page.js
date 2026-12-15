@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getCurrentUser } from '@/lib/auth/session';
 import PlatformPage from '@/components/public-landing/PlatformPage';
 import '@/app/styles/public-landing.generated.css';
+import '@/app/styles/public-landing-atmosphere.css';
 import JsonLd from '@/components/seo/JsonLd';
 import { publicMetadata, SITE_URL } from '@/lib/seo';
 

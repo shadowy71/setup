@@ -7,39 +7,25 @@ export function ScrubText({
   turn = 5,
   start = 0.06
 }) {
+  // Animate words rather than hundreds of individually composited letters.
+  // Whitespace remains text, so wrapping and accessible names are unchanged.
   const tokens = children.split(/(\s+)/);
-  let index = 0;
-  const words = [];
+  let offset = 0;
+  const parts = [];
   for (const token of tokens) {
-    if (!token) continue;
-    if (isSpace(token[0])) {
-      words.push({ space: true, key: `s${index}` });
-      index += token.length;
-    } else {
-      const glyphs = [];
-      for (const ch of token) glyphs.push({ ch, i: index++ });
-      words.push({ glyphs, key: `w${index}` });
-    }
+    const current = offset;
+    offset += token.length;
+    if (!token || isSpace(token[0])) parts.push(token);
+    else parts.push(<span key={current} className="scrub-w"><span className="scrub-g" style={{ ["--ss"]: (start + current * stagger).toFixed(3) }}>{token}</span></span>);
   }
   return <span
     className={cn("scrub", className)}
     data-reveal=""
     data-in=""
-    role="text"
     style={{ ["--sr"]: `${turn}deg` }}
   >
-      {words.map(
-    (w) => "space" in w ? " " : <span key={w.key} className="scrub-w">
-            {w.glyphs.map(({ ch, i }) => <span
-      key={i}
-      className="scrub-g"
-      style={{ ["--ss"]: (start + i * stagger).toFixed(3) }}
-    >
-                {ch}
-              </span>)}
-          </span>
-  )}
-    </span>;
+    {parts}
+  </span>;
 }
 export function ScrubLine({
   text,

@@ -119,15 +119,14 @@ export function ShowcaseNav() {
       <header
     ref={navProgressRef}
     className={cn(
-      "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow,height] duration-500",
+      "fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-500",
       tone === "light" ? "border-b border-white/10 bg-ink/70 text-ivory" : "border-b border-ink/10 bg-ivory/75 text-ink",
       "backdrop-blur-md backdrop-saturate-150"
     )}
     style={{
-      // past the first screen the bar tightens and carries a hairline shadow,
-      // so the page feels like it is travelling under it
-      height: "calc(3.5rem - var(--pgHead, 0) * var(--k) * 0.35rem)",
-      boxShadow: "0 calc(var(--pgHead, 0) * 10px) calc(var(--pgHead, 0) * 30px) -24px rgba(52,38,22,.55)"
+      // A stable height avoids layout work throughout the scroll.
+      height: "3.5rem",
+      boxShadow: "0 5px 18px -20px rgba(52,38,22,.55)"
     }}
   >
         {

@@ -1,0 +1,4 @@
+/* The public showcase paints an opaque canvas over the global background.
+   Avoid animating a full-viewport SVG and stars that cannot be seen here;
+   the shared atmosphere remains unchanged on every other route. */
+body:has([data-platform]) .background-beams { visibility: hidden; }

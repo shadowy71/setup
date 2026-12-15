@@ -38,5 +38,5 @@ postcss([tailwind()]).process(input, { from: path.join(base, 'reference.css') })
     });
   });
   const header = '/* Generated from scripts/dev/landing/reference.css; run node scripts/dev/landing/build-css.cjs. */\n';
-  fs.writeFileSync(path.join(base, '../../../app/styles/public-landing.generated.css'), header + root.toString());
+  fs.writeFileSync(path.join(base, '../../../app/styles/public-landing.generated.css'), header + root.toString().trimEnd() + '\n');
 }).catch((error) => { console.error(error); process.exitCode = 1; });

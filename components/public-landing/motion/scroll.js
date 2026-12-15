@@ -26,7 +26,7 @@ function progressOf(e, vh) {
 }
 function write(e, p) {
   e.current = p;
-  e.el.style.setProperty("--p", p.toFixed(4));
+  e.el.style.setProperty("--p", p.toFixed(3));
   e.cb?.(p);
 }
 function frame(now) {
@@ -48,7 +48,7 @@ function frame(now) {
     }
     if (!e.visible) continue;
     const d = e.target - e.current;
-    if (d === 0) continue;
+    if (d === 0 || (e.current >= 0 && e.target.toFixed(3) === e.current.toFixed(3))) continue;
     if (e.current < 0 || !e.smooth || Math.abs(d) < EPS) {
       write(e, e.target);
     } else {
@@ -143,7 +143,6 @@ export function usePageProgress() {
       const max = doc.scrollHeight - window.innerHeight;
       const y = window.scrollY || doc.scrollTop || 0;
       nav.style.setProperty("--pg", (max > 0 ? clamp(y / max) : 0).toFixed(4));
-      nav.style.setProperty("--pgHead", clamp(y / Math.max(1, window.innerHeight * 0.6)).toFixed(4));
     };
     const scheduleUpdate = () => { if (!frame) frame = requestAnimationFrame(update); };
     update();
@@ -154,7 +153,6 @@ export function usePageProgress() {
       window.removeEventListener("resize", scheduleUpdate);
       if (frame) cancelAnimationFrame(frame);
       nav.style.removeProperty("--pg");
-      nav.style.removeProperty("--pgHead");
     };
   }, []);
   return ref;
