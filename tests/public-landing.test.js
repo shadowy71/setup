@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/public/brand/campus-mark.webp', () => ({ default: { src: '/test-campus-mark.webp' } }));
 import { renderToStaticMarkup } from 'react-dom/server';
 import React from 'react';
 import PlatformPage from '@/components/public-landing/PlatformPage';
@@ -14,6 +16,8 @@ describe('public landing', () => {
     expect(html).toContain('not an official service');
     expect(html).toContain('href="/login"');
     expect(html).toContain('href="/timetable"');
+    expect(html).toContain('brand-mark-img');
+    expect(html).toContain('campus-mark');
   });
   it('animates whole words without losing text or creating a node per character', () => {
     const html = renderToStaticMarkup(React.createElement(ScrubText, null, 'Your campus is here'));
