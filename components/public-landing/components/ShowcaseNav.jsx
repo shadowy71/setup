@@ -158,7 +158,7 @@ export function ShowcaseNav() {
   />
         <nav aria-label="Platform" className="mx-auto flex h-full max-w-[1680px] items-center px-4 sm:px-6 lg:px-10">
           <a href="#top" onClick={(e) => go(e, "top")} data-magnet="18" className="shrink-0" aria-label="Campus+ platform, back to top">
-            <Wordmark tone={tone === "light" ? "light" : "dark"} />
+            <Wordmark priority />
           </a>
 
           <ul ref={listRef} className="relative mx-auto hidden items-center gap-1 lg:flex">

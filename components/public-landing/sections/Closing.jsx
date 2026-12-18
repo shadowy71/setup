@@ -133,7 +133,7 @@ export function Closing() {
     style={{ opacity: "var(--f1)", transform: "translate3d(0, calc((1 - var(--f1)) * 40px), 0)" }}
   >
             <div className="lg:col-span-4">
-              <Wordmark tone="light" />
+              <Wordmark />
               <p id="independence" className="mt-6 max-w-sm text-[14px] leading-[1.6] text-ivory/60">
                 Campus+ is an independent, student-built platform. It is not an official service of Pimpri Chinchwad
                 College of Engineering (PCCOE), and the college does not endorse it.
