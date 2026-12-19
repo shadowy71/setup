@@ -1,0 +1,658 @@
+{
+  "metadata": {
+    "college": "Pimpri Chinchwad College of Engineering",
+    "collegeCode": "PCCOE",
+    "location": "Nigdi, Pune",
+    "examName": "Summative Assessment",
+    "examType": "SA",
+    "program": "B.Tech",
+    "year": "FY",
+    "academicYear": "2026-27",
+    "semester": 1,
+    "semesterType": "Odd",
+    "session": "Morning",
+    "regulations": [
+      2026,
+      2023
+    ],
+    "timezone": "Asia/Kolkata",
+    "publishedDate": "2026-12-02",
+    "examStartDate": "2026-12-29",
+    "examEndDate": "2027-01-06",
+    "referenceNumber": "PCCOE/Exam/Circular/17",
+    "totalBranches": 9
+  },
+  "examSlots": {
+    "S01": {
+      "date": "2026-12-29",
+      "day": "Tuesday",
+      "startTime": "10:00",
+      "endTime": "11:15",
+      "durationMinutes": 75,
+      "marks": 30
+    },
+    "S02": {
+      "date": "2026-12-29",
+      "day": "Tuesday",
+      "startTime": "10:00",
+      "endTime": "12:00",
+      "durationMinutes": 120,
+      "marks": 60
+    },
+    "S03": {
+      "date": "2026-12-31",
+      "day": "Thursday",
+      "startTime": "10:00",
+      "endTime": "12:00",
+      "durationMinutes": 120,
+      "marks": 60
+    },
+    "S04": {
+      "date": "2026-12-31",
+      "day": "Thursday",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "durationMinutes": 60,
+      "marks": 30
+    },
+    "S05": {
+      "date": "2027-01-02",
+      "day": "Saturday",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "durationMinutes": 60,
+      "marks": 30
+    },
+    "S06": {
+      "date": "2027-01-02",
+      "day": "Saturday",
+      "startTime": "10:00",
+      "endTime": "12:00",
+      "durationMinutes": 120,
+      "marks": 60
+    },
+    "S07": {
+      "date": "2027-01-04",
+      "day": "Monday",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "durationMinutes": 60,
+      "marks": 30
+    },
+    "S08": {
+      "date": "2027-01-04",
+      "day": "Monday",
+      "startTime": "10:00",
+      "endTime": "12:00",
+      "durationMinutes": 120,
+      "marks": 60
+    },
+    "S09": {
+      "date": "2027-01-06",
+      "day": "Wednesday",
+      "startTime": "10:00",
+      "endTime": "11:30",
+      "durationMinutes": 90,
+      "marks": 30
+    },
+    "S10": {
+      "date": "2027-01-06",
+      "day": "Wednesday",
+      "startTime": "10:00",
+      "endTime": "11:00",
+      "durationMinutes": 60,
+      "marks": 30
+    }
+  },
+  "courses": {
+    "BSH31BS01": {
+      "name": "Linear Algebra & Univariate Calculus",
+      "regulation": 2026,
+      "slot": "S01"
+    },
+    "BSH21BS01": {
+      "name": "Linear Algebra & Univariate Calculus",
+      "regulation": 2023,
+      "slot": "S01"
+    },
+    "BSH21A01": {
+      "name": "Linear Algebra & Univariate Calculus",
+      "regulation": 2023,
+      "slot": "S02"
+    },
+    "BSH31BS06": {
+      "name": "Engineering Chemistry",
+      "regulation": 2026,
+      "slot": "S03"
+    },
+    "BSH31BS08": {
+      "name": "Engineering Chemistry",
+      "regulation": 2026,
+      "slot": "S03"
+    },
+    "BSH31BS03": {
+      "name": "Engineering Physics",
+      "regulation": 2026,
+      "slot": "S03"
+    },
+    "BSH21BS03": {
+      "name": "Engineering Physics",
+      "regulation": 2023,
+      "slot": "S04"
+    },
+    "BSH21A02": {
+      "name": "Engineering Physics",
+      "regulation": 2023,
+      "slot": "S03"
+    },
+    "BSH21BS05": {
+      "name": "Engineering Chemistry",
+      "regulation": 2023,
+      "slot": "S04"
+    },
+    "BSH21A04": {
+      "name": "Engineering Chemistry",
+      "regulation": 2023,
+      "slot": "S03"
+    },
+    "BME31ES01": {
+      "name": "Fundamentals of Electromechanical Systems",
+      "regulation": 2026,
+      "slot": "S05"
+    },
+    "BME21ES01": {
+      "name": "Engineering Mechanics",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BME21B01": {
+      "name": "Engineering Mechanics",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BME31ES02": {
+      "name": "Basic Mechanical Engineering",
+      "regulation": 2026,
+      "slot": "S07"
+    },
+    "BME21ES02": {
+      "name": "Manufacturing Technology",
+      "regulation": 2023,
+      "slot": "S07"
+    },
+    "BME21B02": {
+      "name": "Manufacturing Science",
+      "regulation": 2023,
+      "slot": "S07"
+    },
+    "BME31PC01": {
+      "name": "Engineering Graphics",
+      "regulation": 2026,
+      "slot": "S09"
+    },
+    "BET31ES01": {
+      "name": "Fundamentals of Electrical Engineering",
+      "regulation": 2026,
+      "slot": "S06"
+    },
+    "BET21ES01": {
+      "name": "Basic Electrical & Electronics Engineering",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BET21B01": {
+      "name": "Basic Electrical & Electronics Engineering",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BET31ES02": {
+      "name": "Programming for Problem Solving",
+      "regulation": 2026,
+      "slot": "S07"
+    },
+    "BET21ES03": {
+      "name": "Programming for Problem Solving",
+      "regulation": 2023,
+      "slot": "S07"
+    },
+    "BET21B03": {
+      "name": "Programming for Problem Solving",
+      "regulation": 2023,
+      "slot": "S07"
+    },
+    "BCE31ES01": {
+      "name": "Computational Thinking and Problem Solving",
+      "regulation": 2026,
+      "slot": "S05"
+    },
+    "BCE21ES01": {
+      "name": "Computer Programming & Problem Solving",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BCE21B01": {
+      "name": "Computer Programming & Problem Solving",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BCE31ES02": {
+      "name": "Digital Electronics and Computer Organization",
+      "regulation": 2026,
+      "slot": "S08"
+    },
+    "BCE21ES02": {
+      "name": "Digital Electronics & Computer Organization",
+      "regulation": 2023,
+      "slot": "S08"
+    },
+    "BCE21B02": {
+      "name": "Digital Electronics & Computer Organization",
+      "regulation": 2023,
+      "slot": "S08"
+    },
+    "BIT31ES02": {
+      "name": "Discrete Mathematics",
+      "regulation": 2026,
+      "slot": "S06"
+    },
+    "BIT21ES02": {
+      "name": "Discrete Mathematics",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BIT21B02": {
+      "name": "Discrete Mathematics",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BIT31ES01": {
+      "name": "Digital Electronics and Logic Design",
+      "regulation": 2026,
+      "slot": "S07"
+    },
+    "BIT21ES01": {
+      "name": "Digital Electronics & Logic Design",
+      "regulation": 2023,
+      "slot": "S07"
+    },
+    "BIT21B01": {
+      "name": "Digital Electronics & Logic Design",
+      "regulation": 2023,
+      "slot": "S08"
+    },
+    "BCI31ES01": {
+      "name": "Engineering Mechanics",
+      "regulation": 2026,
+      "slot": "S06"
+    },
+    "BCI21ES01": {
+      "name": "Engineering Mechanics",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BCI21B01": {
+      "name": "Engineering Mechanics",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BCI31ES02": {
+      "name": "Elements of Civil Engineering",
+      "regulation": 2026,
+      "slot": "S08"
+    },
+    "BCI21ES02": {
+      "name": "Elements of Civil Engineering",
+      "regulation": 2023,
+      "slot": "S08"
+    },
+    "BCI21B02": {
+      "name": "Elements of Civil Engineering",
+      "regulation": 2023,
+      "slot": "S08"
+    },
+    "BCER31ES01": {
+      "name": "Computational Thinking and Problem Solving",
+      "regulation": 2026,
+      "slot": "S05"
+    },
+    "BCER21ES01": {
+      "name": "Computer Programming & Problem Solving",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BCER31ES02": {
+      "name": "Digital Electronics and Computer Organization",
+      "regulation": 2026,
+      "slot": "S08"
+    },
+    "BCER21ES02": {
+      "name": "Digital Electronics & Computer Organization",
+      "regulation": 2023,
+      "slot": "S08"
+    },
+    "BCS31ES01": {
+      "name": "Discrete Mathematics",
+      "regulation": 2026,
+      "slot": "S06"
+    },
+    "BCS21ES01": {
+      "name": "Discrete Mathematics",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BCS21B01": {
+      "name": "Discrete Mathematics",
+      "regulation": 2023,
+      "slot": "S06"
+    },
+    "BCS31ES02": {
+      "name": "Digital Electronics and Computer Organization",
+      "regulation": 2026,
+      "slot": "S07"
+    },
+    "BCS21ES02": {
+      "name": "Computer Organization & Operating Systems",
+      "regulation": 2023,
+      "slot": "S08"
+    },
+    "BCS21B02": {
+      "name": "Computer Organization & Operating Systems",
+      "regulation": 2023,
+      "slot": "S08"
+    },
+    "BEE31ES01": {
+      "name": "Fundamentals Electrical Engineering",
+      "regulation": 2026,
+      "slot": "S06"
+    },
+    "BEE31ES02": {
+      "name": "Programming for Problem Solving",
+      "regulation": 2026,
+      "slot": "S07"
+    },
+    "BCIR31ES01": {
+      "name": "Engineering Mechanics",
+      "regulation": 2026,
+      "slot": "S06"
+    },
+    "BCIR31ES02": {
+      "name": "Elements of Civil Engineering",
+      "regulation": 2026,
+      "slot": "S08"
+    },
+    "BSH21H01": {
+      "name": "AEC - English",
+      "regulation": 2023,
+      "slot": "S10",
+      "group": "AEC"
+    },
+    "BSH21H02": {
+      "name": "AEC - German",
+      "regulation": 2023,
+      "slot": "S10",
+      "group": "AEC"
+    },
+    "BSH21H03": {
+      "name": "AEC - Japanese",
+      "regulation": 2023,
+      "slot": "S10",
+      "group": "AEC"
+    },
+    "BSH21H04": {
+      "name": "AEC - Business story telling",
+      "regulation": 2023,
+      "slot": "S10",
+      "group": "AEC"
+    },
+    "BSH21AE01": {
+      "name": "AEC - English",
+      "regulation": 2023,
+      "slot": "S10",
+      "group": "AEC"
+    },
+    "BSH21AE02": {
+      "name": "AEC - German",
+      "regulation": 2023,
+      "slot": "S10",
+      "group": "AEC"
+    },
+    "BSH21AE03": {
+      "name": "AEC - Japanese",
+      "regulation": 2023,
+      "slot": "S10",
+      "group": "AEC"
+    },
+    "BSH21AE04": {
+      "name": "AEC - Business story telling",
+      "regulation": 2023,
+      "slot": "S10",
+      "group": "AEC"
+    }
+  },
+  "branches": {
+    "MECH": {
+      "name": "Mechanical Engineering",
+      "shortName": "Mechanical",
+      "sourcePage": 1,
+      "regulations": {
+        "2026": [
+          "BSH31BS01",
+          "BSH31BS06",
+          "BME31ES01",
+          "BME31ES02",
+          "BME31PC01"
+        ],
+        "2023": [
+          "BSH21BS01",
+          "BSH21A01",
+          "BSH21BS03",
+          "BSH21A02",
+          "BME21ES01",
+          "BME21B01",
+          "BME21ES02",
+          "BME21B02",
+          "BSH21H01",
+          "BSH21H02",
+          "BSH21H03",
+          "BSH21H04"
+        ]
+      }
+    },
+    "ENTC": {
+      "name": "Electronics & Telecommunication Engineering",
+      "shortName": "E&TC",
+      "sourcePage": 2,
+      "regulations": {
+        "2026": [
+          "BSH31BS01",
+          "BSH31BS08",
+          "BET31ES01",
+          "BET31ES02"
+        ],
+        "2023": [
+          "BSH21BS01",
+          "BSH21A01",
+          "BSH21BS03",
+          "BSH21A02",
+          "BET21ES01",
+          "BET21B01",
+          "BET21ES03",
+          "BET21B03",
+          "BSH21H01",
+          "BSH21H02",
+          "BSH21H03",
+          "BSH21H04"
+        ]
+      }
+    },
+    "COMP": {
+      "name": "Computer Engineering",
+      "shortName": "Computer",
+      "sourcePage": 3,
+      "regulations": {
+        "2026": [
+          "BSH31BS01",
+          "BSH31BS03",
+          "BCE31ES01",
+          "BCE31ES02"
+        ],
+        "2023": [
+          "BSH21BS01",
+          "BSH21A01",
+          "BSH21BS05",
+          "BSH21A04",
+          "BCE21ES01",
+          "BCE21B01",
+          "BCE21ES02",
+          "BCE21B02",
+          "BSH21AE01",
+          "BSH21AE02",
+          "BSH21AE03",
+          "BSH21AE04",
+          "BSH21H01",
+          "BSH21H02",
+          "BSH21H03",
+          "BSH21H04"
+        ]
+      }
+    },
+    "IT": {
+      "name": "Information Technology",
+      "shortName": "IT",
+      "sourcePage": 4,
+      "regulations": {
+        "2026": [
+          "BSH31BS01",
+          "BSH31BS03",
+          "BIT31ES02",
+          "BIT31ES01"
+        ],
+        "2023": [
+          "BSH21BS01",
+          "BSH21A01",
+          "BSH21BS05",
+          "BSH21A04",
+          "BIT21ES02",
+          "BIT21B02",
+          "BIT21ES01",
+          "BIT21B01",
+          "BSH21H01",
+          "BSH21H02",
+          "BSH21H03",
+          "BSH21H04"
+        ]
+      }
+    },
+    "CIVIL": {
+      "name": "Civil Engineering",
+      "shortName": "Civil",
+      "sourcePage": 5,
+      "regulations": {
+        "2026": [
+          "BSH31BS01",
+          "BSH31BS06",
+          "BCI31ES01",
+          "BCI31ES02"
+        ],
+        "2023": [
+          "BSH21BS01",
+          "BSH21A01",
+          "BSH21BS05",
+          "BSH21A02",
+          "BCI21ES01",
+          "BCI21B01",
+          "BCI21ES02",
+          "BCI21B02",
+          "BSH21H01",
+          "BSH21H02",
+          "BSH21H03",
+          "BSH21H04"
+        ]
+      }
+    },
+    "COMP_REG": {
+      "name": "Computer Engineering - Regional",
+      "shortName": "Computer Regional",
+      "sourcePage": 6,
+      "regulations": {
+        "2026": [
+          "BSH31BS01",
+          "BSH31BS03",
+          "BCER31ES01",
+          "BCER31ES02"
+        ],
+        "2023": [
+          "BSH21BS01",
+          "BSH21A01",
+          "BSH21BS05",
+          "BSH21A04",
+          "BCER21ES01",
+          "BCE21B01",
+          "BCER21ES02",
+          "BCE21B02",
+          "BSH21AE01",
+          "BSH21AE02",
+          "BSH21AE03",
+          "BSH21AE04",
+          "BSH21H01",
+          "BSH21H02",
+          "BSH21H03",
+          "BSH21H04"
+        ]
+      }
+    },
+    "AIML": {
+      "name": "Computer Science & Engineering (AI&ML)",
+      "shortName": "AI & ML",
+      "sourcePage": 7,
+      "regulations": {
+        "2026": [
+          "BSH31BS01",
+          "BSH31BS03",
+          "BCS31ES01",
+          "BCS31ES02"
+        ],
+        "2023": [
+          "BSH21BS01",
+          "BSH21A01",
+          "BSH21BS03",
+          "BSH21A02",
+          "BCS21ES01",
+          "BCS21B01",
+          "BCS21ES02",
+          "BCS21B02",
+          "BSH21H01",
+          "BSH21H02",
+          "BSH21H03",
+          "BSH21H04"
+        ]
+      }
+    },
+    "VLSI": {
+      "name": "Electronics Engineering (VLSI Design and Technology)",
+      "shortName": "VLSI",
+      "sourcePage": 8,
+      "regulations": {
+        "2026": [
+          "BSH31BS01",
+          "BSH31BS08",
+          "BEE31ES01",
+          "BEE31ES02"
+        ]
+      }
+    },
+    "CIVIL_REG": {
+      "name": "Civil Engineering - Regional",
+      "shortName": "Civil Regional",
+      "sourcePage": 8,
+      "regulations": {
+        "2026": [
+          "BSH31BS01",
+          "BSH31BS06",
+          "BCIR31ES01",
+          "BCIR31ES02"
+        ]
+      }
+    }
+  }
+}
