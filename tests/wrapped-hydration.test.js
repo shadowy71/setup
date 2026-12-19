@@ -31,7 +31,7 @@ describe('Wrapped hydration', () => {
     });
     expect(errors).toEqual([]);
     expect([...node.querySelectorAll('.w-controls button')].map((button) => button.getAttribute('aria-label'))).toEqual([
-      'Previous chapter', 'Next chapter', 'Share or download this story card',
+      'Previous chapter', 'Next chapter', 'Share the Wrapped link',
     ]);
     expect(node.querySelector('.w-opening h1').textContent).toBe('EVERYTHINGSTARTSSOMEWHERE.');
   });

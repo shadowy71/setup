@@ -3,12 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { chapters } from '@/lib/wrapped/data';
 import { scenes } from './Scenes';
-import { downloadCard, makeShareCard } from './share';
+import { shareWrappedLink, WRAPPED_SHARE_URL } from './share';
 
 export default function WrappedExperience() {
   const [index, setIndex] = useState(0); const [run, setRun] = useState(0);
   const [playing, setPlaying] = useState(true); const [soundReady, setSoundReady] = useState(false);
-  const [reduced, setReduced] = useState(false); const [sharing, setSharing] = useState(false); const [message, setMessage] = useState('');
+  const [reduced, setReduced] = useState(false); const [sharing, setSharing] = useState(false); const [message, setMessage] = useState(''); const [manualLink, setManualLink] = useState(false);
   const progress = useRef(null); const stage = useRef(null); const audio = useRef(null); const touch = useRef(null);
   const clock = useRef({ elapsed: 0, last: null }); const indexRef = useRef(0);
   const go = useCallback((next) => {
@@ -84,27 +84,25 @@ export default function WrappedExperience() {
     return () => { try { oscillator.stop(); } catch {} oscillator.disconnect(); gain.disconnect(); };
   }, [index, run, soundReady, playing]);
   const share = async () => {
-    setSharing(true); setMessage('');
+    setSharing(true); setMessage(''); setManualLink(false);
     try {
-      const blob = await makeShareCard(chapters[index].id); const file = new File([blob], 'campus-plus-wrapped.png', { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
-        try { await navigator.share({ files: [file], title: 'Campus+ Wrapped — The First Chapter' }); setMessage('Share completed.'); }
-        catch (error) { if (error.name !== 'AbortError') { downloadCard(blob); setMessage('Sharing unavailable. Your card was downloaded.'); } }
-      } else { downloadCard(blob); setMessage('Your story card was downloaded.'); }
-    } catch { setMessage('Could not create the story card. Please try again.'); }
-    finally { setSharing(false); }
+      const result = await shareWrappedLink(navigator);
+      if (result === 'copied') setMessage('Link copied. Paste it into a message to share.');
+      if (result === 'manual') { setManualLink(true); setMessage('Copy the link below to share.'); }
+    } finally { setSharing(false); }
   };
   const Scene = scenes[index];
-  return <main className="wrapped-page" data-playing={playing} data-reduced={reduced}>
+  return <main className="wrapped-page" data-playing={playing} data-reduced={reduced} data-chapter={index}>
     <div className="w-desktop-copy" aria-hidden="true"><span>AN INDEPENDENT STUDENT INITIATIVE</span><strong>THE FIRST<br /><i>CHAPTER.</i></strong><p>OCT — DEC 2026<br />CAMPUS+ WRAPPED</p></div>
     <div className="w-stage" ref={stage} onTouchStart={(e) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY }; }} onTouchEnd={(e) => { if (!touch.current) return; const dx = e.changedTouches[0].clientX - touch.current.x; const dy = e.changedTouches[0].clientY - touch.current.y; touch.current = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) { if (dx < 0) next(); else prev(); } }}>
-      <div className="w-atmosphere" aria-hidden="true" />
+      <div className="w-atmosphere" aria-hidden="true"><i /><i /></div>
       <div className="w-progress" aria-label="Choose a chapter">{chapters.map((chapter, i) => <button type="button" key={chapter.id} aria-label={`Chapter ${i + 1}: ${chapter.title}`} aria-current={i === index ? 'step' : undefined} onClick={() => go(i)}><span className="w-progress-track"><span ref={i === index ? progress : null} className="w-progress-fill" style={{ transform: i < index ? 'scaleX(1)' : 'scaleX(0)' }} /></span></button>)}</div>
       <header className="w-top"><Link href="/" aria-label="Exit Wrapped and return to Campus+">← <span>EXIT</span></Link><span>CAMPUS+ / WRAPPED</span><span>{String(index + 1).padStart(2, '0')} / 09</span></header>
       <div className="w-scene" key={`${index}-${run}`}><Scene onReplay={() => { go(0); setPlaying(true); }} onShare={share} sharing={sharing} /></div>
       <div className="w-tap-zones"><button type="button" aria-label="Previous chapter" onClick={prev} /><button type="button" aria-label="Next chapter" onClick={next} /></div>
-      <div className="w-controls"><button onClick={prev} aria-label="Previous chapter" type="button">←</button><button onClick={next} aria-label="Next chapter" type="button">→</button><span className="w-control-spacer" /><button className="w-share-control" onClick={share} disabled={sharing} type="button" aria-label="Share or download this story card">SHARE ↗</button></div>
-      <span className="w-feedback" role="status">{message}</span>
+      <div className="w-controls"><button onClick={prev} aria-label="Previous chapter" type="button">←</button><button onClick={next} aria-label="Next chapter" type="button">→</button><span className="w-control-spacer" /><button className="w-share-control" onClick={share} disabled={sharing} type="button" aria-label="Share the Wrapped link">SHARE ↗</button></div>
+      <div className="w-feedback" role="status">{message}</div>
+      {manualLink && <div className="w-manual-link"><label htmlFor="wrapped-share-url">Wrapped link</label><input id="wrapped-share-url" value={WRAPPED_SHARE_URL} readOnly onFocus={(event) => event.currentTarget.select()} /><button type="button" onClick={() => setManualLink(false)} aria-label="Close share link">×</button></div>}
     </div>
     <div className="w-desktop-aside" aria-hidden="true"><span>VOLUME 01</span><div className="w-aside-line" /><p>A campus has a thousand stories.<br />We built a place for them to meet.</p><small>USE ← → TO NAVIGATE<br />SPACE TO PAUSE</small></div>
   </main>;
