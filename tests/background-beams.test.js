@@ -101,4 +101,36 @@ describe('ambient motion', () => {
     expect(css).toContain('translate3d');
     expect(css.split('@media (prefers-reduced-motion: reduce)')[0]).not.toMatch(/\.background-beams__trail\s*\{[^}]*animation:/);
   });
+
+  it('runs the comet lines as composited streaks, not a frozen dash or a repainting dashoffset loop', () => {
+    const beams = read('components/atmosphere/BackgroundBeams.js');
+    const css = read('app/styles/background-beams.css');
+
+    // Runners reuse the original comet timings/gradients and enter from the
+    // north-west edges the beams travel away from.
+    expect(beams).toContain('background-beams__runner--${grad}');
+    expect(beams).toContain("'--runner-dur': dur");
+    expect(beams).toContain("'--runner-delay': delay");
+    expect(beams).toContain("'--runner-left': left");
+    expect(beams).toContain("'--runner-top': top");
+
+    // Travel is transform/opacity only (compositor-friendly); the frozen SVG
+    // dashoffset stays a static custom property and is never animated.
+    expect(css).toContain('animation: background-beams-runner var(--runner-dur, 14s) linear infinite');
+    expect(css).toContain('@keyframes background-beams-runner');
+    expect(css).toContain('translate3d(-38vmin, -38vmin, 0)');
+    expect(css).toContain('translate3d(138vmin, 138vmin, 0)');
+    expect(css).toContain('stroke-dashoffset: var(--beam-static, 0.6);');
+    expect(css.split('@media (prefers-reduced-motion: reduce)')[0])
+      .not.toMatch(/\.background-beams__trail\s*\{[^}]*animation:\s*background-beams-runner/);
+
+    // The parked freeze-frame trails show only as the reduced-motion
+    // fallback; everywhere else the runners carry the effect. The
+    // timetable parks runner motion like the other backdrop layers.
+    expect(css).toContain('.background-beams__trails,');
+    const reduced = css.split('@media (prefers-reduced-motion: reduce)')[1].split('/* Adapted from')[0];
+    expect(reduced).toContain('.background-beams__trails');
+    expect(reduced).toContain('.background-beams__runners');
+    expect(css).toContain('body:has(.tt-shell) .background-beams__runners');
+  });
 });
