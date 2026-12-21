@@ -8,13 +8,24 @@ const BEAM_PATHS = Array.from({ length: 48 }, (_, index) => {
 });
 
 /**
- * Each trail keeps the exact glow it had mid-flight when the atmosphere was
- * animated — the dash freeze-frame position is derived from the delay it used
- * to run at (a negative delay means the "flight" was already in progress at
- * mount), and the opacity jitter keeps the travel-look of overlapping beams.
- * No element in this layer is ever animated, so the browser composes one
- * static backdrop instead of re-rasterising a slice-scaled, masked SVG at
- * 60 fps. See docs/SCROLL-ZOOM-INVESTIGATION.md for the measurements.
+ * The comet trails below keep the exact timings and gradients they ran at
+ * when the atmosphere was first animated with a `stroke-dashoffset` loop
+ * (a negative delay means the "flight" was already in progress at mount).
+ *
+ * That loop was retired in Nov 2026 because dash-offset is not compositable:
+ * every frame re-rasterised the whole slice-scaled, masked SVG (and forced
+ * the glass `backdrop-filter` surfaces above it to re-sample), which is the
+ * repaint cost recorded in docs/SCROLL-ZOOM-INVESTIGATION.md. The trails
+ * were left as a static freeze-frame, which read as a paused/stuck
+ * background on Home and every other tab.
+ *
+ * The running-lines effect is restored without that paint cost: each trail
+ * is now a small HTML streak (`__runner`) travelling along the beams'
+ * diagonal with `transform`/`opacity` only, so the compositor moves a
+ * pre-rasterised texture instead of repainting the SVG at 60 fps. The
+ * frozen SVG trails remain in the DOM solely as the
+ * `prefers-reduced-motion: reduce` fallback (CSS hides them whenever
+ * motion is allowed) — see `app/styles/background-beams.css`.
  */
 const parseSeconds = (value) => Math.abs(Number.parseFloat(value)) || 0;
 
@@ -42,6 +53,27 @@ const ACTIVE_TRAILS = [
   { index: 42, grad: 'b', dur: '14.5s', delay: '-8s' },
   { index: 45, grad: 'c', dur: '17.5s', delay: '-12s' },
 ];
+
+/**
+ * Runner entry points on the north-west edges (the beams travel
+ * north-west → south-east at ~45°, matching the mesh paths). Trail indices
+ * step by 3, so alternating top/left entries with this deterministic spread
+ * walks the entries back down the edges from the corner — parallel streaks
+ * spaced across the viewport instead of clumped at one corner. The streak
+ * animation itself (travel distance, fades) lives in CSS keyframes.
+ */
+const RUNNERS = ACTIVE_TRAILS.map(({ index, grad, dur, delay }) => {
+  const fromTop = Math.round(index / 3) % 2 === 1;
+  const along = (((index * 29) % 97) / 100) * 52;
+  return {
+    index,
+    grad,
+    dur,
+    delay,
+    left: fromTop ? `${along.toFixed(1)}%` : '0%',
+    top: fromTop ? '0%' : `${along.toFixed(1)}%`,
+  };
+});
 
 /**
  * Global ambient background beams layer.
@@ -142,6 +174,26 @@ export function BackgroundBeams({ className = '' }) {
           </g>
         </g>
       </svg>
+
+      <div className="background-beams__runners pointer-events-none absolute inset-0 overflow-hidden">
+        {RUNNERS.map(({ index, grad, dur, delay, left, top }) => (
+          <span
+            key={`runner-${index}`}
+            className={`background-beams__runner background-beams__runner--${grad}`}
+            style={{
+              '--runner-left': left,
+              '--runner-top': top,
+              '--runner-dur': dur,
+              '--runner-delay': delay,
+            }}
+          >
+            <span
+              className="background-beams__streak"
+              style={{ '--runner-opacity': jitter(index) }}
+            />
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

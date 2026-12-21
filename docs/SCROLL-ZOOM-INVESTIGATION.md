@@ -148,3 +148,24 @@ decision remains correct — the "kept, measured free" glimmer assessment above
 was made against scroll painting, not against Chrome's layer eviction at
 full-screen/zoom raster sizes. The room drift and beam glimmer are gone; glass,
 grain, tokens and the rest of the material system are unchanged.
+
+## Amendment — 2026-12-21 (running lines restored as composited streaks)
+
+The follow-up report (\"the background of the home screen and other tabs is
+stuck / paused\") was the freeze-frame itself: with the dash loop and then
+the glimmer removed, no beam element animated at all — the bright comet
+dashes sat parked at their `--beam-static` offsets indefinitely, and the
+only remaining motion was the 24s SVG drift and the stars. The running-lines
+effect is restored without reintroducing either retired animation: each
+comet is now a small HTML streak (`.background-beams__runner`) anchored on a
+north-west edge and travelling south-east along the beams' ~45° diagonal
+with `transform`/`opacity` only (`background-beams-runner` keyframes), so the
+compositor translates a pre-rasterised texture instead of re-rasterising the
+slice-scaled, masked SVG every frame. The original per-comet durations,
+negative delays, gradients and opacity tiers are reused unchanged, which
+keeps the staggered mid-flight-at-load composition. The frozen SVG trails
+are hidden whenever motion is allowed and remain only as the
+`prefers-reduced-motion: reduce` fallback; runners are likewise parked on
+the timetable (`body:has(.tt-shell)`) like the other backdrop layers. No
+`stroke-dashoffset` animation, SVG opacity animation, glass surface or token
+is changed.
