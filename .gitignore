@@ -64,3 +64,7 @@ yarn-error.log*
 # stays tracked for the historical reports that link to it.
 perf-results/
 .hallmark/
+
+# Browser verification screenshots (`node scripts/dev/verify-comets.mjs`) and
+# local preview captures — generated locally, never committed.
+verification/

@@ -49,74 +49,59 @@
 }
 
 /* The frozen SVG trails above are only the reduced-motion fallback: when
-   motion is allowed they are hidden and the composited runners below carry
-   the running-lines effect, so no bright dash sits parked on a beam. */
+   motion is allowed they are hidden and the comet field below carries the
+   running-lines effect, so no bright dash sits parked on a beam. */
 .background-beams__trails,
-.background-beams__runners {
+.background-beams__comets {
   display: none;
 }
 
-/* Running comet streaks. Each runner is a 0×0 anchor on a north-west edge;
-   its streak is a short bar rotated to the beams' ~45° diagonal, and the
-   anchor travels south-east with transform/opacity only — the two
-   properties the compositor can move without repainting. Deliberately NOT
-   a stroke-dashoffset loop: that re-rasterises the slice-scaled, masked
-   SVG (and re-samples every glass backdrop-filter above it) every frame.
-   Durations/delays/gradients are the original comet timings, passed in as
-   custom properties from BackgroundBeams.js. vmin travel keeps the speed
-   and crossing fraction consistent in portrait and landscape. */
-.background-beams__runner {
-  position: absolute;
-  left: var(--runner-left, 0%);
-  top: var(--runner-top, 0%);
-  width: 0;
-  height: 0;
-  --runner-len: 26vmin;
-  --runner-c1: var(--beam-glow-1);
-  --runner-c2: var(--beam-glow-2);
+/* Comets riding the guidelines. Every element sits in the SVG user space
+   (viewBox 0 0 696 316, slice) that also draws the white mesh, so the same
+   viewBox transform maps curve and comet onto the screen — they cannot
+   drift apart on resize. `CometField` positions each head on its beam's
+   arc-length table, places the tail particles behind it on the same table
+   (the trail bends with the curve), and rotates the head to the local
+   tangent; this file only paints them. Transforms/opacity are written
+   directly by one elapsed-time rAF loop — no keyframes, no React re-renders,
+   and no per-frame repaint of the masked mesh (the field is a sibling of
+   the masked group). */
+.background-beams__comets {
+  pointer-events: none;
 }
-.background-beams__runner--b {
-  --runner-c1: var(--beam-glow-2);
-  --runner-c2: var(--beam-glow-1);
+.background-beams__comet {
+  /* --comet-c1 / --comet-c2 come from the trail's gradient grade. */
+  --comet-c1: var(--beam-glow-1);
+  --comet-c2: var(--beam-glow-2);
 }
-.background-beams__runner--c {
-  --runner-c1: var(--beam-glow-3);
-  --runner-c2: var(--beam-glow-2);
+.background-beams__comet-core {
+  fill: color-mix(in oklab, var(--comet-c2) 55%, #fff);
+  opacity: 0.95;
 }
-.background-beams__streak {
-  position: absolute;
-  left: calc(var(--runner-len) * -0.5);
-  top: -6px;
-  width: var(--runner-len);
-  height: 12px;
-  border-radius: 999px;
-  opacity: var(--runner-opacity, 0.8);
-  transform: rotate(45deg);
-  background: linear-gradient(90deg, transparent 0%, var(--runner-c1) 42%, var(--runner-c2) 76%, color-mix(in oklab, var(--runner-c2) 55%, #fff) 94%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent, black 38%, black 62%, transparent);
-  mask-image: linear-gradient(180deg, transparent, black 38%, black 62%, transparent);
+.background-beams__comet-glow--mid {
+  fill: var(--comet-c2);
+  opacity: 0.45;
+}
+.background-beams__comet-glow--outer {
+  fill: var(--comet-c1);
+  opacity: 0.22;
+}
+.background-beams__comet-dot--front {
+  fill: var(--comet-c2);
+}
+.background-beams__comet-dot--back {
+  fill: var(--comet-c1);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .background-beams__runners {
-    display: block;
+  .background-beams__comets {
+    display: inline;
   }
-
-  .background-beams__runner {
-    animation: background-beams-runner var(--runner-dur, 14s) linear infinite;
-    animation-delay: var(--runner-delay, 0s);
-    will-change: transform, opacity;
-  }
-}
-@keyframes background-beams-runner {
-  0% { transform: translate3d(-38vmin, -38vmin, 0); opacity: 0; }
-  10%, 90% { opacity: 1; }
-  100% { transform: translate3d(138vmin, 138vmin, 0); opacity: 0; }
 }
 
 /* The timetable parks all decorative backdrop motion (stars below, beam
-   drift in timetable.css); park the runners there too. */
-body:has(.tt-shell) .background-beams__runners {
+   drift in timetable.css); park the comets there too. */
+body:has(.tt-shell) .background-beams__comets {
   display: none;
 }
 
@@ -129,7 +114,7 @@ body:has(.tt-shell) .background-beams__runners {
     display: block;
   }
 
-  .background-beams__runners {
+  .background-beams__comets {
     display: none;
   }
 

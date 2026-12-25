@@ -169,3 +169,49 @@ are hidden whenever motion is allowed and remain only as the
 the timetable (`body:has(.tt-shell)`) like the other backdrop layers. No
 `stroke-dashoffset` animation, SVG opacity animation, glass surface or token
 is changed.
+
+## Amendment — 2026-12-24 (comets bound to the guideline geometry)
+
+The straight-line streaks described above never rode the beams: each runner
+travelled a fixed 45° viewport diagonal (`translate3d(-38vmin, -38vmin)` →
+`translate3d(138vmin, 138vmin)`) anchored at an arbitrary `left/top`
+percentage, while the guidelines are cubic Béziers in the SVG's slice-scaled
+`viewBox="0 0 696 316"` — and the 24s `background-beams-drift` moved the
+guidelines without moving the streaks. Comets therefore cut across the white
+curves instead of following them.
+
+The comet now travels *its* guideline by arc length, from one source of
+truth:
+
+- `lib/atmosphere/beam-geometry.js` emits the legacy path `d` strings
+  byte-for-byte (the visible mesh is unchanged) and builds a cached
+  arc-length lookup table per beam; `pointAtLength()` returns the position
+  and the local tangent. Pure math, no DOM — unit-tested in
+  `tests/beam-comet-geometry.test.js`.
+- `components/atmosphere/CometField.js` renders each comet inside the same
+  viewBox as the mesh: the head ellipse sits on the curve and rotates to the
+  local tangent, and 12 tail particles are sampled behind it on the *same*
+  lookup table, so the trail bends with the curve and fades toward its end.
+  One elapsed-time `requestAnimationFrame` loop (capped dt, so refresh rate
+  and stalls never shift speed) drives every comet, writing only
+  `transform`/`opacity` — no React state, no per-frame layout reads, no
+  repaint of the masked mesh (the field is an unmasked sibling group).
+- Living in the SVG user space makes comet/curve alignment structural:
+  viewBox scaling, aspect ratio, device pixel ratio and window resizing map
+  both identically. Every beam starts above and ends below the viewBox, so
+  the recycle seam (progress 1 → 0) happens off-screen, and the 0/1 opacity
+  envelope at both ends hides the entry/exit. The loop is parked by
+  IntersectionObserver, route-change display/visibility checks (timetable,
+  landing, wrapped), `visibilitychange` and the `prefers-reduced-motion`
+  MediaQueryList, all released on unmount.
+
+Perf character is unchanged from the December amendments: no
+`stroke-dashoffset`, no animated SVG opacity, no glass re-sampling — only
+the small comet group repaints. The frozen SVG trails remain the
+reduced-motion fallback and the timetable still parks the motion
+(`body:has(.tt-shell) .background-beams__comets`). Verification: `npm run verify`
+(including `tests/beam-comet-geometry.test.js` and
+`tests/comet-field-runtime.test.js`) and `node scripts/dev/verify-comets.mjs`
+(browser ground truth via `getPointAtLength`: ≤0.02 user units head
+deviation, <0.5° tangent error, verified motion and no teleportation across
+hydration/resize/scroll/timetable-parking).

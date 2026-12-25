@@ -9,6 +9,7 @@ describe('background beams ambience & quick navigation upgrades', () => {
   it('mounts BackgroundBeams globally in RootLayout without overriding the base dark/light palettes', () => {
     const layout = read('app/layout.js');
     const beams = read('components/atmosphere/BackgroundBeams.js');
+    const geometry = read('lib/atmosphere/beam-geometry.js');
     const beamsCss = read('app/styles/background-beams.css');
     const globals = read('app/globals.css');
 
@@ -17,7 +18,10 @@ describe('background beams ambience & quick navigation upgrades', () => {
 
     expect(beams).toContain('fixed inset-0 pointer-events-none z-0');
     expect(beams).toContain('aria-hidden="true"');
-    expect(beams).toContain('Array.from({ length: 48 }');
+    // The 48 guidelines now come from the shared geometry module that also
+    // feeds the comet trajectories, so both render the same curve data.
+    expect(geometry).toContain('Array.from({ length: BEAM_COUNT }');
+    expect(beams).toContain("from '@/lib/atmosphere/beam-geometry'");
     expect(beams).not.toContain('bg-neutral-950');
 
     expect(globals).toContain("@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));");
@@ -102,35 +106,52 @@ describe('ambient motion', () => {
     expect(css.split('@media (prefers-reduced-motion: reduce)')[0]).not.toMatch(/\.background-beams__trail\s*\{[^}]*animation:/);
   });
 
-  it('runs the comet lines as composited streaks, not a frozen dash or a repainting dashoffset loop', () => {
+  it('runs the comets along the beam paths, not as straight-line streaks or a repainting dashoffset loop', () => {
     const beams = read('components/atmosphere/BackgroundBeams.js');
+    const field = read('components/atmosphere/CometField.js');
+    const geometry = read('lib/atmosphere/beam-geometry.js');
     const css = read('app/styles/background-beams.css');
 
-    // Runners reuse the original comet timings/gradients and enter from the
-    // north-west edges the beams travel away from.
-    expect(beams).toContain('background-beams__runner--${grad}');
-    expect(beams).toContain("'--runner-dur': dur");
-    expect(beams).toContain("'--runner-delay': delay");
-    expect(beams).toContain("'--runner-left': left");
-    expect(beams).toContain("'--runner-top': top");
+    // Both the visible mesh and the comet field consume the same geometry
+    // module; comets are bound to a beam index, not to viewport diagonals.
+    expect(beams).toContain('<CometField comets={ACTIVE_TRAILS} />');
+    expect(field).toContain("from '@/lib/atmosphere/beam-geometry'");
+    expect(field).toContain('getBeamLut(comet.index)');
+    expect(field).toContain('pointAtLength');
+    expect(field).toContain('data-beam={comet.index}');
+    expect(geometry).toContain('export function pointAtLength');
+    expect(geometry).toContain('export const BEAM_PATHS');
 
-    // Travel is transform/opacity only (compositor-friendly); the frozen SVG
-    // dashoffset stays a static custom property and is never animated.
-    expect(css).toContain('animation: background-beams-runner var(--runner-dur, 14s) linear infinite');
-    expect(css).toContain('@keyframes background-beams-runner');
-    expect(css).toContain('translate3d(-38vmin, -38vmin, 0)');
-    expect(css).toContain('translate3d(138vmin, 138vmin, 0)');
+    // Movement is elapsed-time driven (rAF timestamps with a capped dt),
+    // writes only transform/opacity, and tears every observer/listener down.
+    expect(field).toContain('requestAnimationFrame');
+    expect(field).toContain('cancelAnimationFrame');
+    expect(field).toContain('/ 1000, 0.05');
+    expect(field).toContain('prefers-reduced-motion');
+    expect(field).toContain('IntersectionObserver');
+    expect(field).toContain('visibilitychange');
+    expect(field).toContain('observer.disconnect()');
+    expect(field).toContain('removeEventListener');
+
+    // The straight-line runner keyframes are gone; the frozen SVG dashoffset
+    // stays a static custom property and is never animated.
+    expect(css).not.toContain('background-beams-runner');
+    expect(css).not.toContain('.background-beams__runner');
+    expect(css).not.toContain('--runner-len');
     expect(css).toContain('stroke-dashoffset: var(--beam-static, 0.6);');
     expect(css.split('@media (prefers-reduced-motion: reduce)')[0])
-      .not.toMatch(/\.background-beams__trail\s*\{[^}]*animation:\s*background-beams-runner/);
+      .not.toMatch(/\.background-beams__trail\s*\{[^}]*animation:\s*background-beams/);
 
     // The parked freeze-frame trails show only as the reduced-motion
-    // fallback; everywhere else the runners carry the effect. The
-    // timetable parks runner motion like the other backdrop layers.
+    // fallback; everywhere else the comet field carries the effect. The
+    // timetable parks comet motion like the other backdrop layers, and the
+    // field never intercepts pointer events.
     expect(css).toContain('.background-beams__trails,');
+    expect(css).toContain('.background-beams__comets {\n  display: none;');
+    expect(css).toContain('.background-beams__comets {\n  pointer-events: none;');
     const reduced = css.split('@media (prefers-reduced-motion: reduce)')[1].split('/* Adapted from')[0];
     expect(reduced).toContain('.background-beams__trails');
-    expect(reduced).toContain('.background-beams__runners');
-    expect(css).toContain('body:has(.tt-shell) .background-beams__runners');
+    expect(reduced).toContain('.background-beams__comets');
+    expect(css).toContain('body:has(.tt-shell) .background-beams__comets');
   });
 });
