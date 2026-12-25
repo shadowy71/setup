@@ -1,11 +1,7 @@
 import { cn } from '@/lib/utils';
 import { ParallaxStars } from '@/components/atmosphere/ParallaxStars';
-
-const BEAM_PATHS = Array.from({ length: 48 }, (_, index) => {
-  const x0 = -380 + index * 12;
-  const y0 = -189 - index * 6;
-  return `M${x0} ${y0}C${x0} ${y0} ${x0 + 68} ${y0 + 405} ${x0 + 532} ${y0 + 532}C${x0 + 996} ${y0 + 659} ${x0 + 1064} ${y0 + 1064} ${x0 + 1064} ${y0 + 1064}`;
-});
+import { CometField } from '@/components/atmosphere/CometField';
+import { BEAM_PATHS, beamJitter, parseSeconds } from '@/lib/atmosphere/beam-geometry';
 
 /**
  * The comet trails below keep the exact timings and gradients they ran at
@@ -19,24 +15,29 @@ const BEAM_PATHS = Array.from({ length: 48 }, (_, index) => {
  * were left as a static freeze-frame, which read as a paused/stuck
  * background on Home and every other tab.
  *
- * The running-lines effect is restored without that paint cost: each trail
- * is now a small HTML streak (`__runner`) travelling along the beams'
- * diagonal with `transform`/`opacity` only, so the compositor moves a
- * pre-rasterised texture instead of repainting the SVG at 60 fps. The
- * frozen SVG trails remain in the DOM solely as the
- * `prefers-reduced-motion: reduce` fallback (CSS hides them whenever
- * motion is allowed) — see `app/styles/background-beams.css`.
+ * The running-lines effect is restored — and finally bound to the beam
+ * geometry — by `CometField`: each comet travels *its* guideline by arc
+ * length on the shared path data (`BEAM_PATHS`, from
+ * `lib/atmosphere/beam-geometry.js`), head centred on the curve, tail
+ * particles sampled behind it along the same curve, head rotated to the
+ * local tangent. Motion is a single elapsed-time rAF loop writing only
+ * `transform`/`opacity` in the SVG's user space, so no per-frame repaint of
+ * the masked mesh is triggered and resizing cannot desynchronise comet from
+ * curve (the viewBox maps both). The frozen SVG trails remain in the DOM
+ * solely as the `prefers-reduced-motion: reduce` fallback (CSS hides them
+ * whenever motion is allowed) — see `app/styles/background-beams.css`.
  */
-const parseSeconds = (value) => Math.abs(Number.parseFloat(value)) || 0;
-
 const freeze = (dur, delay) => {
   const flight = Math.min(1, parseSeconds(delay) / Math.max(parseSeconds(dur), 0.001));
   return Number((1.2 - 1.4 * flight).toFixed(3));
 };
 
-const jitter = (index) => Number((0.6 + ((index * 37) % 35) / 100).toFixed(2));
-
-const ACTIVE_TRAILS = [
+/**
+ * The comets riding the guidelines: one entry per active trail, sharing the
+ * trail's beam index, gradient grade and legacy duration/delay so the
+ * staggered mid-flight-at-load composition is unchanged. Exported for tests.
+ */
+export const ACTIVE_TRAILS = [
   { index: 3, grad: 'a', dur: '13s', delay: '-2s' },
   { index: 6, grad: 'b', dur: '17s', delay: '-9s' },
   { index: 9, grad: 'c', dur: '14s', delay: '-5s' },
@@ -53,27 +54,6 @@ const ACTIVE_TRAILS = [
   { index: 42, grad: 'b', dur: '14.5s', delay: '-8s' },
   { index: 45, grad: 'c', dur: '17.5s', delay: '-12s' },
 ];
-
-/**
- * Runner entry points on the north-west edges (the beams travel
- * north-west → south-east at ~45°, matching the mesh paths). Trail indices
- * step by 3, so alternating top/left entries with this deterministic spread
- * walks the entries back down the edges from the corner — parallel streaks
- * spaced across the viewport instead of clumped at one corner. The streak
- * animation itself (travel distance, fades) lives in CSS keyframes.
- */
-const RUNNERS = ACTIVE_TRAILS.map(({ index, grad, dur, delay }) => {
-  const fromTop = Math.round(index / 3) % 2 === 1;
-  const along = (((index * 29) % 97) / 100) * 52;
-  return {
-    index,
-    grad,
-    dur,
-    delay,
-    left: fromTop ? `${along.toFixed(1)}%` : '0%',
-    top: fromTop ? '0%' : `${along.toFixed(1)}%`,
-  };
-});
 
 /**
  * Global ambient background beams layer.
@@ -167,33 +147,17 @@ export function BackgroundBeams({ className = '' }) {
                 className="background-beams__trail"
                 style={{
                   '--beam-static': freeze(dur, delay),
-                  '--beam-trail-opacity': jitter(index),
+                  '--beam-trail-opacity': beamJitter(index),
                 }}
               />
             ))}
           </g>
         </g>
-      </svg>
 
-      <div className="background-beams__runners pointer-events-none absolute inset-0 overflow-hidden">
-        {RUNNERS.map(({ index, grad, dur, delay, left, top }) => (
-          <span
-            key={`runner-${index}`}
-            className={`background-beams__runner background-beams__runner--${grad}`}
-            style={{
-              '--runner-left': left,
-              '--runner-top': top,
-              '--runner-dur': dur,
-              '--runner-delay': delay,
-            }}
-          >
-            <span
-              className="background-beams__streak"
-              style={{ '--runner-opacity': jitter(index) }}
-            />
-          </span>
-        ))}
-      </div>
+        {/* Comets live in the same viewBox as the mesh they ride, outside the
+            edge mask (matching the old runners, which were never masked). */}
+        <CometField comets={ACTIVE_TRAILS} />
+      </svg>
     </div>
   );
 }
