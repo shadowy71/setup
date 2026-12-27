@@ -151,8 +151,12 @@ export default async function EventPage({ params, searchParams }) {
         action={<ShareButton path={canonicalPath} label="Share event" title={event.title} />}
       />
 
-      {start !== null ? <Countdown startsAt={start} /> : null}
-      {publicEvent && eventCalendar(publicEvent) ? <a href={`/api/public/event-calendar/${id}`} className="text-sm font-semibold underline" download>Add to calendar (.ics)</a> : null}
+      {start !== null || (publicEvent && eventCalendar(publicEvent)) ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {start !== null ? <Countdown startsAt={start} /> : null}
+          {publicEvent && eventCalendar(publicEvent) ? <a href={`/api/public/event-calendar/${id}`} className="text-sm font-semibold underline underline-offset-2 hover:decoration-2" download>Add to calendar (.ics)</a> : null}
+        </div>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         {event.is_official ? <Badge tone="accent">Official</Badge> : <Badge>Student-organized</Badge>}
         {event.status === 'published' ? <Badge>Published</Badge> : null}
@@ -182,13 +186,13 @@ export default async function EventPage({ params, searchParams }) {
         {event.description ? (
           <p className="user-text whitespace-pre-wrap text-[0.9375rem] leading-relaxed"><LinkifiedText text={event.description} /></p>
         ) : null}
-        <dl className="flex flex-wrap gap-x-4 gap-y-1 text-2xs text-muted">
-          <div className="flex gap-1"><dt>Starts</dt><dd>{[formatDate(event.starts_on), event.start_time ? formatTime(event.start_time) : null].filter(Boolean).join(' · ')}</dd></div>
-          {event.ends_on ? <div className="flex gap-1"><dt>Ends</dt><dd>{formatDate(event.ends_on)}</dd></div> : null}
-          {event.end_time ? <div className="flex gap-1"><dt>Until</dt><dd>{formatTime(event.end_time)}</dd></div> : null}
-          {event.location ? <div className="flex gap-1"><dt>Venue</dt><dd>{event.location}</dd></div> : null}
-          {event.organizer ? <div className="flex gap-1"><dt>Organizer</dt><dd>{event.organizer}</dd></div> : null}
-          {event.capacity ? <div className="flex gap-1"><dt>Capacity</dt><dd>{event.capacity}</dd></div> : null}
+        <dl className="flex flex-wrap gap-x-6 gap-y-1.5 text-xs">
+          <div className="inline-grid grid-cols-[max-content_auto] items-baseline gap-x-1.5"><dt className="text-muted">Starts</dt><dd className="font-medium text-ink">{[formatDate(event.starts_on), event.start_time ? formatTime(event.start_time) : null].filter(Boolean).join(' · ')}</dd></div>
+          {event.ends_on ? <div className="inline-grid grid-cols-[max-content_auto] items-baseline gap-x-1.5"><dt className="text-muted">Ends</dt><dd className="font-medium text-ink">{formatDate(event.ends_on)}</dd></div> : null}
+          {event.end_time ? <div className="inline-grid grid-cols-[max-content_auto] items-baseline gap-x-1.5"><dt className="text-muted">Until</dt><dd className="font-medium text-ink">{formatTime(event.end_time)}</dd></div> : null}
+          {event.location ? <div className="inline-grid grid-cols-[max-content_auto] items-baseline gap-x-1.5"><dt className="text-muted">Venue</dt><dd className="font-medium text-ink">{event.location}</dd></div> : null}
+          {event.organizer ? <div className="inline-grid grid-cols-[max-content_auto] items-baseline gap-x-1.5"><dt className="text-muted">Organizer</dt><dd className="font-medium text-ink">{event.organizer}</dd></div> : null}
+          {event.capacity ? <div className="inline-grid grid-cols-[max-content_auto] items-baseline gap-x-1.5"><dt className="text-muted">Capacity</dt><dd className="font-medium text-ink">{event.capacity}</dd></div> : null}
         </dl>
         {event.registration_info ? <p className="user-text text-[0.8125rem] text-muted"><LinkifiedText text={event.registration_info} /></p> : null}
         {event.registration_url ? (
@@ -199,12 +203,18 @@ export default async function EventPage({ params, searchParams }) {
         ) : null}
       </Card>
 
-      {canManageReferrals ? <Link href={`/campus/events/${id}/referrals`} className="text-sm font-semibold underline">Manage referral codes</Link> : null}
-      {canCheckIn ? <a href={`/campus/events/${id}/check-in`} className="text-sm font-semibold underline">Check in tickets</a> : null}
-      {canViewPayments ? <Link href={`/campus/events/${id}/payments`} className="text-sm font-semibold underline">View payments</Link> : null}
-      {canViewDashboard ? <Link href={`/campus/events/${id}/dashboard`} className="text-sm font-semibold underline">Event dashboard</Link> : null}
-      {canEditEvent ? <Link href={`/campus/events/${id}/edit`} className="text-sm font-semibold underline">Edit event / team access</Link> : null}
-      {canViewRsvps ? <Link href={`/campus/events/${id}/registrations`} className="text-sm font-semibold underline">Manage participants</Link> : null}
+      {(canManageReferrals || canCheckIn || canViewPayments || canViewDashboard || canEditEvent || canViewRsvps) ? (
+        <Card className="flex flex-wrap items-center gap-x-1 gap-y-2 p-2">
+          <span className="px-2 text-2xs font-semibold uppercase tracking-wide text-muted">Organizer tools</span>
+          <span className="h-5 w-px bg-line" aria-hidden="true" />
+          {canEditEvent ? <Link href={`/campus/events/${id}/edit`} className="event-action">Edit event / team access</Link> : null}
+          {canViewDashboard ? <Link href={`/campus/events/${id}/dashboard`} className="event-action">Event dashboard</Link> : null}
+          {canViewRsvps ? <Link href={`/campus/events/${id}/registrations`} className="event-action">Manage participants</Link> : null}
+          {canCheckIn ? <a href={`/campus/events/${id}/check-in`} className="event-action">Check in tickets</a> : null}
+          {canManageReferrals ? <Link href={`/campus/events/${id}/referrals`} className="event-action">Referral codes</Link> : null}
+          {canViewPayments ? <Link href={`/campus/events/${id}/payments`} className="event-action">View payments</Link> : null}
+        </Card>
+      ) : null}
 
       {ticketUnavailable ? <Notice tone="warning">Ticket registration information is temporarily unavailable.</Notice> : viewer && ticketSettings ? <TicketRegistration eventId={id} eventTitle={event.title} paymentEnabled={paymentEnabled} settings={{ ...ticketSettings, registration_open: ticketSettings.registration_open && event.status === 'published' }} ticket={ticket} accountType={viewer.accountType} profile={viewer.profile} /> : null}
       {viewer ? <EventGallery postId={id} manage={event.status === 'draft'} username={viewer.profile.username} /> : null}

@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { TicketPriceCard } from '@/components/events/TicketPriceCard';
 import { TicketRegistrationSummary } from '@/components/events/TicketRegistrationSummary';
-import { EventPassPrinter } from '@/components/events/EventPassPrinter';
+import { PrintPassButton } from '@/components/events/PrintPassButton';
 
 describe('event pass and fee design', () => {
   it('shows the real event fee per person and identifies referral previews', () => {
@@ -24,12 +24,16 @@ describe('event pass and fee design', () => {
     expect(form.indexOf('<TicketPriceBreakdown')).toBeLessThan(form.indexOf('<Button type="submit"'));
     expect(form).toContain('preview?.final_price_paise');
   });
-  it('preserves a centered holographic confirmed pass, print button, QR and motion fallback', () => {
-    const markup = renderToStaticMarkup(createElement(EventPassPrinter, null, createElement('div', null, 'Confirmed pass'))); expect(markup).toContain('Print or save pass'); expect(markup).toContain('Confirmed pass'); expect(markup).toContain('Replay ticket printing animation');
-    const css = readFileSync('app/(shell)/(app)/campus/events/[id]/passes/[ticket]/pass.css', 'utf8');
-    expect(css).toContain('event-pass-layout'); expect(css).toContain('align-items:center'); expect(css).toContain('event-pass-holo'); expect(css).toContain('event-pass-feed'); expect(css).toContain('prefers-reduced-motion'); expect(css).toContain('@media print');
+  it('renders the confirmed acrylic pass (dark/silver split) with print button and private QR', () => {
+    const button = renderToStaticMarkup(createElement(PrintPassButton));
+    expect(button).toContain('Print or save pass');
+    expect(readFileSync('components/events/PrintPassButton.js', 'utf8')).toContain('window.print');
+    const css = readFileSync('components/events/pass-acrylic.css', 'utf8');
+    expect(css).toContain('.apx-scene'); expect(css).toContain('.apx-pass'); expect(css).toContain('--apx-split: 46.5%'); expect(css).toContain('container-type: inline-size'); expect(css).toContain('cqw'); expect(css).toContain('.apx-qr'); expect(css).toContain('@media print');
+    const acrylic = readFileSync('components/events/EventPassAcrylic.js', 'utf8');
+    expect(acrylic).toContain('<EventQr dataUrl={qrDataUrl} />'); expect(acrylic).toContain('apx-qr__plate');
     const pass = readFileSync('app/(shell)/(app)/campus/events/[id]/passes/[ticket]/page.js', 'utf8');
-    expect(pass).toContain("registration.data.status !== 'confirmed'"); expect(pass).toContain('<EventQr dataUrl={qr}');
+    expect(pass).toContain("registration.data.status !== 'confirmed'"); expect(pass).toContain('<EventPassAcrylic'); expect(pass).toContain('<PrintPassButton />'); expect(pass).toContain('QRCode.toDataURL(pass.credential');
   });
   it('keeps the requested organizer sentence removed and styles the pass link as an action', () => {
     const page = readFileSync('app/(shell)/(public)/campus/events/[id]/page.js', 'utf8');

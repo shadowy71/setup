@@ -157,16 +157,16 @@ export default async function EventsPage({ searchParams }) {
         back={{ href: viewer ? ROUTES.campus : ROUTES.clubs, label: viewer ? 'Campus' : 'Clubs' }}
       />
 
-      <Card className="event-view-controls flex flex-wrap items-center gap-1 p-2">
+      <Card className="event-view-controls flex flex-wrap items-center gap-0.5 rounded-2xl p-1.5">
         <LinkButton href={agendaQuery({ view: 'agenda', day: '' })} size="sm" variant={view === 'agenda' ? 'secondary' : 'ghost'}>Agenda</LinkButton>
         <LinkButton href={`/campus/events?view=calendar${club ? `&club=${club}` : ''}${category ? `&category=${category}` : ''}${source ? `&source=${source}` : ''}`} size="sm" variant={view === 'calendar' ? 'secondary' : 'ghost'}>Calendar</LinkButton>
         {view === 'agenda' ? (
           <>
-            <span className="rule mx-1 h-5 w-px" aria-hidden="true" />
+            <span className="rule mx-0.5 h-5 w-px" aria-hidden="true" />
             <LinkButton href={agendaQuery({ when: 'upcoming', offset: '0', day: '' })} size="sm" variant={past ? 'ghost' : 'secondary'}>Upcoming</LinkButton>
             <LinkButton href={agendaQuery({ when: 'past', offset: '0', day: '' })} size="sm" variant={past ? 'secondary' : 'ghost'}>Past</LinkButton>
             {day ? (
-              <span className="ml-auto flex items-center gap-2">
+              <span className="ml-auto flex items-center gap-2 pl-1">
                 <Badge tone="accent">{formatDate(day)}</Badge>
                 <LinkButton href={agendaQuery({ day: '' })} size="sm" variant="ghost">Clear day</LinkButton>
               </span>
@@ -232,7 +232,7 @@ export default async function EventsPage({ searchParams }) {
             {items.map((event) => {
               const linkedClub = event.club_id ? publicClubs.get(event.club_id) : null;
               return (
-                <div key={event.id}>
+                <div key={event.id} className="event-item">
                 {viewer ? <EventGallery postId={event.id} coverOnly /> : null}
                 <ContentCard
                   href={ROUTES.event(event.id)}
