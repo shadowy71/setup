@@ -1,0 +1,364 @@
+/* Acrylic event pass — the concept design, wired to the real pass data shape.
+   Composition follows the acrylic reference: a near-black top half dominated
+   by the initials chips and the display title, and a clear glass bottom half
+   whose single statement is the date — white etched lettering on silver
+   glass, like light etched into cut acrylic. The credential QR sits small in
+   the glass corner, like a stamped label.
+   Display type is the Archivo variable face (wdth/wght) self-hosted in
+   app/fonts; detail type is the app's body (Geist) and readout (Geist Mono)
+   faces. All internal sizing is in cqw (1% of the card width) so the
+   proportions hold at any rendered size. */
+
+/* ------------------------- scene: void + floor light ----------------------- */
+.apx-scene {
+  position: relative;
+  width: min(100%, 400px);
+  margin: 0 auto;
+  padding: 52px 24px 44px;
+}
+.apx-scene::before {
+  /* spotlight behind the slab */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(62% 55% at 50% 32%, rgb(255 255 255 / 0.08), transparent 72%);
+  pointer-events: none;
+}
+.apx-scene::after {
+  /* the table light pooling under the card */
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 4px;
+  height: 30px;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(255 255 255 / 0.16), transparent 70%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.apx-pass {
+  --apx-gutter: 8.5%;
+  --apx-split: 46.5%;
+  --apx-shadow: rgb(58 70 92 / 0.42);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4.12;
+  container-type: inline-size;
+  border-radius: 4cqw;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.32);
+  background: linear-gradient(180deg,
+      #0c0d11 0%, #101116 30%, #08090c var(--apx-split),
+      #eef1f5 calc(var(--apx-split) + 0.3%), #dde2e9 70%, #cdd3dd 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    inset 1px 0 0 rgb(255 255 255 / 0.14),
+    inset -1px 0 0 rgb(255 255 255 / 0.1),
+    0 30px 60px -18px rgb(0 0 0 / 0.65),
+    0 10px 24px rgb(0 0 0 / 0.45);
+  font-family: var(--font-body, ui-sans-serif, system-ui, sans-serif);
+  color: #e8eaee;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+/* Diagonal lamp band + fixed specular, like the cut acrylic catching a light. */
+.apx-pass::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(47cqw 37cqw at 30% 16%, rgb(255 255 255 / 0.17), transparent 62%),
+    linear-gradient(112deg,
+      transparent 32%,
+      rgb(255 255 255 / 0.06) 41%,
+      rgb(255 255 255 / 0.17) 50%,
+      rgb(255 255 255 / 0.05) 59%,
+      transparent 68%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ------------------------------- dark panel ------------------------------- */
+.apx-pass__dark {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--apx-split);
+  display: flex;
+  flex-direction: column;
+  padding: 8.5% var(--apx-gutter) 6%;
+  z-index: 1;
+}
+.apx-pass__dark::before {
+  /* the lamp bloom behind the title */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 42% 22%, rgb(255 255 255 / 0.09), transparent 70%);
+  pointer-events: none;
+}
+.apx-pass__head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 7.5%;
+}
+.apx-digits {
+  display: flex;
+  flex-direction: column;
+  gap: 3cqw;
+  flex: none;
+}
+.apx-chip {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  user-select: none;
+}
+.apx-chip--solid {
+  width: 16.5cqw;
+  height: 16.5cqw;
+  border-radius: 4.2cqw;
+  background: #fff;
+  color: #0c0d11;
+  font-size: 7.8cqw;
+  font-weight: 900;
+  font-variation-settings: "wdth" 100;
+  box-shadow:
+    0 0 22px rgb(255 255 255 / 0.3),
+    0 2px 6px rgb(0 0 0 / 0.4);
+}
+.apx-chip--line {
+  width: 16.5cqw;
+  height: 16.5cqw;
+  border-radius: 4.2cqw;
+  border: 1.1cqw solid #fff;
+  color: #fff;
+  font-size: 7.8cqw;
+  font-weight: 900;
+  font-variation-settings: "wdth" 100;
+  box-shadow:
+    inset 0 0 10px rgb(255 255 255 / 0.12),
+    0 0 14px rgb(255 255 255 / 0.16);
+  text-shadow: 0 0 12px rgb(255 255 255 / 0.4);
+}
+.apx-pass__h2 {
+  position: relative;
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 10.5cqw;
+  line-height: 1.0;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  font-weight: 900;
+  font-variation-settings: "wdth" 118;
+  color: #fff;
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 26px rgb(255 255 255 / 0.32);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  word-break: break-word;
+}
+.apx-pass__h2--sm {
+  font-size: 7.6cqw;
+}
+.apx-pass__meta {
+  position: relative;
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 4.7cqw;
+}
+.apx-pass__label {
+  display: block;
+  font-size: 2.6cqw;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: rgb(255 255 255 / 0.55);
+  margin-bottom: 1.2cqw;
+}
+.apx-pass__meta p {
+  margin: 0;
+  font-size: 3.4cqw;
+  font-weight: 600;
+  line-height: 1.42;
+  color: #fff;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.apx-pass__meta-right {
+  text-align: right;
+}
+.apx-pass__status {
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  opacity: 0.92;
+}
+
+/* ------------------------------ glass panel ------------------------------- */
+.apx-pass__clear {
+  position: absolute;
+  inset: var(--apx-split) 0 0 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 5%;
+  padding: 0 var(--apx-gutter) 0;
+  z-index: 1;
+  /* lit glass: side edge highlights */
+  box-shadow:
+    inset 1px 0 0 rgb(255 255 255 / 0.55),
+    inset -1px 0 0 rgb(255 255 255 / 0.4);
+}
+/* diagonal light streak across the clear glass */
+.apx-pass__clear::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg,
+      transparent 26%,
+      rgb(255 255 255 / 0.85) 40%,
+      rgb(255 255 255 / 0.15) 60%,
+      transparent 76%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+/* dark panel casting onto the glass */
+.apx-pass__clear::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 18px 22px -18px rgb(10 12 16 / 0.55);
+  pointer-events: none;
+}
+/* the cut edge at the split — a thin bright line, not a ticket rule */
+.apx-split {
+  position: absolute;
+  top: var(--apx-split);
+  left: 0;
+  right: 0;
+  height: 1px;
+  margin-top: 0;
+  background: linear-gradient(90deg,
+      rgb(255 255 255 / 0.85),
+      rgb(255 255 255 / 0.25) 55%,
+      rgb(255 255 255 / 0.8));
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* date block — the hero of the glass half, white etched into silver glass */
+.apx-date {
+  display: flex;
+  align-items: flex-end;
+  gap: 5.5%;
+  align-self: center;
+  position: relative;
+}
+.apx-chip--ghost {
+  width: 13.5cqw;
+  height: 13.5cqw;
+  border-radius: 3.6cqw;
+  border: 2.4cqw solid #fff;
+  color: #fff;
+  font-size: 6.2cqw;
+  font-weight: 900;
+  font-variation-settings: "wdth" 100;
+  background: rgb(255 255 255 / 0.42);
+  text-shadow: 0 2px 6px var(--apx-shadow);
+  box-shadow:
+    0 2px 8px rgb(96 108 130 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+}
+.apx-date__titles {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 1.4cqw;
+}
+.apx-date__small {
+  font-size: 5cqw;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #fff;
+  line-height: 1.1;
+  font-variation-settings: "wdth" 104;
+  text-shadow: 0 2px 5px var(--apx-shadow);
+}
+.apx-date__large {
+  font-size: 9cqw;
+  letter-spacing: 0;
+  line-height: 1.02;
+  font-weight: 900;
+  font-variation-settings: "wdth" 116;
+  color: #fff;
+  text-shadow: 0 2px 7px var(--apx-shadow);
+}
+
+/* qr block — a small stamped label in the glass corner */
+.apx-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.8cqw;
+  padding-top: 4%;
+  position: relative;
+}
+.apx-qr__plate {
+  display: block;
+  padding: 2cqw;
+  border-radius: 2.6cqw;
+  background: rgb(255 255 255 / 0.65);
+  border: 1px solid rgb(255 255 255 / 0.95);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 2px 6px rgb(96 108 130 / 0.3);
+}
+.apx-qr__plate img {
+  display: block;
+  width: 13cqw;
+  height: 13cqw;
+}
+.apx-qr__code {
+  font-family: var(--font-outlier, ui-monospace, monospace);
+  font-size: 2.4cqw;
+  letter-spacing: 0.14em;
+  color: rgb(255 255 255 / 0.95);
+  text-shadow: 0 1px 3px var(--apx-shadow);
+  max-width: 40cqw;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* ------------------------------ print fidelity ---------------------------- */
+@media print {
+  .apx-scene {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  .apx-scene::before,
+  .apx-scene::after {
+    display: none;
+  }
+  .apx-pass {
+    break-inside: avoid;
+    border-color: #999;
+    box-shadow: none;
+  }
+  .apx-pass::before {
+    display: none;
+  }
+}

@@ -1,5 +1,6 @@
 import { useScrollProgress } from "../motion/scroll";
 import { usePrefersReducedMotion } from "../motion/reveal";
+import { BlossomBreezeBackground } from "../components/BlossomBreezeBackground";
 import { PhoneFrame } from "../components/DeviceFrames";
 import { HomeScreen } from "../components/AppScreens";
 import { CinematicPhoto } from "../components/CinematicPhoto";
@@ -26,6 +27,11 @@ export function Hero() {
     className="scene relative isolate overflow-clip bg-ivory pt-14 lg:h-[100svh] lg:min-h-[720px] max-lg:min-h-[112svh]"
     style={{ ["--p"]: 0 }}
   >
+      {
+    /* ambient blossom atmosphere — first child so it sits behind every layer */
+  }
+      <BlossomBreezeBackground theme="light" anchor="top" palette="blossom" interactive contained />
+
       {
     /* meta row */
   }

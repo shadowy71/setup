@@ -4,13 +4,14 @@ import { Button, Field, Input, Notice, Select, Textarea } from '@/components/ui'
 import { useFormAction } from '@/lib/forms';
 import { TicketPriceBreakdown } from '@/components/events/TicketRegistrationSummary';
 import { GhostTicketForm } from '@/components/events/GhostTicketForm';
+import { SlideToConfirmButton } from '@/components/events/SlideToConfirmButton';
 import { previewTicketPrice, registerEventTicket, updateTicketAnswers } from '@/lib/actions/event-tickets';
 
 export function TicketRegistrationForm({ layout = 'classic', ...props }) {
   return layout === 'ghost' ? <GhostTicketForm {...props} /> : <ClassicTicketForm {...props} />;
 }
 
-function ClassicTicketForm({ eventId, ticket = null, profile = null, pricePaise = 0, questions = [] }) {
+export function ClassicTicketForm({ eventId, ticket = null, profile = null, pricePaise = 0, questions = [], demo = false }) {
   const saved = ticket?.registration_answers;
   const [name, setName] = useState(saved?.name || profile?.display_name || '');
   const [college, setCollege] = useState(saved?.college || profile?.visitor_college_name || (profile?.account_type === 'student' ? 'PCCOE' : ''));
@@ -24,7 +25,12 @@ function ClassicTicketForm({ eventId, ticket = null, profile = null, pricePaise 
   const [customError, setCustomError] = useState('');
   const [checking, startChecking] = useTransition();
   const version = useRef(0);
+  const formRef = useRef(null);
+  const [demoConfirmed, setDemoConfirmed] = useState(false);
   const { run, pending, error, success } = useFormAction(ticket ? updateTicketAnswers : registerEventTicket);
+  // The commit step for a brand-new registration is a slide-to-confirm gesture
+  // instead of a plain tap, so a mis-tap can never spend a ticket place.
+  const slideConfirm = review && !ticket;
   function check() {
     const request = ++version.current;
     setPreview(null); setPreviewError('');
@@ -36,7 +42,7 @@ function ClassicTicketForm({ eventId, ticket = null, profile = null, pricePaise 
     });
   }
   if (!editing) return <div className="rounded-xl border border-line p-4 text-sm"><p className="font-semibold">Your registration details</p><p className="mt-1 text-muted">{saved ? `${saved.name} · ${saved.college}` : 'No questionnaire answers saved yet.'}</p><button type="button" className="mt-2 underline" onClick={() => setEditing(true)}>Edit registration details</button></div>;
-  return <form id="ticket-registration-form" className="flex flex-col gap-4 rounded-xl border border-line p-4" onSubmit={(event) => { event.preventDefault(); if (!ticket && code.trim() && !preview) { setPreviewError('Apply the coupon before continuing, or clear it.'); return; } if (questions.some((q) => q.required && (q.type === 'multiple' ? !custom[q.id]?.length : !String(custom[q.id] || '').trim()))) { setCustomError('Please answer all required questions.'); setReview(false); return; } setCustomError(''); if (!review) { setReview(true); return; } run(new FormData(event.currentTarget)); }}>
+  return <form ref={formRef} id="ticket-registration-form" className="flex flex-col gap-4 rounded-xl border border-line p-4" onSubmit={(event) => { event.preventDefault(); if (!ticket && code.trim() && !preview) { setPreviewError('Apply the coupon before continuing, or clear it.'); return; } if (questions.some((q) => q.required && (q.type === 'multiple' ? !custom[q.id]?.length : !String(custom[q.id] || '').trim()))) { setCustomError('Please answer all required questions.'); setReview(false); return; } setCustomError(''); if (!review) { setReview(true); return; } run(new FormData(event.currentTarget)); }}>
     <input type="hidden" name="event_id" value={eventId} />
     {ticket ? <input type="hidden" name="ticket_id" value={ticket.id} /> : null}
     <input type="hidden" name="custom_answers" value={JSON.stringify(custom)} />
@@ -63,7 +69,8 @@ function ClassicTicketForm({ eventId, ticket = null, profile = null, pricePaise 
     {customError ? <Notice tone="warning">{customError}</Notice> : null}
     {error ? <Notice tone="warning">{error}</Notice> : null}
     {success ? <Notice tone="success">Registration details saved.</Notice> : null}
+    {demo && demoConfirmed ? <Notice tone="success" role="status">Demo complete — the slide gesture committed the registration. In the live flow a ticket is issued here.</Notice> : null}
     {!ticket ? <TicketPriceBreakdown original={preview?.original_price_paise ?? pricePaise} discount={preview?.discount_paise ?? 0} payable={preview?.final_price_paise ?? pricePaise} /> : null}
-    <div className="flex flex-wrap gap-2"><Button type="submit" disabled={pending}>{pending ? 'Saving…' : review ? (ticket ? 'Save details' : 'Confirm registration') : 'Review details'}</Button>{review ? <Button type="button" variant="secondary" onClick={() => setReview(false)}>Keep editing</Button> : null}{ticket ? <Button type="button" variant="secondary" onClick={() => setEditing(false)}>Close</Button> : null}</div>
+    <div className="flex flex-wrap items-center gap-3">{slideConfirm ? <div className="w-full sm:w-72"><SlideToConfirmButton key={error ? `retry-${error}` : 'confirm'} label="Slide to confirm" confirmedLabel="Registered" className="w-full" onConfirm={() => { if (pending) return; if (demo) { setDemoConfirmed(true); return; } if (formRef.current) formRef.current.requestSubmit(); }} /></div> : <Button type="submit" disabled={pending}>{pending ? 'Saving…' : review ? (ticket ? 'Save details' : 'Confirm registration') : 'Review details'}</Button>}{review ? <Button type="button" variant="secondary" onClick={() => setReview(false)}>Keep editing</Button> : null}{ticket ? <Button type="button" variant="secondary" onClick={() => setEditing(false)}>Close</Button> : null}</div>
   </form>;
 }

@@ -179,8 +179,11 @@
 .event-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
 .event-filter-grid label { min-width: 0; }
 .event-filter-grid .control { min-width: 0; width: 100%; min-height: 2.75rem; padding-block: .5rem; font-size: 1rem; }
-.event-filter-actions { display: flex; align-items: end; gap: .5rem; }
-@media (min-width: 64rem) { .event-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; } }
+/* Actions hug the select row on desktop; on phones they own a full, right-aligned row. */
+.event-filter-actions { display: flex; align-items: flex-end; justify-content: flex-end; gap: .5rem; grid-column: 1 / -1; }
+@media (min-width: 64rem) { .event-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; } .event-filter-actions { grid-column: auto; } }
+.event-filters__summary, .filter-disclosure__summary { list-style: none; }
+.event-filters__summary::-webkit-details-marker, .filter-disclosure__summary::-webkit-details-marker { display: none; }
 
 /* A small disclosure keeps filters available without dominating the event list. */
 .event-filters__summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .75rem; border: 1px solid var(--color-rule); border-radius: 999px; color: var(--color-muted); font-size: .8125rem; font-weight: 600; cursor: pointer; }
@@ -192,9 +195,34 @@
 
 /* Compact event navigation with usable touch targets. */
 :root .event-view-controls .btn, :root .event-calendar header .btn, :root .event-calendar header .icon-btn {
-  min-height: 2.75rem; height: 2.75rem; padding-inline: .7rem; font-size: .75rem;
+  min-height: 2.5rem; height: 2.5rem; padding-inline: .8rem; font-size: .8125rem;
 }
 :root .event-calendar header .icon-btn { min-width: 2.75rem; padding-inline: .5rem; }
+
+/* Event list: cover image and detail card read as ONE surface, not two stacked
+   boxes. The cover's bottom corners square off into the card's top. */
+.event-item { display: flex; flex-direction: column; }
+.event-item > div > img {
+  border: 1px solid color-mix(in oklab, var(--experience-accent) 26%, var(--color-rule));
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.event-item:has(> div > img) > .card { border-top-left-radius: 0; border-top-right-radius: 0; }
+@media (hover: hover) {
+  .event-item:has(> div > img) > .card.group:hover { transform: none; }
+  .event-item:has(> div > img) > .card.group:hover + * { transform: none; }
+}
+
+/* Organizer tools bar: a single aligned row of pill actions under the info card. */
+.event-action {
+  display: inline-flex; align-items: center; min-height: 2.1rem; padding: .15rem .7rem;
+  border: 1px solid var(--color-rule); border-radius: 999px;
+  font-size: .8125rem; font-weight: 600; color: var(--color-ink);
+  background: color-mix(in oklab, var(--experience-accent) 5%, var(--color-paper-2));
+  transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+}
+.event-action:hover { border-color: color-mix(in oklab, var(--experience-accent) 52%, var(--color-rule)); color: var(--experience-accent); }
+.event-action:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 
 /* Shared compact filter disclosure, preserving native keyboard behavior. */
 .filter-disclosure__summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: .4rem .75rem; border: 1px solid var(--color-rule); border-radius: 999px; color: var(--color-muted); font-size: .8125rem; font-weight: 600; cursor: pointer; }

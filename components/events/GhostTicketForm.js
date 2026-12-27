@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { Button, Notice } from '@/components/ui';
+import { Button, IconButton, Notice } from '@/components/ui';
 import { TicketPriceBreakdown } from '@/components/events/TicketRegistrationSummary';
+import { SlideToConfirmButton } from '@/components/events/SlideToConfirmButton';
 import { previewTicketPrice, registerEventTicket, updateTicketAnswers } from '@/lib/actions/event-tickets';
 import { useFormAction } from '@/lib/forms';
 import styles from './GhostTicketForm.module.css';
@@ -23,6 +24,8 @@ export function GhostTicketForm({ eventId, ticket = null, profile = null, priceP
   const version = useRef(0);
   const heading = useRef(null);
   const firstRender = useRef(true);
+  const formRef = useRef(null);
+  const [demoConfirmed, setDemoConfirmed] = useState(false);
   const { run, pending, error, success } = useFormAction(ticket ? updateTicketAnswers : registerEventTicket);
   const steps = [
     { key: 'name', title: 'What should the organizer call you?', required: true },
@@ -33,6 +36,9 @@ export function GhostTicketForm({ eventId, ticket = null, profile = null, priceP
     { key: 'review', title: 'Ready to review?' },
   ];
   const current = steps[step];
+  // The guided flow's final commit (a brand-new registration) is the same
+  // slide-to-confirm gesture as the classic form, so both layouts agree.
+  const slideConfirm = current.key === 'review' && !ticket;
   useEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
     heading.current?.focus();
@@ -75,7 +81,7 @@ export function GhostTicketForm({ eventId, ticket = null, profile = null, priceP
   const q = current.question;
   const value = q ? answers[q.id] ?? (q.type === 'multiple' ? [] : '') : '';
   const setAnswer = (next) => { setAnswers((old) => ({ ...old, [q.id]: next })); setMessage(''); };
-  return <form className={styles.stage} onSubmit={submit} noValidate>
+  return <form ref={formRef} className={styles.stage} onSubmit={submit} noValidate>
     <div className={styles.content}>
       <div className={styles.topline}><span>EVENT REGISTRATION</span><span>STEP {step + 1} OF {steps.length}</span></div>
       <div className={styles.progress} role="progressbar" aria-label="Registration progress" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={step + 1}><span style={{ width: `${((step + 1) / steps.length) * 100}%` }} /></div>
@@ -92,9 +98,8 @@ export function GhostTicketForm({ eventId, ticket = null, profile = null, priceP
         {current.key === 'coupon' ? <><label><span className="sr-only">Coupon code</span><input className={styles.textInput} maxLength={32} value={code} onChange={(e) => { version.current += 1; setCode(e.target.value); setPreview(null); setMessage(''); }} /></label><div className="mt-4"><Button type="button" variant="secondary" disabled={checking} onClick={applyCoupon}>{checking ? 'Applying…' : 'Apply Coupon'}</Button></div>{preview ? <p className={styles.hint} role="status">Coupon preview does not reserve a place or code use.</p> : null}<div className={`${styles.price} mt-4`}><TicketPriceBreakdown original={preview?.original_price_paise ?? pricePaise} discount={preview?.discount_paise ?? 0} payable={preview?.final_price_paise ?? pricePaise} /></div></> : null}
         {current.key === 'review' ? <div className={styles.review}><dl><div><dt>Name</dt><dd>{name}</dd></div><div><dt>College or organization</dt><dd>{college}</dd></div><div><dt>Note</dt><dd>{note || 'None'}</dd></div>{questions.map((question) => <div key={question.id}><dt>{question.label}</dt><dd>{Array.isArray(answers[question.id]) ? answers[question.id].join(', ') || 'None' : answers[question.id] || 'None'}</dd></div>)}</dl><p className={styles.hint}>The event owner, Super Admins and explicitly authorized participant viewers can see these answers, your linked Campus+ identity, ticket status and registration time. Check-in and payment access alone do not grant access to your answers.</p>{!ticket ? <div className={styles.price}><TicketPriceBreakdown original={preview?.original_price_paise ?? pricePaise} discount={preview?.discount_paise ?? 0} payable={preview?.final_price_paise ?? pricePaise} /></div> : null}</div> : null}
       </div>
-      {message ? <Notice tone="warning">{message}</Notice> : null}{error ? <Notice tone="warning">{error}</Notice> : null}{success ? <Notice tone="success">Registration details saved.</Notice> : null}
-      <div className={styles.actions}>{step > 0 ? <Button type="button" variant="secondary" onClick={() => changeStep(step - 1)} disabled={pending}>Back</Button> : ticket ? <Button type="button" variant="secondary" onClick={() => setEditing(false)}>Close</Button> : <span />}
-        <Button type="submit" disabled={pending || checking}>{pending ? 'Saving…' : current.key === 'review' ? (ticket ? 'Save details' : 'Confirm registration') : 'Continue'}</Button></div>
+      {message ? <Notice tone="warning">{message}</Notice> : null}{error ? <Notice tone="warning">{error}</Notice> : null}{success ? <Notice tone="success">Registration details saved.</Notice> : null}{demo && demoConfirmed ? <Notice tone="success" role="status">Demo complete — the slide gesture committed the registration. In the live flow a ticket is issued here.</Notice> : null}
+      <div className={styles.actions}>{step > 0 ? <IconButton type="button" variant="secondary" label="Back" icon="chevronLeft" onClick={() => changeStep(step - 1)} disabled={pending} /> : ticket ? <Button type="button" variant="secondary" onClick={() => setEditing(false)}>Close</Button> : <span />}{slideConfirm ? <div className="min-w-0 flex-1 sm:flex-none sm:w-72"><SlideToConfirmButton key={error ? `retry-${error}` : 'confirm'} label="Slide to confirm" confirmedLabel="Registered" className="w-full" onConfirm={() => { if (pending) return; if (demo) { setDemoConfirmed(true); return; } if (formRef.current) formRef.current.requestSubmit(); }} /></div> : <Button type="submit" disabled={pending || checking}>{pending ? 'Saving…' : current.key === 'review' ? (ticket ? 'Save details' : 'Confirm registration') : 'Continue'}</Button>}</div>
     </div>
   </form>;
 }
